@@ -149,7 +149,7 @@ test('acqua: chi cammina è eliminato, chi vola si ferma sulla riva', () => {
     d.S.map.cells.get('4,4').wall = 'acqua';
     const o = g.attack(d.u, d.e);
     assert.equal(o.drown, dead);
-    assert.equal(d.e.hp, dead ? 0 : 20);
+    assert.equal(d.e.hp, dead ? 0 : 30);
     assert.equal(d.e.q, dead ? 4 : 3);
   }
 });
@@ -296,7 +296,7 @@ test('aquila: nessuna risposta, distrae per tutto il round e ha sempre 3 passi p
     friend = S.units[1];
   u.moved = 6;
   g.attack(u, e);
-  assert.equal(u.hp, 40);
+  assert.equal(u.hp, 20);
   assert.equal(Math.max(...[...g.reachable(u).values()].map(x => x.d)), 3);
   Object.assign(friend, { q: 4, r: 5 });
   assert.equal(g.hexDist(4, 5, 4, 4), 1);
