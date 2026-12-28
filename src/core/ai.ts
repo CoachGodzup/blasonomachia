@@ -11,6 +11,7 @@ import {
   isWall,
   lineCells,
   outcome,
+  quake,
   reachable,
   ready,
   shove,
@@ -55,8 +56,7 @@ function danger(u: Unit, q: number, r: number): number {
   const foes = alive(sideOf(u.side)).filter(e => !e.reload && !e.stunned),
     hit = foes.filter(e => hexDist(q, r, e.q, e.r) <= e.vel + (C(e).range || 1)); // chi è in un tempio, per l'IA, rischia un po' meno
   const wet =
-    !C(u).fermo &&
-    hit.some(e => C(e).spinge || capoOf(e.side).spinta) &&
+    hit.some(e => capoOf(e.side).spinta || (C(e).spinge && !C(u).fermo)) &&
     neighbors(q, r).some(([a, b]) =>
       !inBoard(a, b) ? S.map.edge === 'vuoto' : !C(u).fly && wallAt(S.map, a, b) === 'acqua'
     );
@@ -238,7 +238,7 @@ export function plan(side: Side): Plan | null {
       Object.assign(u, was);
       const risk = danger(u, i.q, i.r) / u.hp;
       Object.assign(u, { q: i.q, r: i.r, moved: i.d });
-      const tremor = (i.d > 0 && C(u).terremoto) || 0;
+      const tremor = quake(u);
       const stunned = tremor ? stompTargets(u, i.q, i.r).filter(e => !warded(e)) : [];
       const stompGain = stunned.reduce((n, e) => n + hitGain(e, tremor, FOCUS[side]), 0);
       const slain = new Set(stunned.filter(e => e.hp <= tremor));
@@ -257,7 +257,7 @@ export function plan(side: Side): Plan | null {
         u,
         dest: i,
         target: null,
-        score: gain - 20 + (d0 - steps(i.q, i.r)) * 3.5 + stompGain - risk * bold - i.d * 0.1
+        score: gain - (stompGain ? 0 : 20) + (d0 - steps(i.q, i.r)) * 3.5 + stompGain - risk * bold - i.d * 0.1
       });
       Object.assign(u, was);
     }

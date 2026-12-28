@@ -36,13 +36,12 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
   gigante: {
     name: 'Gigante',
     ruolo: 'terra',
-    cuori: 40,
-    danno: 30,
+    cuori: 70,
+    danno: 20,
     vel: 2,
-    spinge: 2,
     fermo: true,
-    terremoto: 10,
-    abil: 'Colosso: spinge di 2 e nessuno può spostarlo. Terremoto: dove arriva, i nemici accanto perdono 10 di salute e gli alberi cadono.'
+    terremoto: true,
+    abil: 'Colosso: non attacca e non risponde. Terremoto: a ogni mossa colpisce tutti i nemici accanto e abbatte gli alberi.'
   },
   aquila: {
     name: 'Aquila',

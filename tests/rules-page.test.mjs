@@ -94,7 +94,7 @@ test("gigante: l'anteprima dello spostamento mostra il terremoto", async () => {
   await tap(p, 2, 4);
   await p.hover(hex(3, 4));
   await p.settle();
-  assert.match(await p.eval(() => document.getElementById('hintbar').textContent), /Terremoto: −10/);
+  assert.match(await p.eval(() => document.getElementById('hintbar').textContent), /Terremoto: −20/);
   assert.deepEqual(p.errors, []);
   await p.close();
 });

@@ -55,7 +55,8 @@ export interface CreatureSpec {
   assalto?: number;
   /** Cannot be moved by anyone. */
   fermo?: boolean;
-  terremoto?: number;
+  /** Never strikes: at every move its damage lands on every enemy next to it. */
+  terremoto?: boolean;
   fly?: boolean;
   /** Steps always left to run away after hitting. */
   fugge?: number;
@@ -77,6 +78,8 @@ export interface ChiefSpec {
   recluta?: number;
   mira?: number;
   spinta?: number;
+  /** Damage of a collision with the edge wall, instead of the usual one. */
+  bordo?: number;
   /** Share of the damage dealt that heals the attacker. */
   sorso?: number;
   mana?: number;
@@ -233,6 +236,8 @@ export interface Shove {
   drown: boolean;
   pit: boolean;
   crash: Unit | null;
+  /** Damage of the collision. */
+  bump: number;
 }
 /** Everything an attack does, worked out without doing it. */
 export interface Outcome extends Shove {

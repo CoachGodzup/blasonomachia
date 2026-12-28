@@ -69,6 +69,7 @@ export const canAct = (u: Unit | null): boolean => {
   if (!u || u.tower || u.hp <= 0 || u.done) return false;
   if ([...reachable(u).values()].some(x => x.d > 0)) return true;
   if (targetsOf(u).length) return true;
+  if (quake(u) && !u.attacked && !u.stomped && stompTargets(u, u.q, u.r).length) return true;
   return magie(u.side).some(m => S.mana[u.side] >= m.costo && spellTargets(u.side, m.bg).length > 0);
 };
 export const ready = (side: Side) => alive(side).filter(canAct);
@@ -290,14 +291,23 @@ export function canHit(u: Unit, e: Unit, q = u.q, r = u.r): boolean {
   );
 }
 export const targetsOf = (u: Unit) =>
-  u.attacked ? [] : S.units.filter(e => e.side !== u.side && e.hp > 0 && canHit(u, e));
+  u.attacked || C(u).terremoto ? [] : S.units.filter(e => e.side !== u.side && e.hp > 0 && canHit(u, e));
 export const isStone = (u: Unit) => u.stunned || u.idle === 'pietra';
 export const closeHit = (u: Unit) => u.vicino;
 
 /* Tutto quello che succede con un attacco, senza farlo: lo usano anteprima, IA e attacco vero, così non possono dire cose diverse. */
 /* Dove finisce chi viene spinto di `steps` esagoni lungo il vettore dv (in coordinate cubiche), senza spostarlo */
 export function shove(def: Unit, dv: Cube, steps: number): Shove {
-  const o: Shove = { land: null, rock: false, edge: false, fall: false, drown: false, pit: false, crash: null },
+  const o: Shove = {
+      land: null,
+      rock: false,
+      edge: false,
+      fall: false,
+      drown: false,
+      pit: false,
+      crash: null,
+      bump: URTO
+    },
     d = toCube(def.q, def.r);
   for (let k = 1; k <= steps; k++) {
     const [q, r] = fromCube(d.x + dv.x * k, d.y + dv.y * k, d.z + dv.z * k),
@@ -343,6 +353,8 @@ export const burning = (u: Unit) =>
     z =>
       z.kind === 'rogo' && z.side !== u.side && z.until >= S.round && z.cells.some(([q, r]) => q === u.q && r === u.r)
   );
+/** Damage of the earthquake: the giant's own, with its colour and chief. 0 for everyone else. */
+export const quake = (u: Unit) => (C(u).terremoto ? u.danno + u.lama : 0);
 /* Nemici che il gigante scuote arrivando in (q, r): le reclute al riparo non contano */
 export const stompTargets = (u: Unit, q: number, r: number) =>
   C(u).terremoto
@@ -375,6 +387,7 @@ export function outcome(att: Unit, def: Unit): Outcome {
     fall: false,
     drown: false,
     pit: false,
+    bump: URTO,
     kill: false,
     ret: 0,
     heal: 0,
@@ -391,13 +404,15 @@ export function outcome(att: Unit, def: Unit): Outcome {
     return o;
   } // sotto la cupola non succede niente
   let hp = def.hp - dmg;
-  if (hp > 0 && !far && !C(def).fermo) {
+  // il capo di spinta smuove anche i giganti, mai le torri
+  if (hp > 0 && !far && !def.tower && (!C(def).fermo || Kc.spinta)) {
     const push = (A.spinge && (!A.rincorsa || ran) ? A.spinge : 0) + (Kc.spinta || 0);
     if (push) {
       const a = toCube(att.q, att.r),
         d = toCube(def.q, def.r);
       Object.assign(o, shove(def, { x: d.x - a.x, y: d.y - a.y, z: d.z - a.z }, push));
-      if (o.rock || o.crash) hp -= URTO;
+      if (o.edge) o.bump = Kc.bordo || URTO;
+      if (o.rock || o.crash) hp -= o.bump;
     }
   }
   o.lost = o.drown || o.fall ? def.hp : Math.min(def.hp, def.hp - hp);
@@ -416,6 +431,7 @@ export function outcome(att: Unit, def: Unit): Outcome {
     !isStone(def) &&
     !A.distrae &&
     !def.answered &&
+    !C(def).terremoto &&
     hexDist(att.q, att.r, at.q, at.r) === 1
   )
     o.ret = closeHit(def);
@@ -434,10 +450,14 @@ export function move(u: Unit, q: number, r: number, d: number): void {
   u.moved += d;
   on.step(u);
   on.log(u.side, `${label(u)} si sposta in <b>${hexLabel(q, r)}</b>.`);
-  const n = d > 0 && !u.stomped ? C(u).terremoto || 0 : 0;
+  if (d > 0) stomp(u);
+}
+/* Il terremoto: una volta per mossa, dove il gigante arriva o dove resta */
+function stomp(u: Unit): void {
+  const n = u.stomped ? 0 : quake(u);
   if (!n) return;
-  const foes = stompTargets(u, q, r).filter(e => !warded(e));
-  const trees = neighbors(q, r)
+  const foes = stompTargets(u, u.q, u.r).filter(e => !warded(e));
+  const trees = neighbors(u.q, u.r)
     .filter(([a, b]) => inBoard(a, b))
     .map(([a, b]) => S.map.cells.get(key(a, b)))
     .filter(c => c?.tree);
@@ -488,7 +508,7 @@ function settle(def: Unit, o: Shove): void {
       def.side,
       `&nbsp;&nbsp;↳ <b>Urto</b> contro ${o.edge ? 'il muro' : o.rock ? 'una roccia' : label(o.crash!)}.`
     );
-    hurt(def, URTO, 320);
+    hurt(def, o.bump, 320);
     if (o.crash) hurt(o.crash, URTO, 320);
   }
 }
@@ -660,6 +680,8 @@ export function cast(u: Unit, bg: Tincture, tgt: SpellTarget) {
 
 /* Fine della mossa: tocca all'altra squadra, se ha ancora pedine da muovere */
 export function endMove(u: Unit): void {
+  if (S.over) return;
+  if (!u.attacked) stomp(u); // chi è rimasto fermo scuote lo stesso; una magia prende il posto del colpo
   if (S.over) return;
   const { cura } = C(u);
   if (cura && u.hp > 0) {

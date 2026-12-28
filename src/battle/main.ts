@@ -769,7 +769,7 @@ function renderPreview() {
         .map(e => hitSvg(act, e, { ...outcome(act, e), ret: 0 }))
         .join('')
     );
-    const n = CREATURES[act.cre].terremoto;
+    const n = G.quake(act);
     if (n && step.d)
       for (const e of G.stompTargets(act, step.q, step.r).filter(e => !G.warded(e))) {
         const c = hexCenter(e.q, e.r);
@@ -831,10 +831,13 @@ function hintText(): string {
   if (!act) return 'Scegli quale pedina muovere' + siteNote();
   if (a.step) {
     const n = fromThere(act, a.step, () => targetsOf(act).length),
-      tr = CREATURES[act.cre].terremoto,
+      tr = G.quake(act),
       shakes = tr && a.step.d ? G.stompTargets(act, a.step.q, a.step.r).filter(e => !G.warded(e)) : [];
     return `Muovi di ${a.step.d}${n ? `: da qui colpisci ${n === 1 ? 'un nemico' : n + ' nemici'}` : ''}${shakes.length ? `. Terremoto: −${tr} a ${shakes.length === 1 ? unitName(shakes[0]) : shakes.length + ' nemici'}` : ''}${siteNote()}`;
   }
+  const shaken = G.quake(act) && !act.stomped ? G.stompTargets(act, act.q, act.r).filter(e => !G.warded(e)) : [];
+  if (shaken.length)
+    return `Fine mossa: terremoto, −${G.quake(act)} a ${shaken.length === 1 ? unitName(shaken[0]) : shaken.length + ' nemici'}`;
   const n = targetsOf(act).length,
     go = [...reachable(act).values()].some(x => x.d);
   return (

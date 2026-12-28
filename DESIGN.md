@@ -59,7 +59,7 @@ The band at the top of the shield, optional and only one per house. It always co
 | Bees (*api*) | a recruit every 2 rounds instead of 3, with 10 more health |
 | Bow (*arco*) | +10 damage to archers, centaurs and fusiliers |
 | Lily (*giglio*) | +1 mana per round |
-| Push (*spinta*) | whoever strikes up close pushes 1 hex further |
+| Push (*spinta*) | whoever strikes up close pushes 1 hex further, giants included (never the tower); a collision with the edge wall costs 20 |
 | Moon (*luna*) | whoever attacks recovers half of the damage dealt, after the answer if there is one |
 
 - In random shields the bow only goes to armies with a shooter.
@@ -78,8 +78,8 @@ Every unit always strikes at full strength, even when wounded. Health and damage
 | **Lion** (*leone*) | Ground | 40 | 20 | 4 | – | Assault: +10 damage if it takes at least 2 steps first. |
 | **Boar** (*cinghiale*) | Ground | 60 | 10 | 5 | – | Push: moves whoever it hits by 1. |
 | **Horse** (*cavallo*) | Ground | 40 | 20 | 4 | – | Charge: if it takes at least 2 steps first, it pushes by 1. |
-| **Giant** (*gigante*) | Ground | 40 | 30 | 2 | – | Pushes whoever it hits by 2, and nobody can move it. Earthquake: when it moves, the enemies next to where it arrives lose 10 and the trees there are uprooted. |
-| **Eagle** (*aquila*) | Flying | 40 | 10 | 6 | – | Hit and run: whoever is hit answers nobody for the rest of the round; after the blow it has at least 3 steps to get away. Double damage to towers. |
+| **Giant** (*gigante*) | Ground | 70 | 20 | 2 | – | Never strikes and never answers; only the push chief can move it. Earthquake: at every move it hits all the enemies next to it and uproots the trees there. |
+| **Eagle** (*aquila*) | Flying | 40 | 10 | 6 | – | Hit and run: whoever is hit answers nobody for the rest of the round; after the blow it has at least 3 steps to get away. |
 | **Griffin** (*grifone*) | Flying | 30 | 20 | 4 | – | Claws: pushes whoever it hits by 1. |
 | **Angel** (*angelo*) | Flying | 70 | 10 | 4 | – | Blessing: at the end of its move it gives back 10 health to the most wounded neighbour. |
 | **Wyvern** (*viverna*) | Flying | 40 | 10 | 6 | 2 | Stone gaze: whoever is hit turns to stone, does not answer and loses the next move, never two in a row. |
@@ -94,7 +94,7 @@ Every unit always strikes at full strength, even when wounded. Health and damage
 
 - **Board** 9×9 (odd rows have one hex less). The map comes from the seed, see below.
 - **Turns**: the teams alternate, moving **one unit at a time**, chosen by whoever has the turn. The round ends when all have moved. The seed decides who starts, and it is the same in every round.
-- **Move**: the unit moves and then attacks, or casts a spell, or ends with *Fine mossa* (end move). On the ground nobody can be crossed; flyers pass over units, rocks and water. Until it has struck, a unit can go back (not after an earthquake).
+- **Move**: the unit moves and then attacks, or casts a spell, or ends with *Fine mossa* (end move). On the ground nobody can be crossed; flyers pass over units, rocks and water. Until it has struck, a unit can go back (not after an earthquake). The Giant's Earthquake goes off where it arrives, or where it stands if it ends its move without having moved; a spell takes its place. Its damage follows the colour of the figure and the Sword chief; the Cannon, Moon and Push chiefs do not apply to it.
 - **Answer**: whoever is attacked up close, survives and is still adjacent answers, once per round.
 - **Pushes and collisions**: the push goes in the direction of the blow. Against a rock, a wall or another unit it is a collision: 10 damage (to the unit that is bumped into as well). In water, in a chasm or off the edge of a map without a wall, the unit is out of the game. Flyers do not drown: they stop on the shore.
 - **Shooting**: no answer; rocks stop it, water does not.
