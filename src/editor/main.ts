@@ -88,7 +88,8 @@ const swayOf = (tint: TokenTint): Sway[] => {
   if (!M) return [];
   const all: Sway[] = [
     ['attacco', (M.danno || 0) + (M.lama || 0)],
-    ['salute', (M.salute || 0) + (M.cura || 0)],
+    ['croce', M.cura || 0], // la croce per la salute che torna, per non confonderla con quella che manca
+    ['salute', M.salute || 0],
     ['velocita', M.vel || 0]
   ];
   return all.filter(([, d]) => d);

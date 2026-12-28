@@ -9,7 +9,7 @@ export const TINT: Record<Tincture, TinctureEffect> = {
   nero: { danno: 10, vel: -2 },
   oro: { salute: 10, vel: -1 },
   azzurro: { vel: 2 },
-  argento: { cura: 10 }
+  argento: { cura: 10, salute: -10 }
 };
 const signed = (n: number) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
 /* Breve apposta: i particolari (il rosso non vale in risposta, i minimi) stanno in DESIGN.md */

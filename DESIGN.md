@@ -41,7 +41,7 @@ Health and damage go in steps of 10 and never drop below 10; steps never drop be
 | Black | +10 damage | −2 steps |
 | Gold | +10 health | −1 step |
 | Azure | +2 steps | – |
-| Silver | +10 health back at the start of every round | – |
+| Silver | +10 health back at the start of every round | −10 health |
 | Natural | – | – |
 
 The bonus does not depend on the enemy: colours are never compared with each other, neither for attacks nor for spells.
