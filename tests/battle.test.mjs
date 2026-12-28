@@ -402,6 +402,20 @@ test('a fine partita compare lo stemma del vincitore, dentro lo schermo', async 
     });
     assert.deepEqual(got, { label: 'Stemma di ' + rival, motto: rival, inside: true }, `${w}×${h}`);
   }
+  const figures = await p.eval(() =>
+    Promise.all(
+      [...document.querySelectorAll('.ov-arms image[preserveAspectRatio="none"]')]
+        .map(el => el.getAttribute('href'))
+        .filter(href => /-(nat|oro|argento|rosso|azzurro|nero|verde)-[\w-]{8}\./.test(href))
+        .map(async href => {
+          const img = new Image();
+          img.src = href;
+          await img.decode();
+          return href.split('.').pop();
+        })
+    )
+  );
+  assert.ok(figures.length && figures.every(e => e === 'svg'), 'le figure dello stemma sono vettoriali: ' + figures);
   await p.click('#btnAgain');
   assert.equal(await p.eval(() => document.querySelector('.ov-card')), null);
   await done(p);

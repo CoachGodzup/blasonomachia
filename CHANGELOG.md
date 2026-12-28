@@ -24,7 +24,7 @@ What went into each version, newest first. The game text is in Italian for now, 
 - **Chiefs**: the eagle gives +2 steps to everyone; the cross of Malta is now called Hospitaller (*ospedaliere*).
 - Shorter texts for colours, creatures, chiefs and spells.
 - Redrawn lion, giant, eagle, griffin and centaur, and a new victory screen.
-- The figures on your shield are vector drawings, sharp at any size.
+- The figures on your shield and on the winner’s arms are vector drawings, sharp at any size.
 - Seeds written down with earlier versions may give a different shield.
 
 ### Removed
