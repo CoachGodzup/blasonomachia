@@ -7,6 +7,12 @@ const TOKENS_HD = import.meta.glob<string>('../../assets/tokens-hd/*.png', {
   query: '?url',
   import: 'default'
 });
+/* The same figures as vectors, for the large shield of the editor */
+const TOKENS_SVG = import.meta.glob<string>('../../assets/tokens-svg/*.svg', {
+  eager: true,
+  query: '?url',
+  import: 'default'
+});
 const BADGES = import.meta.glob<string>('../../assets/insegne/*.png', {
   eager: true,
   query: '?url',
@@ -38,6 +44,8 @@ export const tokenUrl = (drawing: Drawing, tint: TokenTint | null): string =>
   find(TOKENS, `tokens/${drawing}-${tint || 'nat'}.png`);
 export const tokenHdUrl = (drawing: Drawing, tint: TokenTint | null): string =>
   find(TOKENS_HD, `tokens-hd/${drawing}-${tint || 'nat'}.png`);
+export const tokenSvgUrl = (drawing: Drawing, tint: TokenTint | null): string =>
+  find(TOKENS_SVG, `tokens-svg/${drawing}-${tint || 'nat'}.svg`);
 export const badgeUrl = (name: string): string => find(BADGES, `insegne/${name}.png`);
 export const vfxUrl = (name: string): string => find(VFX, `kenney/vfx/${name}.png`);
 export const audioUrl = (file: string): string => find(AUDIO, `audio/${file}`);

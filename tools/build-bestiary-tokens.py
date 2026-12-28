@@ -10,10 +10,13 @@ Uso: python3 tools/build-bestiary-tokens.py [--size 96] [--only leone,serpente]
 Con --out i PNG vanno in un'altra cartella.
 I token grandi dell'editor dello stemma si generano con:
   python3 tools/build-bestiary-tokens.py --size 512 --out assets/tokens-hd
+Lo scudo dell'editor usa invece i vettoriali (non serve Inkscape):
+  python3 tools/build-bestiary-tokens.py --svg --out assets/tokens-svg
 """
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -67,6 +70,24 @@ def recolour(src, dst, steps, flatten=None):
         shutil.rmtree(tmpdir, ignore_errors=True)
 
 
+def to_px(length):
+    """'210mm' o '285' in pixel CSS, l'unità del viewBox."""
+    number, unit = re.fullmatch(r'([\d.]+)\s*([a-z]*)', length).groups()
+    return round(float(number) * {'': 1, 'px': 1, 'mm': 96 / 25.4}[unit], 5)
+
+
+def web_svg(text):
+    """L'SVG com'è servito al browser, con lo stesso disegno: senza i dati privati di Inkscape
+    (il browser rifiuta il file se il loro namespace non è dichiarato) e con un viewBox, per scalare."""
+    text = re.sub(r'<sodipodi:namedview\b[^>]*?(/>|>.*?</sodipodi:namedview>)', '', text, flags=re.S)
+    text = re.sub(r'\s(?:xmlns:)?(?:inkscape|sodipodi)(?::[\w.-]+)?\s*=\s*("[^"]*"|\'[^\']*\')', '', text)
+    root = re.search(r'<svg\b[^>]*>', text).group(0)
+    if 'viewBox' not in root:
+        w, h = (to_px(re.search(rf'\s{name}="([^"]+)"', root).group(1)) for name in ('width', 'height'))
+        text = text.replace(root, root.replace('<svg', f'<svg viewBox="0 0 {w} {h}"', 1), 1)
+    return text
+
+
 def render(inkscape, src, dst, size):
     r = subprocess.run([inkscape, '--export-type=png', f'--export-filename={dst}',
                         '--export-background-opacity=0', '-w', str(size), '-h', str(size), src],
@@ -79,10 +100,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--size', type=int, default=96)
     ap.add_argument('--only', default='')
-    ap.add_argument('--out', default='', help='cartella alternativa per i PNG')
+    ap.add_argument('--out', default='', help='cartella alternativa per i file')
+    ap.add_argument('--svg', action='store_true', help='scrive gli SVG ricolorati al posto dei PNG')
     args = ap.parse_args()
     only = set(x.strip() for x in args.only.split(',') if x.strip())
-    inkscape = find_inkscape()
+    inkscape = None if args.svg else find_inkscape()
     manifest = json.load(open(MANIFEST, encoding='utf-8'))
     out_dir = os.path.abspath(args.out) if args.out else OUT_DIR
     os.makedirs(out_dir, exist_ok=True)
@@ -104,16 +126,21 @@ def main():
                 else:
                     steps = c['natural']['steps'] if tid == 'nat' else [{'source': fam, 'tincture': pal} for fam in c['sources']]
                     recolour(src, svg, steps, c.get('flatten'))
-                png = os.path.join(out_dir, f'{key}-{tid}.png')
-                render(inkscape, svg, png, args.size)
-                entry[tid] = png
+                if args.svg:
+                    out = os.path.join(out_dir, f'{key}-{tid}.svg')
+                    with open(svg, encoding='utf-8') as f, open(out, 'w', encoding='utf-8') as g:
+                        g.write(web_svg(f.read()))
+                else:
+                    out = os.path.join(out_dir, f'{key}-{tid}.png')
+                    render(inkscape, svg, out, args.size)
+                entry[tid] = out
             tokens[key] = entry
             sz = sum(os.path.getsize(p) for p in entry.values())
             total += sz
-            print(f"{key:<10} 7 token ({args.size}px), {sz/1024:.0f} KB")
+            print(f"{key:<10} 7 token ({'svg' if args.svg else f'{args.size}px'}), {sz/1024:.0f} KB")
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
-    print(f"Token generati in {out_dir}: {sum(len(v) for v in tokens.values())} PNG, {total/1024:.0f} KB.")
+    print(f"Token generati in {out_dir}: {sum(len(v) for v in tokens.values())} file, {total/1024:.0f} KB.")
 
 
 if __name__ == '__main__':
