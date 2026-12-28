@@ -1,0 +1,15 @@
+/* Il padiglione a strisce dietro l'ingresso e l'editor. */
+body {
+  background: repeating-linear-gradient(90deg, var(--purple) 0 90px, var(--purple-2) 90px 180px);
+}
+body::before {
+  background:
+    radial-gradient(60% 60% at 50% 44%, rgba(255, 226, 160, 0.26), transparent 70%),
+    linear-gradient(transparent 60%, rgba(20, 8, 26, 0.6));
+}
+/* Balza del padiglione */
+.valance {
+  height: 34px;
+  background: radial-gradient(circle at 50% 0, var(--purple-deep) 0 27px, var(--gold) 27.5px 31px, transparent 31.5px)
+    50% 0/60px 34px repeat-x;
+}

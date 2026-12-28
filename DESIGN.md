@@ -1,6 +1,6 @@
 # Blasonomachia — Design
 
-Bozza 0.6. Tattico a turni su esagoni: disegni uno scudo araldico e quello che disegni scende in campo. Si gioca nel browser, in due pagine: [`index.html`](index.html) (editor) e [`battle.html`](battle.html) (battaglia). Le regole stanno in [`src/core/`](src/core). La versione con le truppe numerate è nel tag git `plancia-classica`, quella della bozza 0.5 nel tag `pre-rebalancing`.
+Bozza 0.6. Tattico a turni su esagoni: disegni uno scudo araldico e quello che disegni scende in campo. Si gioca nel browser, in tre pagine: [`index.html`](index.html) (ingresso), [`scudo.html`](scudo.html) (editor) e [`battle.html`](battle.html) (battaglia). Le regole stanno in [`src/core/`](src/core). La versione con le truppe numerate è nel tag git `plancia-classica`, quella della bozza 0.5 nel tag `pre-rebalancing`.
 
 ## 1. Principio
 

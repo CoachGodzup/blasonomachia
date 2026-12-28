@@ -14,7 +14,8 @@ Disegni uno **scudo araldico** e quello che disegni scende in campo: ogni **figu
 
 | Pagina | Cosa fa |
 |---|---|
-| [`index.html`](index.html) | **Editor dello scudo**: si clicca un campo e si scelgono figura, colore e sfondo. Tre forme: 3 figure uguali, 2 + 2, oppure 4 diverse. Ogni scudo a caso ha un **seme**: riscriverlo lo rigenera uguale. |
+| [`index.html`](index.html) | **Ingresso**: la scritta del gioco e il menu nel mantello (gioca, battaglia veloce, audio, difficoltà). |
+| [`scudo.html`](scudo.html) | **Editor dello scudo**: si clicca un campo e si scelgono figura, colore e sfondo. Tre forme: 3 figure uguali, 2 + 2, oppure 4 diverse. Ogni scudo a caso ha un **seme**: riscriverlo lo rigenera uguale. |
 | [`battle.html`](battle.html) | **Battaglia** contro il computer o in due sullo stesso schermo: pedine con poca salute, spinte e urti, magie con una riserva di mana, una torre per squadra. Avversario e mappa generati da un seed riutilizzabile (`#seed=...`). |
 
 **Gioca** salva lo stemma e apre la battaglia; **Modifica scudo** (nel menu e a fine partita) riporta all'editor. Lo scudo viaggia nell'indirizzo, quindi un link basta a condividerlo.

@@ -13,6 +13,7 @@ const at = p => new URL('../' + p, import.meta.url),
 const sources = () =>
   [
     'index.html',
+    'scudo.html',
     'battle.html',
     ...readdirSync(at('src'), { recursive: true })
       .filter(f => /\.(ts|css)$/.test(f))

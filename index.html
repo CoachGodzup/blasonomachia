@@ -59,95 +59,37 @@
       }
     </script>
     <title>Blasonomachia: il tuo stemma è il tuo esercito</title>
-    <script type="module" src="/src/editor/main.ts"></script>
+    <script type="module" src="/src/menu/main.ts"></script>
   </head>
   <body>
     <div class="valance"></div>
-    <main class="scene">
-      <h1 class="sr">Blasonomachia: crea il tuo scudo</h1>
-      <div class="turno" id="turno" hidden>
-        <span class="num">2</span><b>Squadra 2, disegna il tuo scudo</b
-        ><button type="button" class="chunk" id="btnBack">Torna alla 1</button>
-      </div>
-      <div class="stage"><svg id="shield" viewBox="32 14 236 338" role="group" aria-label="Il tuo scudo"></svg></div>
-      <div class="name">
-        <input
-          id="houseInput"
-          type="text"
-          maxlength="24"
-          placeholder="Dai un nome alla casata"
-          aria-label="Nome della casata"
-          autocomplete="off"
-          spellcheck="false"
-        />
-      </div>
-      <div class="bar">
-        <div class="forms" id="forms" role="group" aria-label="Forma dello scudo"></div>
-        <button
-          type="button"
-          class="chunk"
-          id="btnRandom"
-          aria-label="Scudo a caso"
-          title="Scudo a caso"
-          data-ico="dadi"
-        ></button>
-        <button type="button" class="chunk" id="btnHelp" aria-label="Come funziona lo scudo" title="Come funziona">
-          ?
-        </button>
-        <button type="button" class="chunk gold" id="btnPlay" data-ico="attacco">Gioca</button>
-      </div>
-      <div class="toggles" role="group" aria-label="Audio">
-        <button type="button" class="chunk" data-audio="music">
-          <img class="on" src="/assets/kenney/ui/musicOn.png" alt="" /><img
-            class="off"
-            src="/assets/kenney/ui/musicOff.png"
-            alt=""
-          />Musica</button
-        ><button type="button" class="chunk" data-audio="sfx">
-          <img class="on" src="/assets/kenney/ui/audioOn.png" alt="" /><img
-            class="off"
-            src="/assets/kenney/ui/audioOff.png"
-            alt=""
-          />Suoni
-        </button>
-      </div>
-      <div class="seed">
-        <label for="seedInput">Seme</label
-        ><input
-          id="seedInput"
-          type="text"
-          maxlength="12"
-          size="9"
-          placeholder="scrivilo qui"
-          title="Ogni scudo a caso ha un seme: riscrivilo per riaverlo uguale"
-          autocomplete="off"
-          autocapitalize="none"
-          spellcheck="false"
-        /><button
-          type="button"
-          class="chunk"
-          id="btnSeed"
-          data-ico="ancora"
-          aria-label="Rifai lo scudo di questo seme"
-          title="Rifai lo scudo di questo seme"
-          hidden
-        ></button>
-      </div>
-      <a class="credits" href="https://github.com/CoachGodzup/blasonomachia/blob/main/CREDITS.md">Crediti</a>
-      <section id="tut" class="cornice" role="dialog" aria-labelledby="tutTitle" hidden></section>
+    <main class="ingresso">
+      <h1><img src="/assets/menu/titolo.svg" alt="Blasonomachia" /></h1>
+      <nav class="manto" aria-label="Menu">
+        <a class="chunk gold" id="goShield" data-ico="scudo" href="scudo.html">Gioca</a>
+        <a class="chunk" id="goBattle" data-ico="attacco" href="battle.html">Battaglia veloce</a>
+        <div class="toggles" role="group" aria-label="Audio">
+          <button type="button" class="chunk" data-audio="music">
+            <img class="on" src="/assets/kenney/ui/musicOn.png" alt="" /><img
+              class="off"
+              src="/assets/kenney/ui/musicOff.png"
+              alt=""
+            />Musica</button
+          ><button type="button" class="chunk" data-audio="sfx">
+            <img class="on" src="/assets/kenney/ui/audioOn.png" alt="" /><img
+              class="off"
+              src="/assets/kenney/ui/audioOff.png"
+              alt=""
+            />Suoni
+          </button>
+        </div>
+        <div class="toggles" role="group" aria-label="Difficoltà">
+          <button type="button" class="chunk" data-diff="facile">Facile</button
+          ><button type="button" class="chunk" data-diff="normale">Normale</button
+          ><button type="button" class="chunk" data-diff="difficile">Difficile</button>
+        </div>
+        <a href="https://github.com/CoachGodzup/blasonomachia/blob/main/CREDITS.md">Crediti</a>
+      </nav>
     </main>
-    <dialog id="modes" class="cornice" aria-labelledby="modesTitle">
-      <div class="pop-h">
-        <h2 id="modesTitle" class="titolo">Chi sfidi?</h2>
-        <button type="button" class="sigillo" id="modesClose" aria-label="Chiudi">×</button>
-      </div>
-      <button type="button" class="chunk gold" id="goCpu" data-ico="torre">
-        <span>Contro il computer<small>Una casata a sorpresa</small></span>
-      </button>
-      <button type="button" class="chunk" id="goDuo" data-ico="truppa">
-        <span>In due<small>A turno, su questo schermo</small></span>
-      </button>
-    </dialog>
-    <section id="pop" class="cornice" role="dialog" aria-labelledby="popTitle" hidden></section>
   </body>
 </html>

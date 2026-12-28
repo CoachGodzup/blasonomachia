@@ -165,3 +165,32 @@
 .sigillo:hover {
   filter: brightness(1.15);
 }
+
+/* ---------- Menu nel mantello: l'immagine è 900×1037, le voci occupano il telo libero al centro ---------- */
+nav.manto {
+  --w: clamp(470px, 82vh, 700px);
+  width: var(--w);
+  height: calc(var(--w) * 1.1522);
+  padding: calc(var(--w) * 0.42) calc(var(--w) * 0.235) 0;
+  background: url(../../assets/menu/manto.png) center/100% 100% no-repeat;
+  filter: drop-shadow(0 16px 16px rgba(15, 4, 20, 0.55));
+  color: var(--ink);
+  text-align: center;
+}
+nav.manto:not([popover]),
+nav.manto:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.6vh, 14px);
+}
+.manto .chunk {
+  justify-content: center;
+}
+.manto .toggles {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.manto a:not(.chunk) {
+  color: var(--ink);
+}

@@ -67,6 +67,8 @@ Icone ridisegnate per la schermata di vittoria (`assets/victory/`, incorporate i
 
 ## Mantello del menu
 
+`assets/menu/titolo.svg`, la scritta della pagina d'ingresso: lettere del carattere [UnifrakturMaguntia](https://github.com/google/fonts/tree/main/ofl/unifrakturmaguntia) di **j. 'mach' wust**, licenza [SIL Open Font License 1.1](https://openfontlicense.org), convertite in tracciati e sodacanizzate (palette Or e Gules, ombre piatte) da `tools/build-title.py`.
+
 `assets/menu/manto.png`, dietro le voci del menu della battaglia: [Lesser Royal Coat of Arms of Spain (1700-1868 and 1834-1930)-Golden Fleece and Mantle Variant.svg](https://commons.wikimedia.org/wiki/File:Lesser_Royal_Coat_of_Arms_of_Spain_(1700-1868_and_1834-1930)-Golden_Fleece_and_Mantle_Variant.svg) di **Heralder**, licenza [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Modifiche: tolti scudo e collare del Toson d'oro; restano mantello e corona, convertiti in PNG. Il file modificato resta sotto la stessa licenza.
 
 ## Musica

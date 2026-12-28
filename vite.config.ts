@@ -7,6 +7,6 @@ export default defineConfig({
     target: 'es2022',
     // Images stay files: inlined, they would weigh a third more and could not be cached
     assetsInlineLimit: 0,
-    rolldownOptions: { input: { editor: 'index.html', battle: 'battle.html' } }
+    rolldownOptions: { input: { menu: 'index.html', editor: 'scudo.html', battle: 'battle.html' } }
   }
 });

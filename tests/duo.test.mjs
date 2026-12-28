@@ -68,7 +68,7 @@ async function draw(page, form, creature, name) {
 
 /* Dall'editor alla battaglia in due */
 async function setUp(page) {
-  await page.goto(pageUrl('index.html'));
+  await page.goto(pageUrl('scudo.html'));
   await page.key('Escape'); // tutorial
   await draw(page, 'quadripartito', 'leone', 'Rossi');
   await page.press('#btnPlay');
