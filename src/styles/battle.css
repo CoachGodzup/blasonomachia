@@ -1283,6 +1283,8 @@ svg.can-move .hex:hover .lit {
 @media (min-width: 761px) and (min-height: 501px) {
   .scene {
     grid-template-columns: minmax(0, 1fr);
+    /* la plancia arriva quasi al bordo: il tremore dei colpi non deve far comparire le barre di scorrimento */
+    overflow: clip;
   }
   .top {
     grid-area: 1 / 1;
@@ -1291,7 +1293,7 @@ svg.can-move .hex:hover .lit {
     grid-area: 2 / 1 / 4 / 1;
     margin: 0 -14px -12px;
     /* sotto resta libero solo quel che serve perché i comandi non coprano le pedine */
-    padding-bottom: 94px;
+    padding-bottom: 104px;
   }
   .hud {
     grid-area: 3 / 1;
@@ -1338,13 +1340,37 @@ svg.can-move .hex:hover .lit {
   .unit-card .pic img {
     width: 48px;
   }
+  /* la scheda sta in 72 px: se il testo sbordasse, la pagina scorrerebbe */
+  .unit-card {
+    overflow: hidden;
+    gap: 6px;
+    padding-block: 2px;
+    line-height: 1.15;
+  }
+  .unit-card h2 {
+    font-size: 0.92rem;
+  }
+  .unit-card .stats {
+    gap: 0 6px;
+    margin-top: 1px;
+    font-size: 0.85rem;
+  }
+  .unit-card .stats .ico {
+    width: 15px;
+    height: 15px;
+  }
+  .unit-card .state {
+    margin-top: 0;
+    font-size: 0.72rem;
+  }
   .abil {
     grid-area: abil;
     height: 72px;
     min-height: 0;
     overflow-y: auto;
-    font-size: 0.9rem;
-    padding: 6px 12px;
+    font-size: 0.72rem;
+    line-height: 1.15;
+    padding: 2px 8px;
   }
   .spells {
     grid-area: spells;
