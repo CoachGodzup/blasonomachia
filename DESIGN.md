@@ -150,7 +150,7 @@ The win rates of creatures, forms, colours, chiefs and spells, with the method a
 - **Two ways to play**: against the computer (*Facile*, *Normale*, *Difficile*: easy, normal, hard) or for two on the same screen. For two, team 2 draws its shield after the first. *Nuova battaglia* (new battle) keeps the shields and changes the map.
 - **Opponent**: generated from a seed (`#seed=...`); `classico` is always the House of the Boar (*Casa del Cinghiale*).
 - **End of the game**: the winner's coat of arms appears inside the Molony achievement, with the mantling recoloured in the colour of the first field of the shield and a crown on the helmet in place of the crest; the name of the house is on a Kenney ribbon. The laurel and the skull are redrawn in the Sodacan Or palette (`assets/victory/`).
-- **Battle menu**: the entries are inside a crowned heraldic mantle, emptied of its arms (`assets/menu/manto.png`).
+- **Battle menu**: the entries are inside a crowned heraldic mantle, emptied of its arms (`assets/menu/manto.webp`).
 - **AI**: for each unit it tries every hex it can reach and every target, and picks the move that pays best; at lower difficulties it makes mistakes on purpose, and on easy it uses no spells.
 - **Accessibility**: heraldic hatching for every tincture in the editor, keyboard (`1`–`6` spells, `Space` end move, `Esc` cancel, `+` `-` `0` zoom), *reduced motion* respected.
 
