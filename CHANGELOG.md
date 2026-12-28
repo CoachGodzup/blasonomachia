@@ -11,6 +11,7 @@ What went into each version, newest first. The game text is in Italian for now, 
 - **Towers**: nothing damages them in the first round.
 - **Eagle**: 30 health, and no more double damage to towers.
 - **Griffin**: 40 health.
+- **Horse**: 50 health. **Archer**: 30 damage. **Fusilier**: 40 damage.
 - **Push chief** (*capo di spinta*): it moves giants too, and a collision with the edge wall costs 20.
 - **Spells** can be cast weaker than the shield allows, for less mana.
 - **Colours**: gold takes away 1 step instead of 2.
