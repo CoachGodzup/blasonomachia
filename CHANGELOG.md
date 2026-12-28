@@ -11,6 +11,7 @@ What went into each version, newest first. The game text is in Italian for now, 
 - **Difficulty levels** for the computer opponent: easy, normal and hard.
 - **New chiefs**: bow (*arco*), push (*spinta*) and moon (*luna*).
 - **Easter egg**: the giantess.
+- **Loading screen**: a spinning shield while a page gets ready.
 - **Phones**: every control fits on the screen, with the spells on a row that scrolls sideways.
 
 ### Changed
