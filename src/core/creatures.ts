@@ -60,8 +60,8 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
     name: 'Grifone',
     ruolo: 'volo',
     cuori: 40,
-    danno: 20,
-    vel: 4,
+    danno: 30,
+    vel: 5,
     fly: true,
     spinge: 1,
     abil: 'Artigli: spinge di 1 chi colpisce.'
