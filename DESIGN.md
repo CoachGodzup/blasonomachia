@@ -10,7 +10,7 @@ The game text is in Italian for now and will be internationalised. Here creature
 
 | On the shield | In battle |
 |---|---|
-| **Figure** | two units with their abilities |
+| **Figure** | its units, with their abilities: two for each quarter of the shield |
 | **Colour of the figure** | a small bonus and a small penalty |
 | **Background** | the spell |
 | **Division** | how the team is made up |
@@ -21,7 +21,7 @@ Before adding a rule: can you read it on the shield? If not, it does not go in.
 
 | Form | Units | Spells | Health |
 |---|---|---|---|
-| Plain (*semplice*) | one large figure, worth 3 identical ones: 6 units | 1, of strength 3 | +20 per unit |
+| Plain (*semplice*) | one large figure: 8 identical units | 1, of strength 3 | – |
 | Parted in two (*bipartito*) | 2 + 2 figures: 8 units | 2, of strength 2 | – |
 | Quartered (*quadripartito*) | 4 different figures: 8 units | 4, of strength 1 | – |
 

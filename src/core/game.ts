@@ -10,7 +10,6 @@ import { stepsOf, tintFor } from './tinctures.ts';
 import type {
   Cube,
   Field,
-  FormId,
   GameState,
   Hex,
   Hooks,
@@ -36,16 +35,15 @@ const CURA_TORRE = 10;
 const TOWER_AT: Pair = [0, 4];
 /* le due pedine della stessa figura partono vicine; davanti alla torre resta il posto per le reclute */
 const OTTO: Pair[] = [
-    [1, 0],
-    [1, 1],
-    [1, 2],
-    [1, 3],
-    [1, 5],
-    [1, 6],
-    [1, 7],
-    [1, 8]
-  ],
-  DEPLOY: Record<FormId, Pair[]> = { semplice: OTTO.slice(1, 7), bipartito: OTTO, quadripartito: OTTO };
+  [1, 0],
+  [1, 1],
+  [1, 2],
+  [1, 3],
+  [1, 5],
+  [1, 6],
+  [1, 7],
+  [1, 8]
+];
 const place = (side: Side, [q, r]: Pair): Hex => ({ q: side === 'A' ? q : COLS - 1 - (r & 1) - q, r });
 
 /* ---------- Partita ---------- */
@@ -86,7 +84,7 @@ function muster(side: Side, f: Recruit, at: Hex, recruit = false): Unit {
   const M = tower || f.nat ? NO_EFFECT : tintFor(f.animal ?? null) || NO_EFFECT;
   const lama = D.range ? 0 : (K.lama || 0) + (M.lama || 0);
   const cuori = Math.max(MINIMO, D.cuori + (M.salute || 0));
-  const full = Math.max(MINIMO, cuori + (tower ? 0 : FORMS[COMP[side].forma].bonus) - (K.text ? CAPO_COSTO : 0)),
+  const full = Math.max(MINIMO, cuori - (K.text ? CAPO_COSTO : 0)),
     hp = full + ((recruit && K.recluta) || 0); // le reclute escono sempre con tutta la salute
   const u: Unit = {
     id: S.units.length + 1,
@@ -136,9 +134,7 @@ export function newGame(seed: string): GameState {
   };
   for (const side of ['A', 'B'] as const) {
     const { forma, fields } = COMP[side];
-    DEPLOY[forma].forEach((at, i) =>
-      muster(side, fields[Math.floor(i / FORMS[forma].figures / PER_FIGURA)], place(side, at))
-    );
+    OTTO.forEach((at, i) => muster(side, fields[Math.floor(i / FORMS[forma].figures / PER_FIGURA)], place(side, at)));
   }
   for (const side of ['A', 'B'] as const) muster(side, { cre: 'torre' }, place(side, TOWER_AT));
   return S;

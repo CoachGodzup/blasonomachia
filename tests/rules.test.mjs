@@ -278,9 +278,9 @@ test('colori della figura: ±10 su danno e salute, più o meno passi, minimo 10 
   assert.deepEqual(stat(one('gigante', 'argento')), [60, 20, 20, 4, 0]);
 });
 
-test('ogni figura mette in campo due pedine: otto a testa, sei con lo scudo semplice', () => {
+test('ogni figura mette in campo due pedine: otto a testa, anche con lo scudo semplice', () => {
   for (const [forma, n] of [
-    ['semplice', 6],
+    ['semplice', 8],
     ['bipartito', 8],
     ['quadripartito', 8]
   ]) {

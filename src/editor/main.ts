@@ -74,10 +74,7 @@ function statsOf(cre: BeastId, capo: ChiefId | null = null, tint: Tincture | nul
   const D = CREATURES[cre],
     K: Partial<ChiefSpec> = capo ? CAPI[capo] : {},
     M: TinctureEffect = tintFor(tint) || {};
-  const cuori = Math.max(
-    MINIMO,
-    Math.max(MINIMO, D.cuori + (M.salute || 0)) + RULES_FORMS[state.form].bonus - (capo ? CAPO_COSTO : 0)
-  );
+  const cuori = Math.max(MINIMO, Math.max(MINIMO, D.cuori + (M.salute || 0)) - (capo ? CAPO_COSTO : 0));
   const base = Math.max(MINIMO, D.danno + (M.danno || 0));
   const danno = base + (M.lama || 0) + ((D.ruolo === 'tiro' ? K.mira : D.range ? 0 : K.lama) || 0);
   const vel = stepsOf(D.vel, M, K);
@@ -98,7 +95,7 @@ const swayOf = (tint: TokenTint): Sway[] => {
 };
 
 const FORMS = {
-  semplice: { ...RULES_FORMS.semplice, label: 'Un campo, una figura (6 pedine) e una magia forte' },
+  semplice: { ...RULES_FORMS.semplice, label: 'Un campo, una figura (8 pedine) e una magia forte' },
   bipartito: { ...RULES_FORMS.bipartito, label: 'Due campi, 2 figure ciascuno (4 pedine) e due magie' },
   quadripartito: { ...RULES_FORMS.quadripartito, label: 'Quattro campi, 1 figura ciascuno (2 pedine) e quattro magie' }
 };
