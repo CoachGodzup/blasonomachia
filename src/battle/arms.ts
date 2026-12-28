@@ -1,7 +1,7 @@
 /* The coats of arms of the battle: the small shield on the tower and the winner's achievement. */
 import { COMP, FORMS } from '../core/company.ts';
 import type { Side } from '../core/types.ts';
-import { tokenUrl } from '../shared/assets.ts';
+import { tokenSvgUrl, tokenUrl } from '../shared/assets.ts';
 import { CHIEF_LOOKS, band, type Area, type Spot } from '../shared/chief.ts';
 import { esc } from '../shared/dom.ts';
 import { LOOKS, SHIELD_PATH, drawingOf } from '../shared/heraldry.ts';
@@ -97,7 +97,8 @@ export function achievementSvg(side: Side): string {
           cy = low(y),
           s = K ? z * 0.84 : z,
           f = fs[Math.floor((k * fs.length) / spots.length)];
-        return `<image href="${tokenUrl(drawingOf(f.cre, f.donna), f.animal)}" x="${cx - s / 2}" y="${cy - s / 2}" width="${s}" height="${s}"/>`;
+        // large on the screen: the vector drawing, stretched to the square like the PNG tokens
+        return `<image preserveAspectRatio="none" href="${tokenSvgUrl(drawingOf(f.cre, f.donna), f.animal)}" x="${cx - s / 2}" y="${cy - s / 2}" width="${s}" height="${s}"/>`;
       })
       .join(
         ''
