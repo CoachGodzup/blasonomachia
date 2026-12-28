@@ -4,10 +4,6 @@ What went into each version, newest first. The game text is in Italian for now, 
 
 ## Unreleased
 
-### Changed
-
-- **Bigger board** on computers and tablets: it takes the whole width, with the controls laid over it.
-
 ## 0.9.0 — 2026-12-28
 
 ### Added
@@ -22,6 +18,7 @@ What went into each version, newest first. The game text is in Italian for now, 
 
 ### Changed
 
+- **Bigger board** on computers and tablets: it takes the whole width, with the controls laid over it.
 - **Spells** rebuilt for the new battle: new names and effects, still one for each background colour. A spell now costs as much mana as its strength, replaces the attack of the unit that casts it, and more than one can be cast in a round.
 - The game is now called **Blasonomachia**; it was *Herald of Might and Magic*.
 - **Health, damage and healing are ten times larger**. Steps, range, mana and rounds are the same.
