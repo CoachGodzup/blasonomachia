@@ -183,6 +183,7 @@ export function startRound(n: number): void {
       reload: false,
       stomped: false
     });
+    if (u.tower) u.novice = n === 1; // al primo round le torri sono al riparo
   }
   for (const u of S.units)
     if (u.hp > 0 && burning(u)) {
@@ -241,6 +242,7 @@ function heal(u: Unit, n: number, who: string): void {
   on.log(u.side, `${who} ridà ${hearts(gain)} a ${label(u)}.`);
 }
 function hurt(u: Unit, n: number, wait = 0): void {
+  if (u.tower && u.novice) return; // né urti né magie
   if (n > 0 && warded(u)) {
     on.float(u, '0', 'ward');
     on.fx(u, 'scudo', wait);
@@ -280,7 +282,7 @@ export function reachable(u: Unit): Map<string, Step> {
   return res;
 }
 export function canHit(u: Unit, e: Unit, q = u.q, r = u.r): boolean {
-  if (e.novice) return false; // la recluta è al riparo fino al round dopo
+  if (e.novice) return false; // al riparo fino al round dopo: le reclute, e le torri al primo round
   const d = hexDist(q, r, e.q, e.r);
   if (d <= 1) return d === 1;
   return (

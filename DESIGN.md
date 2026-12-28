@@ -98,7 +98,7 @@ Every unit always strikes at full strength, even when wounded. Health and damage
 - **Answer**: whoever is attacked up close, survives and is still adjacent answers, once per round.
 - **Pushes and collisions**: the push goes in the direction of the blow. Against a rock, a wall or another unit it is a collision: 10 damage (to the unit that is bumped into as well). In water, in a chasm or off the edge of a map without a wall, the unit is out of the game. Flyers do not drown: they stop on the shore.
 - **Shooting**: no answer; rocks stop it, water does not.
-- **Tower**: one per team, in the middle of the short side, with the shield of the house. 120 health, immobile, does not answer. At the start of the round it deals 10 damage to the closest enemy within 3 hexes and gives back 10 health to adjacent friends.
+- **Tower**: one per team, in the middle of the short side, with the shield of the house. 120 health, immobile, does not answer. At the start of the round it deals 10 damage to the closest enemy within 3 hexes and gives back 10 health to adjacent friends. In the first round both towers are safe: nothing damages them.
 - **Recruits**: every three rounds a unit comes out of each tower, taken in turn from the fields of the shield. It acts at once and is safe from attacks until the next round. If the hexes around the tower are taken, it does not come out.
 - **End**: whoever brings down the tower or eliminates all the units wins. After 20 rounds the tower in better shape wins; if they are even, whoever has more health on the field.
 

@@ -95,7 +95,7 @@ const hitGain = (e: Unit, d: number, w: number) => {
 /* La magia che rende di più in questo momento, con il bersaglio, oppure null */
 function bestSpell(side: Side): SpellChoice | null {
   const w = FOCUS[side],
-    foes = [...alive(sideOf(side)), towerOf(sideOf(side))].filter(e => !warded(e)),
+    foes = [...alive(sideOf(side)), towerOf(sideOf(side))].filter(e => !warded(e) && !(e.tower && e.novice)),
     mine = [...alive(side), towerOf(side)];
   let best = null as SpellChoice | null;
   const keep = (m: KnownSpell, tgt: SpellTarget, gain: number) => {

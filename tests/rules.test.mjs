@@ -238,6 +238,7 @@ test('gigante: terremoto quando si muove, una volta per turno, e non si torna in
   assert.equal(still.e.hp, 20, 'anche restando fermo scuote, quando chiude la mossa');
   const tower = duel('gigante', [6, 4], 'leone', [8, 8]),
     T = g.towerOf('B');
+  T.novice = false; // dal secondo round
   g.move(tower.u, 7, 4, 1);
   assert.equal(T.hp, 100, "anche la torre accanto alla casella d'arrivo perde 20");
 });
@@ -460,6 +461,7 @@ test('si vince abbattendo la torre, eliminando le pedine, o resistendo meglio qu
   let d = duel('leone', [7, 4], 'leone', [1, 0]);
   const tower = g.towerOf('B');
   tower.hp = 10;
+  tower.novice = false;
   g.attack(d.u, tower);
   assert.equal(d.S.over, 'win');
   assert.match(d.S.why, /torre/i);
@@ -733,4 +735,13 @@ test('magie: si può lanciare più debole, pagando meno mana', () => {
   const hp = foe.hp;
   assert.equal(g.cast(u, 'rosso', { q: foe.q, r: foe.r }, 1).forza, 1);
   assert.deepEqual([S.mana.A, hp - foe.hp], [1, 10]);
+});
+
+test('torri: al primo round niente le danneggia, dal secondo sì', () => {
+  const d = duel('leone', [2, 4], 'leone', [8, 8]),
+    T = g.towerOf('B');
+  Object.assign(d.u, { q: T.q - 1, r: T.r });
+  assert.ok(!g.targetsOf(d.u).includes(T));
+  g.startRound(2);
+  assert.ok(g.targetsOf(d.u).includes(T));
 });
