@@ -227,7 +227,10 @@ test('uno scudo salvato con le creature di prima si apre lo stesso', async () =>
     'leone'
   ]);
   await p.goto(pageUrl('battle.html', hash));
-  assert.deepEqual(await p.eval(() => window.herald.rules.COMP.A.fields.map(f => f.cre)), ['cinghiale', 'leone']);
+  assert.deepEqual(await p.eval(() => window.blasonomachia.rules.COMP.A.fields.map(f => f.cre)), [
+    'cinghiale',
+    'leone'
+  ]);
   await done(p);
 });
 
@@ -299,7 +302,7 @@ test('in due: la squadra 2 disegna il suo scudo, si può tornare indietro, e in 
     'Squadra 1',
     'Squadra 2'
   ]);
-  assert.equal(await p.eval(() => window.herald.rules.COMP.B.fields[0].cre), 'gigante');
+  assert.equal(await p.eval(() => window.blasonomachia.rules.COMP.B.fields[0].cre), 'gigante');
   await done(p);
 });
 
@@ -499,7 +502,7 @@ test('i vecchi indirizzi portano alle pagine nuove, con scudo e seme', async () 
   const hash = '#stemma=' + Buffer.from(JSON.stringify(shield)).toString('base64url') + '&seed=drago';
   for (const old of ['mock/campioni.html', 'campioni/']) {
     await p.goto(pageUrl(old, hash));
-    await p.waitFor(() => location.pathname === '/battle.html' && window.herald);
+    await p.waitFor(() => location.pathname === '/battle.html' && window.blasonomachia);
     assert.equal(await p.eval(() => document.getElementById('houseA').textContent), 'Casa Antica', old);
     assert.match(await p.eval(() => location.hash), /seed=drago/, old);
   }

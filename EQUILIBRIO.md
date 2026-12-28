@@ -1,4 +1,4 @@
-# Herald of Might and Magic — Equilibrio
+# Blasonomachia — Equilibrio
 
 Misure del 23 dicembre 2026. Le regole sono in [`DESIGN.md`](DESIGN.md) e in [`src/core/`](src/core).
 

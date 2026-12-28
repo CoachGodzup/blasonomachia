@@ -1195,8 +1195,8 @@ audio.initAudio();
 /* Handle for the browser console and for the tests, which drive the real page */
 declare global {
   interface Window {
-    herald: { rules: typeof G; audio: typeof audio };
+    blasonomachia: { rules: typeof G; audio: typeof audio };
   }
 }
-window.herald = { rules: G, audio };
+window.blasonomachia = { rules: G, audio };
 init();

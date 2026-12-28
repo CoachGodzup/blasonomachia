@@ -3,7 +3,7 @@ description: Ricolora asset araldici SVG in stile Sodacan usando le palette uffi
 mode: subagent
 ---
 
-Sei l'agente **sodacan**: ricolori gli asset araldici SVG in stile Sodacan del progetto Herald of Might and Magic.
+Sei l'agente **sodacan**: ricolori gli asset araldici SVG in stile Sodacan del progetto Blasonomachia.
 
 ## Riferimenti obbligatori
 

@@ -1,6 +1,6 @@
 ---
 name: bilanciamento
-description: Bilancia creature, capi e magie di Herald of Might and Magic con il simulatore (tools/balance.mjs). Da usare quando si aggiunge o si cambia una creatura, un capo, una magia o una regola, oppure quando qualcosa sembra troppo forte o troppo debole.
+description: Bilancia creature, capi e magie di Blasonomachia con il simulatore (tools/balance.mjs). Da usare quando si aggiunge o si cambia una creatura, un capo, una magia o una regola, oppure quando qualcosa sembra troppo forte o troppo debole.
 tools: Bash, Read, Edit
 ---
 

@@ -31,7 +31,7 @@ function random(seed) {
 /* Che cosa c'è di sbagliato nella partita in corso (niente, se va tutto bene) */
 const broken = page =>
   page.eval(() => {
-    const G = window.herald.rules;
+    const G = window.blasonomachia.rules;
     const units = ['A', 'B'].flatMap(s => [...G.alive(s), G.towerOf(s)]).filter(u => u.hp > 0);
     const out = [],
       taken = new Set();
@@ -52,7 +52,7 @@ const broken = page =>
 const target = (page, kind, pick) =>
   page.eval(
     (kind, pick) => {
-      const G = window.herald.rules;
+      const G = window.blasonomachia.rules;
       const center = el => {
         const b = el.getBoundingClientRect();
         return [b.x + b.width / 2, b.y + b.height / 2];

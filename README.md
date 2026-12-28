@@ -1,6 +1,8 @@
-# Herald of Might and Magic
+# Blasonomachia
 
-> Titolo di lavoro — tattico a turni su griglia esagonale isometrica, schermaglia 1v1 nel browser, su computer e telefono.
+> **Il tuo stemma è il tuo esercito.** Gioco tattico a turni su griglia esagonale isometrica, schermaglia 1v1 nel browser, su computer e telefono.
+
+Il nome vuol dire *battaglia dei blasoni*, sul modello di *gigantomachia*. L'idea di partenza: far scendere in campo gli stemmi di Wikimedia Commons, disegnati in stile Sodacan.
 
 Disegni uno **scudo araldico** e quello che disegni scende in campo: ogni **figura** schiera due pedine, il suo **colore** dà un piccolo vantaggio e un piccolo svantaggio, lo **sfondo** è la magia, e il **capo** (la fascia in cima, facoltativa) aiuta tutto l'esercito in cambio di 1 di salute a pedina. Vince chi **abbatte la torre** dell'altra casata o ne elimina le pedine.
 
@@ -8,7 +10,7 @@ Disegni uno **scudo araldico** e quello che disegni scende in campo: ogni **figu
 
 ## Si gioca qui
 
-**<https://coachgodzup.github.io/herald-of-might-and-magic/>**
+**<https://coachgodzup.github.io/blasonomachia/>**
 
 | Pagina | Cosa fa |
 |---|---|

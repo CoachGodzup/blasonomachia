@@ -1,8 +1,8 @@
 {
-  "name": "herald-of-might-and-magic",
+  "name": "blasonomachia",
   "version": "0.6.0",
   "private": true,
-  "description": "Tattico a turni su esagoni: lo scudo araldico che disegni è il tuo esercito.",
+  "description": "Tattico a turni su esagoni: il tuo stemma è il tuo esercito.",
   "type": "module",
   "engines": {
     "node": ">=22.18"

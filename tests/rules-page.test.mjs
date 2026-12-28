@@ -27,7 +27,7 @@ const tap = (p, q, r) =>
   p.eval(s => document.querySelector(s).dispatchEvent(new MouseEvent('click', { bubbles: true })), hex(q, r));
 const unit = (p, id) =>
   p.eval(i => {
-    const { q, r, hp, done } = window.herald.rules.unitById(i);
+    const { q, r, hp, done } = window.blasonomachia.rules.unitById(i);
     return { q, r, hp, done };
   }, id);
 
@@ -40,7 +40,7 @@ test('in due: scelta della pedina, anteprima della spinta e colpo', async () => 
     )
   );
   await p.eval(() => {
-    const C = window.herald.rules,
+    const C = window.blasonomachia.rules,
       put = (id, q, r) => Object.assign(C.unitById(id), { q, r });
     put(1, 3, 3);
     put(9, 4, 3);
@@ -84,7 +84,7 @@ test("gigante: l'anteprima dello spostamento mostra il terremoto", async () => {
     )
   );
   await p.eval(() => {
-    const C = window.herald.rules,
+    const C = window.blasonomachia.rules,
       put = (id, q, r) => Object.assign(C.unitById(id), { q, r });
     put(1, 2, 4);
     put(9, 4, 4);
@@ -106,7 +106,7 @@ test('quando una pedina non ha più azioni, la mossa si chiude subito', async ()
     pack({ forma: 'semplice', nome, campi: [{ cre: 'leone', animale: null, nat: true, sfondo: 'oro' }] });
   await p.goto(pageUrl('battle.html', `#stemma=${one('Uno')}&stemma2=${one('Due')}&seed=classico`));
   await p.eval(() => {
-    const C = window.herald.rules,
+    const C = window.blasonomachia.rules,
       mine = C.alive('A'),
       foes = C.alive('B');
     mine.forEach((u, i) => (i ? (u.done = true) : Object.assign(u, { q: 2, r: 4 })));
@@ -120,7 +120,7 @@ test('quando una pedina non ha più azioni, la mossa si chiude subito', async ()
   await tap(p, 2, 4);
   await p.click(hex(6, 4)); // quattro passi, nessun bersaglio, nessuna magia da lanciare
   assert.deepEqual(await unit(p, 1), { q: 6, r: 4, hp: 6, done: true });
-  assert.equal(await p.eval(() => window.herald.rules.activeUnit()), null);
+  assert.equal(await p.eval(() => window.blasonomachia.rules.activeUnit()), null);
   await p.waitFor(() => document.querySelector('.turno')?.textContent === 'Squadra 2');
   assert.deepEqual(p.errors, []);
   await p.close();
@@ -130,7 +130,7 @@ test("contro il computer la partita arriva in fondo, e Modifica scudo riporta al
   const p = await chrome.newPage({ speed: 40 });
   await p.goto(pageUrl('battle.html', '#seed=prova1'));
   const title = await p.eval(async () => {
-    const C = window.herald.rules,
+    const C = window.blasonomachia.rules,
       end = performance.now() + 40000,
       wait = document.getElementById('btnWait');
     while (!document.getElementById('btnAgain')) {
