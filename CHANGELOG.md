@@ -6,7 +6,7 @@ What went into each version, newest first. The game text is in Italian for now, 
 
 ### Changed
 
-- **Giant**: 70 health. It no longer strikes or answers: its Earthquake deals 20 damage to every enemy next to it, at every move, even if it stays where it is.
+- **Giant**: 60 health. It no longer strikes or answers: its Earthquake deals 20 damage to every enemy next to it, at every move, even if it stays where it is.
 - **Lion**: new ability, the roar. If it moves and does not attack, the enemies next to it cannot move at their next move. It has its own sound.
 - **Towers**: nothing damages them in the first round.
 - **Eagle**: 30 health, and no more double damage to towers.

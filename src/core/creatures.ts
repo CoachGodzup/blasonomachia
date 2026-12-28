@@ -37,7 +37,7 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
   gigante: {
     name: 'Gigante',
     ruolo: 'terra',
-    cuori: 70,
+    cuori: 60,
     danno: 20,
     vel: 2,
     fermo: true,

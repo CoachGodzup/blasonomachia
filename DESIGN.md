@@ -78,7 +78,7 @@ Every unit always strikes at full strength, even when wounded. Health and damage
 | **Lion** (*leone*) | Ground | 40 | 20 | 4 | – | Assault: +10 damage if it takes at least 2 steps first. Roar: if it moves and does not attack, the adjacent enemies cannot move at their next move (the tower is not affected). |
 | **Boar** (*cinghiale*) | Ground | 60 | 10 | 5 | – | Push: moves whoever it hits by 1. |
 | **Horse** (*cavallo*) | Ground | 50 | 20 | 4 | – | Charge: if it takes at least 2 steps first, it pushes by 1. |
-| **Giant** (*gigante*) | Ground | 70 | 20 | 2 | – | Never strikes and never answers; only the push chief can move it. Earthquake: at every move it hits all the enemies next to it and uproots the trees there. |
+| **Giant** (*gigante*) | Ground | 60 | 20 | 2 | – | Never strikes and never answers; only the push chief can move it. Earthquake: at every move it hits all the enemies next to it and uproots the trees there. |
 | **Eagle** (*aquila*) | Flying | 30 | 10 | 6 | – | Hit and run: whoever is hit answers nobody for the rest of the round; after the blow it has at least 3 steps to get away. |
 | **Griffin** (*grifone*) | Flying | 40 | 20 | 4 | – | Claws: pushes whoever it hits by 1. |
 | **Angel** (*angelo*) | Flying | 70 | 10 | 4 | – | Blessing: at the end of its move it gives back 10 health to the most wounded neighbour. |
