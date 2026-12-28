@@ -1278,3 +1278,147 @@ svg.can-move .hex:hover .lit {
     transition: none !important;
   }
 }
+
+/* ---------- Schermi grandi: la plancia prende tutta la pagina e i comandi le stanno sopra ---------- */
+@media (min-width: 761px) and (min-height: 501px) {
+  .scene {
+    grid-template-columns: minmax(0, 1fr);
+    /* la plancia arriva quasi al bordo: il tremore dei colpi non deve far comparire le barre di scorrimento */
+    overflow: clip;
+  }
+  .top {
+    grid-area: 1 / 1;
+  }
+  .board-wrap {
+    grid-area: 2 / 1 / 4 / 1;
+    margin: 0 -14px -12px;
+    /* sotto resta libero solo quel che serve perché i comandi non coprano le pedine */
+    padding-bottom: 104px;
+  }
+  .hud {
+    grid-area: 3 / 1;
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+  }
+  /* il suggerimento sta sul bordo della plancia: non prende i clic */
+  .hint {
+    opacity: 0.92;
+  }
+  .spells > *,
+  .spell-row > *,
+  .unit-card,
+  .abil,
+  .side-btns > * {
+    pointer-events: auto;
+  }
+  .zoom {
+    bottom: 110px;
+  }
+}
+/* Largo: comandi in una fila sola */
+@media (min-width: 1280px) and (min-height: 501px) {
+  .hud {
+    grid-template-columns: 210px 200px minmax(0, 1fr) auto;
+    column-gap: 10px;
+    grid-template-areas: 'hint hint hint hint' 'card abil spells side';
+  }
+  .hint {
+    grid-area: hint;
+  }
+  .unit-card {
+    grid-area: card;
+  }
+  .unit-card,
+  .spells .spell {
+    height: 72px;
+  }
+  .unit-card .pic {
+    width: 54px;
+    height: 54px;
+  }
+  .unit-card .pic img {
+    width: 48px;
+  }
+  /* la scheda sta in 72 px: se il testo sbordasse, la pagina scorrerebbe */
+  .unit-card {
+    overflow: hidden;
+    gap: 6px;
+    padding-block: 2px;
+    line-height: 1.15;
+  }
+  .unit-card h2 {
+    font-size: 0.92rem;
+  }
+  .unit-card .stats {
+    gap: 0 6px;
+    margin-top: 1px;
+    font-size: 0.85rem;
+  }
+  .unit-card .stats .ico {
+    width: 15px;
+    height: 15px;
+  }
+  .unit-card .state {
+    margin-top: 0;
+    font-size: 0.72rem;
+  }
+  .abil {
+    grid-area: abil;
+    height: 72px;
+    min-height: 0;
+    overflow-y: auto;
+    font-size: 0.72rem;
+    line-height: 1.15;
+    padding: 2px 8px;
+  }
+  .spells {
+    grid-area: spells;
+    align-self: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .spells .spell {
+    flex: 0 1 200px;
+    gap: 5px;
+    padding: 4px 6px;
+    font-size: 0.88rem;
+  }
+  .spells .crest {
+    width: 28px;
+    height: 34px;
+  }
+  .spells .eff {
+    font-size: 0.72rem;
+  }
+  /* il mana sta in colonna: lascia la larghezza alle magie */
+  .manabar {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .side-btns {
+    grid-area: side;
+    gap: 6px;
+    padding-bottom: 0;
+  }
+  #btnWait {
+    height: 36px;
+    font-size: 1.05rem;
+  }
+  .side-btns .chunk:not(#btnWait) {
+    height: 30px;
+  }
+}
+/* Più stretto: restano due file, e la plancia lascia più posto sotto */
+@media (min-width: 761px) and (max-width: 1279px) and (min-height: 501px) {
+  .hud {
+    grid-template-columns: 280px minmax(0, 1fr) auto;
+    grid-template-areas: 'hint hint hint' 'spells spells spells' 'card abil side';
+  }
+  .board-wrap {
+    padding-bottom: 196px;
+  }
+  .zoom {
+    bottom: 196px;
+  }
+}

@@ -2,6 +2,12 @@
 
 What went into each version, newest first. The game text is in Italian for now, so names in the game are given in Italian where it helps.
 
+## Unreleased
+
+### Changed
+
+- **Bigger board** on computers and tablets: it takes the whole width, with the controls laid over it.
+
 ## 0.9.0 — 2026-12-28
 
 ### Added
