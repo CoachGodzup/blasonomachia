@@ -1,201 +1,203 @@
 # Blasonomachia — Design
 
-Bozza 0.6. Tattico a turni su esagoni: disegni uno scudo araldico e quello che disegni scende in campo. Si gioca nel browser, in tre pagine: [`index.html`](index.html) (ingresso), [`scudo.html`](scudo.html) (editor) e [`battle.html`](battle.html) (battaglia). Le regole stanno in [`src/core/`](src/core). La versione con le truppe numerate è nel tag git `plancia-classica`, quella della bozza 0.5 nel tag `pre-rebalancing`.
+Turn-based tactics on hexagons: you draw a heraldic shield and what you draw takes the field. It is played in the browser, in three pages: [`index.html`](index.html) (entrance), [`scudo.html`](scudo.html) (editor) and [`battle.html`](battle.html) (battle). The rules are in [`src/core/`](src/core). The version with numbered troops is in the git tag `plancia-classica`, the 0.5 draft in the tag `pre-rebalancing`; the versions are in [`CHANGELOG.md`](CHANGELOG.md).
 
-## 1. Principio
+The game text is in Italian for now and will be internationalised. Here creatures, chiefs, maps and spells have their English name, with the Italian one of the game in italics.
 
-> **Lo scudo è il tuo esercito.** Ogni segno sullo scudo ha un solo significato, e l'obiettivo è abbattere la torre nemica.
+## 1. Principle
 
-| Sullo scudo | In battaglia |
+> **The shield is your army.** Every sign on the shield has one meaning only, and the goal is to bring down the enemy tower.
+
+| On the shield | In battle |
 |---|---|
-| **Figura** | due pedine con le loro abilità |
-| **Colore della figura** | un piccolo vantaggio e un piccolo svantaggio |
-| **Sfondo** | la magia |
-| **Partizione** | com'è composta la squadra |
+| **Figure** | two units with their abilities |
+| **Colour of the figure** | a small bonus and a small penalty |
+| **Background** | the spell |
+| **Division** | how the team is made up |
 
-Prima di aggiungere una regola: si riesce a leggerla sullo scudo? Se no, non entra.
+Before adding a rule: can you read it on the shield? If not, it does not go in.
 
-## 2. Lo scudo
+## 2. The shield
 
-| Forma | Pedine | Magie | Salute |
+| Form | Units | Spells | Health |
 |---|---|---|---|
-| Semplice | 3 figure uguali: 6 pedine | 1, di forza 3 | +20 a pedina |
-| Bipartito | 2 + 2 figure: 8 pedine | 2, di forza 2 | – |
-| Quadripartito | 4 figure diverse: 8 pedine | 4, di forza 1 | – |
+| Plain (*semplice*) | 3 identical figures: 6 units | 1, of strength 3 | +20 per unit |
+| Parted in two (*bipartito*) | 2 + 2 figures: 8 units | 2, of strength 2 | – |
+| Quartered (*quadripartito*) | 4 different figures: 8 units | 4, of strength 1 | – |
 
-- Unica regola di composizione: figura e sfondo di colore diverso. Gli sfondi si possono ripetere.
-- Ogni figura può essere in una delle 6 tinte o **al naturale** (colori fuori dalle 6 tinte, nessun vantaggio né svantaggio).
-- **Forza della magia** = quanto scudo occupa il suo colore: un quarto 1, metà 2, tre quarti o tutto 3. Due campi dello stesso colore danno una sola magia, più forte.
-- Niente Punti Arma, posti vuoti o quantità da scegliere.
+- Only one rule of composition: figure and background have different colours. Backgrounds can be repeated.
+- Every figure can be in one of the 6 tinctures or **natural** (*al naturale*: colours outside the 6 tinctures, no bonus and no penalty).
+- **Strength of the spell** = how much of the shield its colour covers: a quarter 1, half 2, three quarters or all of it 3. Two fields of the same colour give a single, stronger spell.
+- No army points, empty slots or quantities to choose.
 
-### Il colore della figura
+### The colour of the figure
 
-Salute e danno vanno di 10 in 10 e non scendono mai sotto 10, i passi mai sotto 1. Valgono uguale per tutte le creature.
+Health and damage go in steps of 10 and never drop below 10; steps never drop below 1. Colours work the same for every creature.
 
-| Colore | Vantaggio | Svantaggio |
+| Colour | Bonus | Penalty |
 |---|---|---|
-| Rosso | +10 danni da vicino, o da lontano per chi ha una gittata (non in risposta) | −10 salute |
-| Verde | +10 salute | −10 danni |
-| Nero | +10 danni | −1 passo, −10 salute |
-| Oro | +10 salute | −2 passi |
-| Azzurro | +2 passi | −10 danni |
-| Argento | +2 passi | −10 salute |
-| Al naturale | – | – |
+| Red | +10 damage up close, or at range for whoever has a range (not when answering) | −10 health |
+| Green | +10 health | −10 damage |
+| Black | +10 damage | −1 step, −10 health |
+| Gold | +10 health | −2 steps |
+| Azure | +2 steps | −10 damage |
+| Silver | +2 steps | −10 health |
+| Natural | – | – |
 
-Il vantaggio non dipende dal nemico: non ci sono confronti tra colori, né per gli attacchi né per le magie.
+The bonus does not depend on the enemy: colours are never compared with each other, neither for attacks nor for spells.
 
-### Il capo
+### The chief
 
-La fascia in cima allo scudo, facoltativa e una sola per casata. Costa sempre **10 di salute a ogni pedina** (mai alla torre) e vale per tutte le pedine, reclute comprese.
+The band at the top of the shield, optional and only one per house. It always costs **10 health for every unit** (never the tower) and applies to all units, recruits included.
 
-| Capo | Vantaggio |
+| Chief | Bonus |
 |---|---|
-| Spada | +10 danni a chi colpisce da vicino (non quando risponde) |
-| Aquila | +2 passi a tutti |
-| Ospedaliere | a inizio round ogni pedina ferita recupera 20 di salute |
-| Cannone | chi attacca fa 10 danni anche ai nemici accanto al bersaglio |
-| Api | una recluta ogni 2 round invece di 3, con 10 di salute in più |
-| Arco | +10 danni a chi tira |
-| Giglio | +1 mana a round |
-| Spinta | chi colpisce da vicino spinge di 1 esagono in più |
-| Luna | chi attacca recupera metà del danno che fa, dopo l'eventuale risposta |
+| Sword (*spada*) | +10 damage to whoever strikes up close (not when answering) |
+| Eagle (*aquila*) | +2 steps to everyone |
+| Hospitaller (*ospedaliere*) | at the start of the round every wounded unit recovers 20 health |
+| Cannon (*cannone*) | whoever attacks also deals 10 damage to the enemies next to the target |
+| Bees (*api*) | a recruit every 2 rounds instead of 3, with 10 more health |
+| Bow (*arco*) | +10 damage to archers, centaurs and fusiliers |
+| Lily (*giglio*) | +1 mana per round |
+| Push (*spinta*) | whoever strikes up close pushes 1 hex further |
+| Moon (*luna*) | whoever attacks recovers half of the damage dealt, after the answer if there is one |
 
-- Negli scudi a caso l'arco arriva solo a chi ha un tiratore.
-- L'Aquila usa il token del bestiario come insegna; gli altri hanno un'insegna propria.
+- In random shields the bow only goes to armies with a shooter.
+- The Eagle uses the bestiary token as its badge; the others have a badge of their own.
 
-### Il seme dello scudo
+### The seed of the shield
 
-Ogni scudo a caso nasce da un seme di 6 lettere e cifre, scritto nell'editor e nel menu della battaglia. Riscriverlo ridà lo stesso scudo. Se poi lo si modifica il seme resta, con un pulsante per rifare l'originale. Cambiare creature, colori o capi nel codice cambia gli scudi dei semi vecchi.
+Every random shield comes from a seed of 6 letters and digits, shown in the editor and in the battle menu. Typing it again gives the same shield. If the shield is then changed the seed stays, with a button to rebuild the original. Changing creatures, colours or chiefs in the code changes the shields of old seeds.
 
-## 3. Le pedine
+## 3. The units
 
-Ogni pedina colpisce sempre a piena forza, anche ferita. Salute e danno sono multipli di 10: i conti si fanno a mente.
+Every unit always strikes at full strength, even when wounded. Health and damage are multiples of 10: the sums can be done in your head.
 
-| Creatura | Ruolo | Salute | Danno | Passi | Tiro | Abilità |
+| Creature | Role | Health | Damage | Steps | Range | Ability |
 |---|---|---:|---:|---:|---:|---|
-| **Leone** | Terra | 40 | 20 | 4 | – | Assalto: +10 danni se prima fa almeno 2 passi. |
-| **Cinghiale** | Terra | 60 | 10 | 5 | – | Spinta: sposta di 1 chi colpisce. |
-| **Cavallo** | Terra | 40 | 20 | 4 | – | Carica: se prima fa almeno 2 passi, spinge di 1. |
-| **Gigante** | Terra | 40 | 30 | 2 | – | Spinge di 2 chi colpisce, nessuno può spostarlo. Terremoto: quando si muove, i nemici accanto all'arrivo perdono 10 e gli alberi lì accanto sono sradicati. |
-| **Aquila** | Volo | 40 | 10 | 6 | – | Mordi e fuggi: chi è colpito non risponde più a nessuno per il round; dopo il colpo ha almeno 3 passi per scappare. Danno doppio alle torri. |
-| **Grifone** | Volo | 30 | 20 | 4 | – | Artigli: spinge di 1 chi colpisce. |
-| **Angelo** | Volo | 70 | 10 | 4 | – | Benedizione: a fine mossa ridà 10 di salute al vicino più ferito. |
-| **Viverna** | Volo | 40 | 10 | 6 | 2 | Sguardo di pietra: chi è colpito diventa pietra, non risponde e perde la prossima mossa, mai due di fila. |
-| **Arciere** | Tiro | 30 | 20 | 2 | 4 | Tira senza risposta. Da vicino fa 10 danni. |
-| **Centauro** | Tiro | 60 | 10 | 5 | 3 | Tira senza risposta, e corre. |
-| **Fuciliere** | Tiro | 30 | 30 | 2 | 3 | Dopo ogni attacco salta un round per ricaricare. Da vicino fa 10 danni. |
+| **Lion** (*leone*) | Ground | 40 | 20 | 4 | – | Assault: +10 damage if it takes at least 2 steps first. |
+| **Boar** (*cinghiale*) | Ground | 60 | 10 | 5 | – | Push: moves whoever it hits by 1. |
+| **Horse** (*cavallo*) | Ground | 40 | 20 | 4 | – | Charge: if it takes at least 2 steps first, it pushes by 1. |
+| **Giant** (*gigante*) | Ground | 40 | 30 | 2 | – | Pushes whoever it hits by 2, and nobody can move it. Earthquake: when it moves, the enemies next to where it arrives lose 10 and the trees there are uprooted. |
+| **Eagle** (*aquila*) | Flying | 40 | 10 | 6 | – | Hit and run: whoever is hit answers nobody for the rest of the round; after the blow it has at least 3 steps to get away. Double damage to towers. |
+| **Griffin** (*grifone*) | Flying | 30 | 20 | 4 | – | Claws: pushes whoever it hits by 1. |
+| **Angel** (*angelo*) | Flying | 70 | 10 | 4 | – | Blessing: at the end of its move it gives back 10 health to the most wounded neighbour. |
+| **Wyvern** (*viverna*) | Flying | 40 | 10 | 6 | 2 | Stone gaze: whoever is hit turns to stone, does not answer and loses the next move, never two in a row. |
+| **Archer** (*arciere*) | Shooter | 30 | 20 | 2 | 4 | Shoots without an answer. Up close it deals 10 damage. |
+| **Centaur** (*centauro*) | Shooter | 60 | 10 | 5 | 3 | Shoots without an answer, and runs. |
+| **Fusilier** (*fuciliere*) | Shooter | 30 | 30 | 2 | 3 | After every attack it skips a round to reload. Up close it deals 10 damage. |
 
-- Ogni creatura ha un mestiere diverso, scelto dall'autore del gioco: si ritoccano i numeri, non il mestiere. Non ci sono bonus tra ruoli.
-- **Disegni fuori dal gioco**: fante e cavaliere sono pronti per diventare aspetti alternativi di cinghiale e cavallo. Lupo, serpente e albero sono da parte. Gli scudi salvati con le creature di prima si aprono lo stesso.
+- Every creature has a different job, chosen by the author of the game: the numbers can be adjusted, the job cannot. There are no bonuses between roles.
+- **Drawings outside the game**: footman and knight are ready to become alternative looks for boar and horse. Wolf, serpent and tree are set aside. Shields saved with the earlier creatures still open.
 
-## 4. La battaglia
+## 4. The battle
 
-- **Plancia** 9×9 (le righe dispari hanno un esagono in meno). La mappa nasce dal seed, vedi sotto.
-- **Turni**: le squadre si alternano muovendo **una pedina alla volta**, a scelta di chi ha il turno. Il round finisce quando tutte hanno mosso. Chi inizia lo decide il seed, ed è lo stesso a ogni round.
-- **Mossa**: la pedina si muove e poi attacca, oppure lancia una magia, oppure chiude con *Fine mossa*. A terra non si attraversa nessuno; chi vola scavalca pedine, rocce e acqua. Finché non ha colpito si può tornare indietro (non dopo un terremoto).
-- **Risposta**: chi è attaccato da vicino, sopravvive e resta accanto risponde, una volta a round.
-- **Spinte e urti**: la spinta va nella direzione del colpo. Contro una roccia, un muro o un'altra pedina è un urto: 10 danni (anche alla pedina urtata). In acqua, in una voragine o fuori dalle mappe senza muro la pedina è fuori gioco. Chi vola non annega: si ferma sulla riva.
-- **Tiro**: senza risposta; le rocce lo fermano, l'acqua no.
-- **Torre**: una per squadra, a metà del lato corto, con lo scudo della casata. 120 di salute, immobile, non risponde. A inizio round fa 10 danni al nemico più vicino entro 3 esagoni e ridà 10 di salute agli amici accanto.
-- **Reclute**: ogni tre round da ogni torre esce una pedina, presa a turno dai campi dello scudo. Agisce subito ed è al riparo dagli attacchi fino al round dopo. Se gli esagoni attorno alla torre sono occupati, non esce.
-- **Fine**: vince chi abbatte la torre o elimina tutte le pedine. Dopo 20 round vince la torre messa meglio; a parità, chi ha più salute in campo.
+- **Board** 9×9 (odd rows have one hex less). The map comes from the seed, see below.
+- **Turns**: the teams alternate, moving **one unit at a time**, chosen by whoever has the turn. The round ends when all have moved. The seed decides who starts, and it is the same in every round.
+- **Move**: the unit moves and then attacks, or casts a spell, or ends with *Fine mossa* (end move). On the ground nobody can be crossed; flyers pass over units, rocks and water. Until it has struck, a unit can go back (not after an earthquake).
+- **Answer**: whoever is attacked up close, survives and is still adjacent answers, once per round.
+- **Pushes and collisions**: the push goes in the direction of the blow. Against a rock, a wall or another unit it is a collision: 10 damage (to the unit that is bumped into as well). In water, in a chasm or off the edge of a map without a wall, the unit is out of the game. Flyers do not drown: they stop on the shore.
+- **Shooting**: no answer; rocks stop it, water does not.
+- **Tower**: one per team, in the middle of the short side, with the shield of the house. 120 health, immobile, does not answer. At the start of the round it deals 10 damage to the closest enemy within 3 hexes and gives back 10 health to adjacent friends.
+- **Recruits**: every three rounds a unit comes out of each tower, taken in turn from the fields of the shield. It acts at once and is safe from attacks until the next round. If the hexes around the tower are taken, it does not come out.
+- **End**: whoever brings down the tower or eliminates all the units wins. After 20 rounds the tower in better shape wins; if they are even, whoever has more health on the field.
 
-### Mappe
+### Maps
 
-Ogni seed ha la sua mappa (`makeMap`). Si disegna metà plancia e l'altra è la stessa girata di 180°: nessuno è avvantaggiato.
+Every seed has its map (`makeMap`). Half of the board is drawn and the other half is the same turned by 180°: nobody has an advantage.
 
-| Mappa | Terreno | Rocce | Acqua | Ai bordi |
+| Map | Terrain | Rocks | Water | Edges |
 |---|---|---|---|---|
-| Passo delle Rocche | verde | 8-12 | – | si cade |
-| Cava di Pietra | verde con un affioramento di pietra | 8-12, sulla pietra | – | muro |
-| Lande Rosse | rosso con pietra | 8-12, sulla pietra | – | muro |
-| Laghi Gemelli | verde | 6-8 | due laghi | si cade |
-| Guado del Fiume | verde | 4-6 | un fiume con un ponte e due guadi | si cade |
-| Gola d'Ossidiana | nero con pietra | 8-12, sulla pietra | – | muro |
-| Piana di Neve | bianco | 6-8 | – | si cade |
+| Rocky Pass (*Passo delle Rocche*) | green | 8-12 | – | you fall |
+| Stone Quarry (*Cava di Pietra*) | green with an outcrop of stone | 8-12, on the stone | – | wall |
+| Red Moors (*Lande Rosse*) | red with stone | 8-12, on the stone | – | wall |
+| Twin Lakes (*Laghi Gemelli*) | green | 6-8 | two lakes | you fall |
+| River Ford (*Guado del Fiume*) | green | 4-6 | a river with a bridge and two fords | you fall |
+| Obsidian Gorge (*Gola d'Ossidiana*) | black with stone | 8-12, on the stone | – | wall |
+| Snow Plain (*Piana di Neve*) | white | 6-8 | – | you fall |
 
-- **Coerenza**: il sentiero unisce sempre le due torri e passa il fiume sul ponte; le rocce non si toccano tra loro. Ogni esagono libero si raggiunge a piedi.
-- **Caselle speciali**, una coppia di ciascuna: il **tempio** ridà 20 di salute a chi ci sta a inizio round; dalla **torre di guardia** chi tira fa +10 danni.
-- Il tipo di terreno è solo estetico. Il seed `classico` è sempre il Passo delle Rocche con le stesse rocce.
+- **Consistency**: the path always joins the two towers and crosses the river on the bridge; rocks do not touch each other. Every free hex can be reached on foot.
+- **Special hexes**, a pair of each: the **temple** gives back 20 health to whoever is on it at the start of the round; from the **watchtower** shooters deal +10 damage.
+- The type of terrain is only for looks. The seed `classico` is always the Rocky Pass with the same rocks.
 
-### Magie
+### Spells
 
-Lo sfondo di ogni campo dà la magia del suo colore. Una magia di forza N costa N mana (+1 a round, massimo 4) e si lancia **al posto dell'attacco** della pedina che sta muovendo: nello stesso round se ne possono lanciare più d'una, una per pedina. I metalli difendono, gli smalti attaccano. Sulla torre hanno effetto solo la Cupola (la protegge) e il Rogo (la brucia).
+The background of each field gives the spell of its colour. A spell of strength N costs N mana (+1 per round, 4 at most) and is cast **instead of the attack** of the unit that is moving: more than one can be cast in the same round, one per unit. Metals defend, colours attack. Only the Dome (which protects it) and the Pyre (which burns it) affect the tower.
 
-| Sfondo | Magia | Effetto a forza 1 / 2 / 3 |
+| Background | Spell | Effect at strength 1 / 2 / 3 |
 |---|---|---|
-| Or | Cupola d'Aurora | cupola su 1 / 7 / 19 esagoni: chi è dentro non subisce danni, spinte o urti (forza 2 e 3 anche nel round dopo) |
-| Argent | Rugiada Lunare | cura 30 / 50 / piena a una pedina e 0 / 20 / 30 alle vicine; la forza 3 toglie la pietra |
-| Gueules | Rogo | 10 / 20 / 30 danni ai nemici su 1 / 7 / 7 esagoni; il fuoco resta 1 / 2 / 2 round e brucia 10 a chi ci finisce |
-| Azur | Maremoto | un'onda su una riga di 3 / 5 / 9 esagoni spinge i nemici di 1 / 2 / 3 e fa 0 / 10 / 30 danni |
-| Sable | Abisso | 20 / 40 danni a un nemico; a forza 3 muore, gigante compreso, e si apre una voragine per 2 round |
-| Sinople | Bosco Vivo | 1 / 2 / 3 alberi accanto al bersaglio: i nemici vicini restano radicati e perdono 10 / 20 / 30 |
+| Or | Aurora Dome (*Cupola d'Aurora*) | a dome over 1 / 7 / 19 hexes: whoever is inside takes no damage, pushes or collisions (strength 2 and 3 for the next round too) |
+| Argent | Lunar Dew (*Rugiada Lunare*) | heals 30 / 50 / all of one unit and 0 / 20 / 30 of its neighbours; strength 3 removes stone |
+| Gules | Pyre (*Rogo*) | 10 / 20 / 30 damage to the enemies on 1 / 7 / 7 hexes; the fire stays 1 / 2 / 2 rounds and burns 10 to whoever ends up in it |
+| Azure | Tidal Wave (*Maremoto*) | a wave on a row of 3 / 5 / 9 hexes pushes enemies by 1 / 2 / 3 and deals 0 / 10 / 30 damage |
+| Sable | Abyss (*Abisso*) | 20 / 40 damage to an enemy; at strength 3 it dies, giant included, and a chasm opens for 2 rounds |
+| Vert | Living Wood (*Bosco Vivo*) | 1 / 2 / 3 trees next to the target: the enemies nearby are rooted and lose 10 / 20 / 30 |
 
-- Gli alberi del Bosco Vivo sono ostacoli come rocce, ma si tolgono: il Rogo li brucia, il Terremoto del gigante li sradica.
-- Una pedina radicata non si muove alla sua prossima mossa, ma può attaccare. Chi non può muoversi, attaccare né lanciare perde il turno.
+- The trees of the Living Wood are obstacles like rocks, but they can be removed: the Pyre burns them, the giant's Earthquake uproots them.
+- A rooted unit does not move at its next move, but it can attack. Whoever cannot move, attack or cast loses the turn.
 
-## 5. Equilibrio
+## 5. Balance
 
-Le percentuali di vittoria di creature, forme, colori, capi e magie, con il metodo e cosa resta da sistemare, stanno in [`EQUILIBRIO.md`](EQUILIBRIO.md).
+The win rates of creatures, forms, colours, chiefs and spells, with the method and what still needs work, are in [`BALANCE.md`](BALANCE.md).
 
-## 6. Interfaccia
+## 6. Interface
 
-- **Aspetto**: tutto è un oggetto sul tavolo. Finestre in cornice di legno con angoli dorati, pulsanti intagliati (dorato solo quello principale), schede di pergamena, sigillo di ceralacca per chiudere, icone piene da gioco da tavolo. Niente angoli tondi, ombre da sito o interruttori barrati. Lo stile sta nei fogli di `src/styles/`: `tokens.css` (colori), `base.css`, `components.css` (finestre e pulsanti), `battle.css` ed `editor.css`.
-- **Easter egg**: nel popup dell'editor, un clic sulla scheda del gigante già scelto alterna gigante e gigantessa. Vale per quel campo, resta nello scudo salvato e arriva in battaglia. Cambia solo il disegno.
-- **Editor**: uno scudo gigante da cliccare. Ogni campo apre un popup con figure divise per ruolo, scheda, colore, sfondo. Tutorial in 4 schede, riaperto dal pulsante *?*. **Gioca** apre la battaglia.
-- **Battaglia**: la plancia è la scena e riempie lo spazio. In alto round, salute delle due torri e chi deve ancora muovere; in basso le magie, il suggerimento, la scheda della pedina e *Fine mossa*. Prima di colpire si vedono danni, spinta e caduti previsti.
-- **Telefoni**: i comandi stanno tutti sullo schermo. Le magie sono su una riga che scorre di lato; non si aprono popup, l'effetto si legge nel suggerimento toccando la magia. Di traverso la plancia sta a sinistra e i comandi a destra.
-- **Due modi di giocare**: contro il computer (Facile, Normale, Difficile) o in due sullo stesso schermo. In due la squadra 2 disegna il suo scudo dopo la prima. *Nuova battaglia* tiene gli scudi e cambia mappa.
-- **Avversario**: generato da un seed (`#seed=...`); `classico` è sempre Casa del Cinghiale.
-- **Fine partita**: lo stemma del vincitore compare dentro l'achievement di Molony, con i lambrecchini ritinti del colore del primo campo dello scudo e una corona sull'elmo al posto del cimiero; il nome della casata sta su un nastro Kenney. L'alloro e il teschio sono ridisegnati in palette Sodacan Or (`assets/victory/`).
-- **Menu della battaglia**: le voci stanno dentro un mantello araldico coronato, svuotato dello stemma (`assets/menu/manto.png`).
-- **IA**: per ogni pedina prova ogni esagono raggiungibile e ogni bersaglio e sceglie la mossa che rende di più; alle difficoltà basse sbaglia di proposito e a Facile non usa magie.
-- **Accessibilità**: tratteggi araldici per ogni tinta nell'editor, tastiera (`1`–`6` magie, `Spazio` fine mossa, `Esc` annulla, `+` `-` `0` zoom), *riduci movimento* rispettato.
+- **Look**: everything is an object on the table. Windows in wooden frames with golden corners, carved buttons (only the main one is golden), parchment sheets, a wax seal to close, solid board-game icons. No rounded corners, website shadows or toggle switches. The style is in the sheets of `src/styles/`: `tokens.css` (colours), `base.css`, `components.css` (windows and buttons), and one or more for each page.
+- **Easter egg**: in the editor popup, a click on the card of the giant already chosen switches between giant and giantess. It applies to that field, stays in the saved shield and reaches the battle. Only the drawing changes.
+- **Editor**: a giant shield to click. Every field opens a popup with the figures by role, the sheet, the colour and the background. Tutorial in 4 cards, reopened with the *?* button. **Gioca** (play) opens the battle.
+- **Battle**: the board is the scene and fills the space. At the top the round, the health of the two towers and who still has to move; at the bottom the spells, the hint, the sheet of the unit and *Fine mossa*. Before striking you see the expected damage, push and losses.
+- **Phones**: all the controls are on the screen. The spells are on a row that scrolls sideways; no popups open, the effect is read in the hint by touching the spell. In landscape the board is on the left and the controls on the right.
+- **Two ways to play**: against the computer (*Facile*, *Normale*, *Difficile*: easy, normal, hard) or for two on the same screen. For two, team 2 draws its shield after the first. *Nuova battaglia* (new battle) keeps the shields and changes the map.
+- **Opponent**: generated from a seed (`#seed=...`); `classico` is always the House of the Boar (*Casa del Cinghiale*).
+- **End of the game**: the winner's coat of arms appears inside the Molony achievement, with the mantling recoloured in the colour of the first field of the shield and a crown on the helmet in place of the crest; the name of the house is on a Kenney ribbon. The laurel and the skull are redrawn in the Sodacan Or palette (`assets/victory/`).
+- **Battle menu**: the entries are inside a crowned heraldic mantle, emptied of its arms (`assets/menu/manto.png`).
+- **AI**: for each unit it tries every hex it can reach and every target, and picks the move that pays best; at lower difficulties it makes mistakes on purpose, and on easy it uses no spells.
+- **Accessibility**: heraldic hatching for every tincture in the editor, keyboard (`1`–`6` spells, `Space` end move, `Esc` cancel, `+` `-` `0` zoom), *reduced motion* respected.
 
-## 7. Bestiario
+## 7. Bestiary
 
-### Fonti Wikimedia Commons — bestiario in stile Sodacan
+### Wikimedia Commons sources — Sodacan-style bestiary
 
-Gli asset del bestiario sono SVG in **stile Sodacan** da Wikimedia Commons, scelti dalla [pagina di Ashoppio](https://commons.wikimedia.org/wiki/User:Ashoppio/sodacan) e dalla [galleria di SaluteVII](https://commons.wikimedia.org/wiki/User:SaluteVII/Gallery_of_Sodacan-style_assets). Autori, licenze e modifiche sono dettagliati in [`CREDITS.md`](CREDITS.md); i sorgenti sono in `assets/sodacan/src/` con metadati in `assets/sodacan/manifest.json`.
+The bestiary assets are **Sodacan-style** SVGs from Wikimedia Commons, chosen from [Ashoppio's page](https://commons.wikimedia.org/wiki/User:Ashoppio/sodacan) and from [SaluteVII's gallery](https://commons.wikimedia.org/wiki/User:SaluteVII/Gallery_of_Sodacan-style_assets). Authors, licences and changes are detailed in [`CREDITS.md`](CREDITS.md); the sources are in `assets/sodacan/src/` with metadata in `assets/sodacan/manifest.json`.
 
-| Creatura | File Commons | Autore | Licenza |
+| Creature | Commons file | Author | Licence |
 |---|---|---|---|
-| Leone | [Coat of arms of Malawi.svg](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Malawi.svg) (solo il leone) | Sodacan | CC BY-SA 3.0 |
-| Aquila | [Giustenice-Stemma2.svg](https://commons.wikimedia.org/wiki/File:Giustenice-Stemma2.svg) | Ashoppio | CC BY-SA 4.0 |
-| Grifone | [Silver-Gold Griffin Supporter (Heraldry).svg](https://commons.wikimedia.org/wiki/File:Silver-Gold_Griffin_Supporter_(Heraldry).svg) | Sodacan | CC BY-SA 3.0 |
-| Cinghiale | [White Boar Badge of Richard III.svg](https://commons.wikimedia.org/wiki/File:White_Boar_Badge_of_Richard_III.svg) | Sodacan | CC BY-SA 3.0 |
-| Lupo | [Wolf Supporter Heraldry.svg](https://commons.wikimedia.org/wiki/File:Wolf_Supporter_Heraldry.svg) | LuminousityLotusWiki | CC0 1.0 |
-| Viverna | [Braganca Dragon.svg](https://commons.wikimedia.org/wiki/File:Braganca_Dragon.svg) | Sodacan, Eugenio Hansen OFS | CC BY-SA 3.0 |
-| Serpente | [Arms of the House of Visconti (1395) - Carnation.svg](https://commons.wikimedia.org/wiki/File:Arms_of_the_House_of_Visconti_(1395)_-_Carnation.svg) (solo biscione) | CoachGodzup | CC BY 4.0 |
-| Centauro | [Centaur with snake tail.svg](https://commons.wikimedia.org/wiki/File:Centaur_with_snake_tail.svg) | non indicato su Commons | CC BY-SA 3.0 |
-| Arciere | [Meuble héraldique Archer.svg](https://commons.wikimedia.org/wiki/File:Meuble_héraldique_Archer.svg), la figura dello [stemma di Morsleben](https://commons.wikimedia.org/wiki/File:Wappen_Morsleben.png) | non indicato su Commons | CC0 1.0 |
-| Torre | [Tower, silver.svg](https://commons.wikimedia.org/wiki/File:Tower,_silver.svg) | Heralder | CC BY-SA 3.0 |
-| Fuciliere | [Coat of arms of Hetmanate.svg](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Hetmanate.svg) | Wowthatsmeow (con elementi di Sodacan, MihalyVG, Felipe Fidelis Tobias) | CC BY-SA 4.0 |
-| Fante | [Coat of Arms of Posen.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Posen.svg) | Glasshouse (con elementi di Sodacan e Heralder) | CC BY-SA 3.0 |
-| Cavaliere | [Emblem of the Royal Cavalry Armory of Seville.svg](https://commons.wikimedia.org/wiki/File:Emblem_of_the_Royal_Cavalry_Armory_of_Seville.svg) | Heralder (cavallo e cavaliere di Sodacan) | CC BY-SA 4.0 |
-| Gigante | [Coat of Arms of Posen.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Posen.svg) e [Wildman Supporter (Heraldry).svg](https://commons.wikimedia.org/wiki/File:Wildman_Supporter_(Heraldry).svg) (clava) | Glasshouse; clava di Sodacan | CC BY-SA 3.0 |
-| Gigante (femmina) | [Coat of Arms of the Principality of Schwarzburg-Rudolstadt.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_the_Principality_of_Schwarzburg-Rudolstadt.svg) | Glasshouse / Doc Taxon | CC BY-SA 4.0 |
-| Albero | [Bornasco-stemma.svg](https://commons.wikimedia.org/wiki/File:Bornasco-stemma.svg) | CoachGodzup | CC BY 4.0 |
-| Cavallo | [Coat of Arms of Dartford Grammar School for Girls.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Dartford_Grammar_School_for_Girls.svg) | ProfAuthor (cavallo da Arms of Kent County Council di Fenn-O-maniC, a sua volta da Arms of Mark Phillips) | CC BY-SA 4.0 |
-| Angelo | [Angelic Supporter (Heraldry).svg](https://commons.wikimedia.org/wiki/File:Angelic_Supporter_(Heraldry).svg) | Sodacan | CC BY-SA 3.0 |
+| Lion | [Coat of arms of Malawi.svg](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Malawi.svg) (lion only) | Sodacan | CC BY-SA 3.0 |
+| Eagle | [Giustenice-Stemma2.svg](https://commons.wikimedia.org/wiki/File:Giustenice-Stemma2.svg) | Ashoppio | CC BY-SA 4.0 |
+| Griffin | [Silver-Gold Griffin Supporter (Heraldry).svg](https://commons.wikimedia.org/wiki/File:Silver-Gold_Griffin_Supporter_(Heraldry).svg) | Sodacan | CC BY-SA 3.0 |
+| Boar | [White Boar Badge of Richard III.svg](https://commons.wikimedia.org/wiki/File:White_Boar_Badge_of_Richard_III.svg) | Sodacan | CC BY-SA 3.0 |
+| Wolf | [Wolf Supporter Heraldry.svg](https://commons.wikimedia.org/wiki/File:Wolf_Supporter_Heraldry.svg) | LuminousityLotusWiki | CC0 1.0 |
+| Wyvern | [Braganca Dragon.svg](https://commons.wikimedia.org/wiki/File:Braganca_Dragon.svg) | Sodacan, Eugenio Hansen OFS | CC BY-SA 3.0 |
+| Serpent | [Arms of the House of Visconti (1395) - Carnation.svg](https://commons.wikimedia.org/wiki/File:Arms_of_the_House_of_Visconti_(1395)_-_Carnation.svg) (biscione only) | CoachGodzup | CC BY 4.0 |
+| Centaur | [Centaur with snake tail.svg](https://commons.wikimedia.org/wiki/File:Centaur_with_snake_tail.svg) | not stated on Commons | CC BY-SA 3.0 |
+| Archer | [Meuble héraldique Archer.svg](https://commons.wikimedia.org/wiki/File:Meuble_héraldique_Archer.svg), the figure in the [arms of Morsleben](https://commons.wikimedia.org/wiki/File:Wappen_Morsleben.png) | not stated on Commons | CC0 1.0 |
+| Tower | [Tower, silver.svg](https://commons.wikimedia.org/wiki/File:Tower,_silver.svg) | Heralder | CC BY-SA 3.0 |
+| Fusilier | [Coat of arms of Hetmanate.svg](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Hetmanate.svg) | Wowthatsmeow (with elements by Sodacan, MihalyVG, Felipe Fidelis Tobias) | CC BY-SA 4.0 |
+| Footman | [Coat of Arms of Posen.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Posen.svg) | Glasshouse (with elements by Sodacan and Heralder) | CC BY-SA 3.0 |
+| Knight | [Emblem of the Royal Cavalry Armory of Seville.svg](https://commons.wikimedia.org/wiki/File:Emblem_of_the_Royal_Cavalry_Armory_of_Seville.svg) | Heralder (horse and rider by Sodacan) | CC BY-SA 4.0 |
+| Giant | [Coat of Arms of Posen.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Posen.svg) and [Wildman Supporter (Heraldry).svg](https://commons.wikimedia.org/wiki/File:Wildman_Supporter_(Heraldry).svg) (club) | Glasshouse; club by Sodacan | CC BY-SA 3.0 |
+| Giant (female) | [Coat of Arms of the Principality of Schwarzburg-Rudolstadt.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_the_Principality_of_Schwarzburg-Rudolstadt.svg) | Glasshouse / Doc Taxon | CC BY-SA 4.0 |
+| Tree | [Bornasco-stemma.svg](https://commons.wikimedia.org/wiki/File:Bornasco-stemma.svg) | CoachGodzup | CC BY 4.0 |
+| Horse | [Coat of Arms of Dartford Grammar School for Girls.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Dartford_Grammar_School_for_Girls.svg) | ProfAuthor (horse from Arms of Kent County Council by Fenn-O-maniC, in turn from Arms of Mark Phillips) | CC BY-SA 4.0 |
+| Angel | [Angelic Supporter (Heraldry).svg](https://commons.wikimedia.org/wiki/File:Angelic_Supporter_(Heraldry).svg) | Sodacan | CC BY-SA 3.0 |
 
-**Effetti e suoni**: sprite del [Kenney Particle Pack](https://kenney.nl/assets/particle-pack) (CC0) in `assets/kenney/vfx/` (animazioni e icone delle magie); suoni in `assets/audio/`. Si rigenerano con `tools/build-fx.py`; fonti in `CREDITS.md`.
+**Effects and sounds**: sprites from the [Kenney Particle Pack](https://kenney.nl/assets/particle-pack) (CC0) in `assets/kenney/vfx/` (spell animations and icons); sounds in `assets/audio/`. They are rebuilt with `tools/build-fx.py`; sources in `CREDITS.md`.
 
-**Palette e ricoloro**: ogni tinta usa 3 sfumature *Inside* (chiara, media, scura) + 1 colore *Outline* per i bordi esterni ([Sodacan color palette.svg](https://commons.wikimedia.org/wiki/File:Sodacan_color_palette.svg)); dettagli e versione *al naturale* usano la [palette non comune](https://commons.wikimedia.org/wiki/File:Sodacan_uncommon_color_palette.svg): leone con i colori originali di Sodacan (corpo fulvo e criniera bruna; nelle tinte la criniera segue il corpo, un tono più scura), aquila Brunatre con becco e zampe Buff e lingua Gules, grifone con corpo Tenne e i colori dell'aquila americana (testa Argent, ali Brunatre, becco e zampe Or, artigli Sable, lingua Gules, occhi naturali), cinghiale Brunatre con setole e zoccoli Sable, lupo Brunatre, viverna Orange (creatura fantastica, a contrasto) con corna e placche ventrali Buff, spine e artigli Sable, lingua Gules e denti Argent, serpente Celestial Azure, centauro con zoccoli Sable, cavallo con occhi Argent/Sable e zoccoli Sable; gigantessa easter egg con foglie Tenne e copertura di foglie sul seno. Lo strumento `tools/sodacan.py` e l'agente `.opencode/agents/sodacan.md` eseguono il ricoloro; `tools/build-bestiary-tokens.py` genera i **126 token PNG 96×96** (`assets/tokens/`, `assets/tokens.json`) e le copie 512×512 (`assets/tokens-hd/`).
+**Palette and recolouring**: every tincture uses 3 *Inside* shades (light, medium, dark) + 1 *Outline* colour for the outer edges ([Sodacan color palette.svg](https://commons.wikimedia.org/wiki/File:Sodacan_color_palette.svg)); details and the *natural* version use the [uncommon palette](https://commons.wikimedia.org/wiki/File:Sodacan_uncommon_color_palette.svg): lion with Sodacan's original colours (tawny body and brown mane; in the tinctures the mane follows the body, one tone darker), eagle Brunatre with Buff beak and legs and Gules tongue, griffin with a Tenne body and the colours of the American eagle (Argent head, Brunatre wings, Or beak and legs, Sable claws, Gules tongue, natural eyes), boar Brunatre with Sable bristles and hooves, wolf Brunatre, wyvern Orange (a fantastic creature, for contrast) with Buff horns and belly plates, Sable spines and claws, Gules tongue and Argent teeth, serpent Celestial Azure, centaur with Sable hooves, horse with Argent/Sable eyes and Sable hooves; easter egg giantess with Tenne leaves and a covering of leaves on the breast. The tool `tools/sodacan.py` and the agent `.opencode/agents/sodacan.md` do the recolouring; `tools/build-bestiary-tokens.py` generates the **126 PNG tokens at 96×96** (`assets/tokens/`, `assets/tokens.json`) and the 512×512 copies (`assets/tokens-hd/`).
 
-**Orso e cavaliere a cavallo** (non ancora usati): se serviranno, partire da [Coat of arms of Princess Marie of Denmark.svg](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Princess_Marie_of_Denmark.svg) di Sodacan, CC BY-SA 3.0. Quando si usa, va aggiunto anche a `CREDITS.md`.
+**Bear and mounted knight** (not used yet): if they are needed, start from [Coat of arms of Princess Marie of Denmark.svg](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Princess_Marie_of_Denmark.svg) by Sodacan, CC BY-SA 3.0. Once used, it must be added to `CREDITS.md` too.
 
-**Lancieri** (non ancora usati): se serviranno, partire da [Royal Coat of Arms of the Kingdom of Hawaii.svg](https://commons.wikimedia.org/wiki/File:Royal_Coat_of_Arms_of_the_Kingdom_of_Hawaii.svg) di Sodacan, CC BY-SA 3.0. Anche questo, quando si usa, va aggiunto a `CREDITS.md`.
+**Lancers** (not used yet): if they are needed, start from [Royal Coat of Arms of the Kingdom of Hawaii.svg](https://commons.wikimedia.org/wiki/File:Royal_Coat_of_Arms_of_the_Kingdom_of_Hawaii.svg) by Sodacan, CC BY-SA 3.0. This one too must be added to `CREDITS.md` once used.
 
-**Catalogo futuro** (file PD già individuati nella stessa serie, o di Vinycomb): Cervo (Stag Trippant), Unicorno, Drago segreante, Aquila bicipite, Coccatrice, Basilisco, Idra, Pegaso, Cane talbot, Cinghiale passante.
+**Future catalogue** (public domain files already found in the same series, or by Vinycomb): Stag Trippant, Unicorn, Dragon segreant, Double-headed eagle, Cockatrice, Basilisk, Hydra, Pegasus, Talbot, Boar passant.
 
-### Pipeline degli asset
+### Asset pipeline
 
-- `tools/build-bestiary-tokens.py` ricolora gli SVG di `assets/sodacan/src/` (con `tools/sodacan.py`), e li rasterizza.
-- `tools/build-scenery.py` e `tools/build-scenery-campioni.py` estraggono rocce, terreno e oggetti delle mappe dai pacchetti Kenney.
-- `tools/build-ui.py`, `tools/build-fx.py` e `tools/build-insegne.py` preparano cornici e icone, animazioni e suoni, insegne dei capi.
+- `tools/build-bestiary-tokens.py` recolours the SVGs in `assets/sodacan/src/` (with `tools/sodacan.py`) and rasterises them.
+- `tools/build-scenery.py` and `tools/build-scenery-campioni.py` extract rocks, terrain and map objects from the Kenney packs.
+- `tools/build-ui.py`, `tools/build-fx.py` and `tools/build-insegne.py` prepare frames and icons, animations and sounds, and the badges of the chiefs.
 
-## 8. Idee in attesa
+## 8. Ideas on hold
 
-- **Aspetti alternativi** delle figure, con le stesse regole.
-- Cliccare un nemico lontano per avvicinarsi e attaccare in un gesto solo.
+- **Alternative looks** for the figures, with the same rules.
+- Clicking a distant enemy to approach and attack in a single gesture.

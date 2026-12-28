@@ -1,13 +1,23 @@
-# Regole di lavoro
+# Working rules
 
-## Branch
+## Branches
 
-- `develop` raccoglie tutto il lavoro non ancora rilasciato: i nuovi branch partono da lì e le PR puntano lì.
-- `main` riceve solo i rilasci: ogni push pubblica il sito su GitHub Pages.
+- `develop` collects all the work that is not released yet: new branches start there and pull requests target it.
+- `main` only receives releases: every push publishes the site on GitHub Pages.
 
-## Test
+## Tests
 
-- Prima di ogni push: `npm run check` (lint, Prettier, test unitari). Lo lancia da solo l'hook `.githooks/pre-push`, installato da `npm install`.
-- Prima di ogni PR: tutti i test. `npm run pr` li esegue e, se passano, apre la PR verso `develop`.
-- Una regola o una funzione nuova arriva con il suo test unitario, in `tests/unit/`.
-- I browser dei test partono sempre muti (`--mute-audio`), anche negli script usa e getta.
+- Before every push: `npm run check` (lint, Prettier, unit tests). The `.githooks/pre-push` hook, installed by `npm install`, runs it by itself.
+- Before every pull request: all the tests. `npm run pr` runs them and, if they pass, opens the pull request to `develop`.
+- A new rule or function comes with its unit test, in `tests/unit/`.
+- Test browsers always start muted (`--mute-audio`), even in throwaway scripts.
+
+## Changelog
+
+- Every new version has its section in [`CHANGELOG.md`](CHANGELOG.md), with what went into it. No release without it.
+- Every pull request that changes something for the player adds its lines under *Unreleased*. At release time that section takes the version number and the date, and `version` in `package.json` takes the same number.
+
+## Language
+
+- All documents are written in English: every `.md` file, changelog included.
+- The game itself is in Italian for now and will be internationalised later. Until then new game text stays in Italian; documents quote it as it appears in the game, with the English meaning next to it when it helps.

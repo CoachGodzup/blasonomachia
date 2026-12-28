@@ -1,0 +1,93 @@
+# Changelog
+
+What went into each version, newest first. The game text is in Italian for now, so names in the game are given in Italian where it helps.
+
+## Unreleased
+
+### Added
+
+- **New battle**: every figure on the shield fields single units that always strike at full strength, and players take turns moving one unit at a time. Pushes and collisions, new maps, temples and watchtowers. It replaces the classic board with numbered troops, which stays in the git tag `plancia-classica`.
+- **Entrance page** with the title and the menu; the shield editor moved to `scudo.html`.
+- **Difficulty levels** for the computer opponent: easy, normal and hard.
+- **New chiefs**: bow (*arco*), push (*spinta*) and moon (*luna*).
+- **Easter egg**: the giantess.
+- **Phones**: every control fits on the screen, with the spells on a row that scrolls sideways.
+
+### Changed
+
+- **Spells** rebuilt for the new battle: new names and effects, still one for each background colour. A spell now costs as much mana as its strength, replaces the attack of the unit that casts it, and more than one can be cast in a round.
+- The game is now called **Blasonomachia**; it was *Herald of Might and Magic*.
+- **Health, damage and healing are ten times larger**. Steps, range, mana and rounds are the same.
+- **Colours** give a fixed bonus and a fixed penalty, equal for every creature. Red gives +10 damage at range too, for whoever has a range.
+- **Giant**: 40 health, 2 steps. Colours and the Abyss (*Abisso*) work on it as on everyone else; it still cannot be moved.
+- **Chiefs**: the eagle gives +2 steps to everyone; the cross of Malta is now called Hospitaller (*ospedaliere*).
+- Shorter texts for colours, creatures, chiefs and spells.
+- Redrawn lion, giant, eagle, griffin and centaur, and a new victory screen.
+- Seeds written down with earlier versions may give a different shield.
+
+### Removed
+
+- **Crown chief** (*corona*). Saved shields that had it still open, without a chief.
+
+### Fixed
+
+- Games for two: lost clicks, and the board that moved on phones and tablets when the panels below changed height.
+
+### Under the hood
+
+- Vite and TypeScript, with the rules in `src/core/` separate from the pages; ESLint and Prettier.
+- Unit tests, 200 sample games replayed move by move, random clicks, and full games for two.
+- Documents in English, and this changelog.
+
+## 0.8.0 — 2026-12-19
+
+### Added
+
+- **Wyvern**: fast, deals little damage, but whoever it hits loses the next turn (never two in a row).
+- **Fusilier**: the strongest shot from afar, then skips a turn to reload.
+
+### Changed
+
+- **Every creature has its own job**: the lion and the griffin can do everything, the boar runs and takes hits, the horse hits hard but falls at once, the giant is very slow and defends, the angel resists and heals the others, the archer is strong and barely moves, the centaur the opposite.
+- **Eagle**: hit and run. It strikes without an answer and goes back, with half the damage it had.
+- Seeds written down with earlier versions give different shields, because there are more creatures.
+
+### Known issues
+
+- Three green fusiliers with the cannon or bees chief, and three wyverns with the sword chief, are very strong.
+- Among the colours green is worth more than the others, silver less.
+
+## 0.7.0 — 2026-12-19
+
+### Added
+
+- **Two players on the same screen**: *Gioca* asks whether to challenge the computer or another person. Each player draws a shield, then they take turns.
+
+### Changed
+
+- **Giants are slow and powerful**: speed 1, which neither colours nor chiefs increase, and more attack. They no longer deal double damage to towers.
+- **Azure** loses 12% of attack instead of 15%.
+
+### Known issues
+
+- Gold and black are worth more than silver and azure.
+- A shield of archers only almost always loses.
+
+## 0.6.0 — 2026-12-19
+
+### Added
+
+- **The shield is the army**: every figure is a troop, its colour gives a small bonus and a small penalty, the background is the spell.
+- **Towers**: you win by bringing down the enemy's. They shoot at whoever comes close, send recruits and heal the friendly troops next to them.
+- **Chiefs**: seven bands for the top of the shield (sword, eagle, Malta, cannon, lily, bees, crown). They help the whole army and cost 20% of its health.
+- **Seeds**: every random shield has a seed that gives it back when typed again. The opponent and the map come from a seed too.
+- **Generated maps**: rocks, quarry, moors, lakes, and a river with a bridge and fords.
+
+### Changed
+
+- **New look** for windows, buttons and icons, with artwork by Kenney.
+
+### Known issues
+
+- Three identical giants are too strong, above all silver or with the eagle chief.
+- A shield of archers only almost always loses.
