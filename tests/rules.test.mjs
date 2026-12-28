@@ -296,7 +296,7 @@ test('aquila: nessuna risposta, distrae per tutto il round e ha sempre 3 passi p
     friend = S.units[1];
   u.moved = 6;
   g.attack(u, e);
-  assert.equal(u.hp, 20);
+  assert.equal(u.hp, 30);
   assert.equal(Math.max(...[...g.reachable(u).values()].map(x => x.d)), 3);
   Object.assign(friend, { q: 4, r: 5 });
   assert.equal(g.hexDist(4, 5, 4, 4), 1);
