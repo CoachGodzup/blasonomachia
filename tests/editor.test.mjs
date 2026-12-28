@@ -117,17 +117,17 @@ test('la scheda scudo mostra i valori della pedina, i capi e le magie', async ()
   );
   assert.deepEqual(
     s.stats.map(x => x.match(/\d+$/)[0]),
-    ['5', '2', '2'],
-    "leone d'oro: +1 salute, −2 passi"
+    ['50', '20', '2'],
+    "leone d'oro: +10 salute, −2 passi"
   );
-  assert.match(s.text, /oro, \+1 salute, −2 passi/);
+  assert.match(s.text, /oro, \+10 salute, −2 passi/);
   assert.doesNotMatch(s.text, /Pedine|Raggio|Cinghiale e gigante incassano/);
   assert.match(await p.eval(() => document.querySelector('.spell').textContent), /Rogo/);
   await p.click(opt('t:nat'));
   s = await sheet();
   assert.deepEqual(
     s.stats.map(x => x.match(/\d+$/)[0]),
-    ['4', '2', '4'],
+    ['40', '20', '4'],
     'leone al naturale'
   );
   assert.match(s.text, /al naturale, nessun effetto/);
@@ -135,27 +135,27 @@ test('la scheda scudo mostra i valori della pedina, i capi e le magie', async ()
   s = await sheet();
   assert.deepEqual(
     s.stats.map(x => x.match(/\d+$/)[0]),
-    ['3', '3', '4'],
+    ['30', '30', '4'],
     'leone rosso'
   );
-  assert.match(s.text, /rosso, \+1 danno da vicino/);
-  await p.click(opt('t:nat'));
+  assert.match(s.text, /rosso, \+10 danni, −10 salute/);
   await p.click(opt('c:arciere'));
+  assert.deepEqual(
+    (await sheet()).stats.map(x => x.match(/\d+$/)[0]),
+    ['20', '30', '2', '4'],
+    'arciere rosso'
+  );
+  await p.click(opt('t:nat'));
   await p.key('Escape');
   await p.click('.chief');
-  assert.match(await p.eval(() => document.querySelector('.pop-note').textContent), /1 di salute/);
-  assert.equal(
-    await p.eval(() => document.querySelectorAll('.capo').length),
-    14,
-    'otto capi più cinque nuovi e nessun capo'
-  );
+  assert.match(await p.eval(() => document.querySelector('.pop-note').textContent), /10 di salute/);
+  assert.equal(await p.eval(() => document.querySelectorAll('.capo').length), 10, 'nove capi e nessun capo');
   const capoRow = k =>
     p.eval(k => [...document.querySelectorAll('.capo')].find(b => b.dataset.key === 'k:' + k).textContent, k);
-  assert.match(await capoRow('lupo'), /Capo del lupo.*Preda/);
-  assert.match(await capoRow('viverna'), /Capo della viverna.*Scaglie/);
+  assert.match(await capoRow('luna'), /Capo di luna.*metà del danno/);
   const arco = await capoRow('arco');
-  assert.match(arco, /\+1 danno a chi tira/);
-  assert.match(arco, /−1/);
+  assert.match(arco, /\+10 danni a chi tira/);
+  assert.match(arco, /−10/);
   await p.click(opt('k:arco'));
   await p.key('Escape');
   await p.click(field(0));
@@ -166,10 +166,10 @@ test('la scheda scudo mostra i valori della pedina, i capi e le magie', async ()
   );
   assert.deepEqual(
     s.stats.map(x => x.match(/\d+$/)[0]),
-    ['2', '3', '2', '4'],
+    ['20', '30', '2', '4'],
     "arciere con capo d'arco"
   );
-  assert.match(s.text, /Capo d'arco.*−1 salute/);
+  assert.match(s.text, /Capo d'arco.*−10 salute/);
   await done(p);
 });
 
@@ -242,7 +242,7 @@ test('il capo si sceglie in cima allo scudo, cambia i numeri, si toglie e arriva
   await p.key('Escape');
   await p.click('.chief');
   assert.ok(await p.popOpen());
-  assert.equal(await p.eval(() => document.querySelectorAll('.capo').length), 14);
+  assert.equal(await p.eval(() => document.querySelectorAll('.capo').length), 10);
   await p.click(opt('k:croce'));
   assert.equal((await p.stemma()).capo, 'croce');
   if (process.env.SHOTS) await p.screenshot(`${process.env.SHOTS}/capo.png`);
@@ -251,12 +251,15 @@ test('il capo si sceglie in cima allo scudo, cambia i numeri, si toglie e arriva
   assert.equal(await p.eval(() => document.activeElement.dataset.i), 'capo');
   await p.click(field(0));
   assert.ok((await health()) < full);
-  assert.match(await p.eval(() => document.querySelector('.sheet').textContent), /Capo di Malta.*−1 salute/);
+  assert.match(await p.eval(() => document.querySelector('.sheet').textContent), /Capo di ospedaliere.*−10 salute/);
   let load = p.nextLoad();
   await p.click('#btnPlay');
   await p.click('#goCpu');
   await load;
-  assert.match(await p.eval(() => document.querySelector('#capoA svg').getAttribute('aria-label')), /Capo di Malta/);
+  assert.match(
+    await p.eval(() => document.querySelector('#capoA svg').getAttribute('aria-label')),
+    /Capo di ospedaliere/
+  );
   await p.click('[popovertarget="menu"]');
   load = p.nextLoad();
   await p.click('#btnEdit');
@@ -495,6 +498,28 @@ for (const [w, h] of [
     }
     await done(p);
   });
+
+test('capi di prima: gigante e lupo hanno un nome nuovo, quelli tolti spariscono', async () => {
+  for (const [old, now] of [
+    ['gigante', 'spinta'],
+    ['lupo', 'luna'],
+    ['corona', null]
+  ]) {
+    const p = await browser.newPage();
+    const shield = {
+      forma: 'semplice',
+      nome: 'Antica',
+      capo: old,
+      campi: [{ cre: 'leone', animale: 'oro', sfondo: 'nero' }]
+    };
+    const hash = '#stemma=' + Buffer.from(JSON.stringify(shield)).toString('base64url');
+    await p.goto(pageUrl('index.html', hash));
+    assert.equal((await p.eval(() => JSON.parse(localStorage.getItem('hornm.stemma.v05')))).capo, now, old);
+    await p.goto(pageUrl('battle.html', hash));
+    assert.equal(await p.eval(() => window.blasonomachia.rules.COMP.A.capo), now, old);
+    await done(p);
+  }
+});
 
 test('i vecchi indirizzi portano alle pagine nuove, con scudo e seme', async () => {
   const p = await browser.newPage();

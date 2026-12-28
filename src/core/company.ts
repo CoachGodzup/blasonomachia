@@ -6,11 +6,11 @@ import { SPELLS } from './spells.ts';
 import { TINTS } from './tinctures.ts';
 import type { ChiefId, ChiefSpec, Company, Field, FormId, KnownSpell, Side, Tincture } from './types.ts';
 
-/* bonus: lo scudo semplice schiera sei pedine invece di otto, con 1 di salute in più ciascuna.
+/* bonus: lo scudo semplice schiera sei pedine invece di otto, con 20 di salute in più ciascuna.
    Ogni figura disegnata sullo scudo mette in campo PER_FIGURA pedine */
 export const PER_FIGURA = 2;
 export const FORMS: Record<FormId, { fields: number; figures: number; bonus: number }> = {
-  semplice: { fields: 1, figures: 3, bonus: 2 },
+  semplice: { fields: 1, figures: 3, bonus: 20 },
   bipartito: { fields: 2, figures: 2, bonus: 0 },
   quadripartito: { fields: 4, figures: 1, bonus: 0 }
 };
@@ -74,9 +74,7 @@ export function opponentFromSeed(seed: string): Company {
     return { bg, animal: take(TINTS.filter(t => t !== bg)), cre: take(beasts) };
   });
   const chiefs = (Object.keys(CAPI) as ChiefId[]).filter(
-    k =>
-      (!CAPI[k].mira || fields.some(f => CREATURES[f.cre].ruolo === 'tiro')) &&
-      (!CAPI[k].sfondamento || fields.some(f => CREATURES[f.cre].spinge))
+    k => !CAPI[k].mira || fields.some(f => CREATURES[f.cre].ruolo === 'tiro')
   );
   const d = DIFFICULTY.B ?? 1;
   const capo = d < 0.5 ? null : d >= 1 ? take(chiefs) : rnd() < 0.5 ? take(chiefs) : null; // il capo segue la difficoltà: mai a Facile, la metà a Normale, sempre a Difficile

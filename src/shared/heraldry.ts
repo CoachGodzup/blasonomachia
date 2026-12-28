@@ -1,5 +1,5 @@
 /* How tinctures and shields are drawn and named. What they do is in the rules. */
-import type { BeastId, CreatureId, Tincture } from '../core/types.ts';
+import type { BeastId, ChiefId, CreatureId, Tincture } from '../core/types.ts';
 import type { Drawing } from './assets.ts';
 
 interface TinctureLook {
@@ -25,6 +25,9 @@ export const SHIELD_PATH = 'M 40 22 H 260 V 160 C 260 250 205 316 150 344 C 95 3
 
 /** Shields saved when the bestiary had other creatures. */
 export const OLD_CREATURES: Record<string, BeastId> = { fante: 'cinghiale', cavaliere: 'cavallo', lupo: 'cavallo' };
+
+/** Shields saved when these chiefs had the name of a creature. */
+export const OLD_CHIEFS: Record<string, ChiefId> = { gigante: 'spinta', lupo: 'luna' };
 
 /** Easter egg chosen in the editor: only the drawing of the giant changes. */
 export const drawingOf = (cre: CreatureId, woman?: boolean): Drawing =>

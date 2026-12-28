@@ -65,7 +65,7 @@ import { CHIEF_LOOKS, badge } from '../shared/chief.ts';
 import { $, closest, esc } from '../shared/dom.ts';
 import { initDifficulty } from '../shared/difficulty.ts';
 import { LOOKS, OLD_CREATURES, SHIELD_PATH, drawingOf } from '../shared/heraldry.ts';
-import { isBeast, isChief, isForm, isTincture } from '../shared/guards.ts';
+import { chiefFrom, isBeast, isForm, isTincture } from '../shared/guards.ts';
 import { drawIcons, icon, type IconName } from '../shared/icons.ts';
 import {
   SHIELD_2_KEY,
@@ -220,7 +220,7 @@ function applyShield(o: SavedShield | null, side: Side = 'A'): boolean {
         : 'Casa ' + raw,
     o.forma,
     fields,
-    isChief(o.capo) ? o.capo : null
+    chiefFrom(o.capo)
   );
   seeds[side] =
     String(o.seme || '')
@@ -280,7 +280,7 @@ function newGame(seed?: string | null): void {
   S = Object.assign(G.newGame(currentSeed), { fx: [] });
   on.log(
     'sys',
-    `<b>${S.map.name}</b>: ${esc(COMP.A.name)} contro ${esc(COMP.B.name)}. Abbatti la torre nemica o elimina tutte le pedine. Ai bordi: ${S.map.edge === 'vuoto' ? '<b>il vuoto</b>, chi viene spinto fuori è eliminato' : '<b>un muro</b>, chi vi viene spinto perde 1 di salute'}.`
+    `<b>${S.map.name}</b>: ${esc(COMP.A.name)} contro ${esc(COMP.B.name)}. Abbatti la torre nemica o elimina tutte le pedine. Ai bordi: ${S.map.edge === 'vuoto' ? '<b>il vuoto</b>, chi viene spinto fuori è eliminato' : '<b>un muro</b>, chi vi viene spinto perde ${G.URTO} di salute'}.`
   );
   for (const s of ['A', 'B'] as const) {
     const { capo } = COMP[s],
@@ -438,7 +438,7 @@ function unitUiSvg(u: Unit): string {
   const pct = u.hp / u.maxHp,
     col = pct > 0.5 ? '#5cb85c' : pct > 0.25 ? '#e0a02a' : '#d64535';
   const row = u.tower
-    ? disc(0, 24, 14, SIDE_COL[u.side], '#fff4e2', u.hp, 'Salute della torre')
+    ? disc(0, 24, 17, SIDE_COL[u.side], '#fff4e2', u.hp, 'Salute della torre')
     : `<rect x="-27" y="15" width="54" height="12" rx="6" fill="${SIDE_COL[u.side]}" stroke="#160f08" stroke-width="1.5"/><rect x="-23.500" y="18" width="47" height="6" rx="3" fill="#160f08"/><rect x="-23.500" y="18" width="${(47 * pct).toFixed(1)}" height="6" rx="3" fill="${col}"/>`;
   const x = u.side === 'A' ? 26 : -26,
     st = isStone(u)
@@ -660,7 +660,7 @@ function hitSvg(att: Unit, def: Unit, o: Outcome): string {
     if (o.land && !o.drown && !o.fall)
       out += `<g transform="translate(${e.x.toFixed(1)} ${e.y.toFixed(1)})" opacity=".55">${tokenUse(def)}</g>`;
     out += `<path d="M${d.x.toFixed(1)} ${d.y.toFixed(1)} L${e.x.toFixed(1)} ${e.y.toFixed(1)}" stroke="#2a2118" stroke-width="13" stroke-linecap="round"/><path d="M${d.x.toFixed(1)} ${d.y.toFixed(1)} L${e.x.toFixed(1)} ${e.y.toFixed(1)}" stroke="#ffd23e" stroke-width="7" marker-end="url(#punta)"/>`;
-    if (wall) out += lossSvg(wall, '−1');
+    if (wall) out += lossSvg(wall, '−' + G.URTO);
   }
   for (const e of o.near) out += lossSvg(hexCenter(e.q, e.r), '−' + o.blast);
   out += lossSvg(d, o.kill ? '✕' : '−' + o.lost, o.kill ? '#1b1b1f' : undefined);
@@ -727,7 +727,7 @@ function spellPreview(): string {
   if (bg === 'nero') {
     const e = unitAt(tgt.q, tgt.r)!,
       { danno } = SPELLS.nero;
-    return bub(e, danno[i] >= 99 ? (CREATURES[e.cre].fermo ? '−4' : '☠') : `−${Math.min(danno[i], e.hp)}`);
+    return bub(e, danno[i] === Infinity ? '☠' : `−${Math.min(danno[i], e.hp)}`);
   }
   if (bg === 'argento')
     return inside(mates.filter(u => !u.tower))
@@ -825,6 +825,7 @@ function hintText(): string {
     if (o.stun) bits.push('diventa pietra');
     if (o.mute) bits.push('non risponde più per questo round');
     if (o.ret) bits.push(`risponde: <b class="bad">−${o.ret}</b>`);
+    if (o.heal) bits.push(`recupera <b class="good">+${o.heal}</b>`);
     return `${ui.show ? `${unitName(a.act)} attacca ` : ''}${unitName(foe)}: ${bits.join(', ')}`;
   }
   if (!act) return 'Scegli quale pedina muovere' + siteNote();
@@ -867,12 +868,8 @@ function renderUnitCard() {
       `<span title="${label}"><i class="i-${i}">${icon(i, label)}</i>${v}</span>`;
   el.style.setProperty('--c', SIDE_COL[u.side]);
   el.innerHTML = `<span class="pic"><img src="${tokenUrl(drawingOf(u.cre, u.donna), u.tid)}" alt=""${artFlip(drawingOf(u.cre, u.donna), u.side) ? ' style="transform:scaleX(-1)"' : ''}></span><div><h2>${unitName(u)}${u.recruit ? ', recluta' : ''}</h2><div class="stats">${stat('salute', 'Salute', `${u.hp}/${u.maxHp}`)}${stat('attacco', 'Danno', u.danno + (C.range ? 0 : u.lama))}${u.tower ? '' : stat('velocita', 'Passi', u.vel)}${C.range ? stat('tiro', 'Gittata', C.range) : ''}</div><div class="state">${isStone(u) ? 'di pietra: perde la mossa' : u.reload || u.idle === 'ricarica' ? 'ricarica: perde la mossa' : u.tower ? '' : !u.done && !G.canAct(u) ? 'intrappolata: perde il turno' : u.done ? 'ha già mosso' : 'deve ancora muovere'}</div></div>`;
-  const col = u.tid && G.TINT[u.tid],
-    mod = u.tid && G.tintFor(u.cre, u.tid);
-  ab.innerHTML =
-    C.abil +
-    (C.fly ? ' Vola sopra rocce, acqua e pedine.' : '') +
-    (col ? (mod ? ` · Colore: ${mod.text}.` : ' · Colore: nessun effetto sul gigante.') : '');
+  const mod = G.tintFor(u.tid);
+  ab.innerHTML = C.abil + (C.fly ? ' Vola sopra rocce, acqua e pedine.' : '') + (mod ? ` · Colore: ${mod.text}.` : '');
 }
 /* ---------- Magie della squadra di turno ---------- */
 const SPELL_ICON: Record<Tincture, string> = {

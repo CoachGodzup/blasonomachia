@@ -15,17 +15,13 @@ export interface ChiefLook {
 export const CHIEF_LOOKS: Record<ChiefId, ChiefLook> = {
   spada: { name: 'Capo di spada', img: 'spada', bg: '#CD0707' },
   aquila: { name: "Capo d'aquila", token: 'aquila', bg: '#E0A81E' },
-  croce: { name: 'Capo di Malta', icon: 'croce', bg: '#B32020' },
+  croce: { name: 'Capo di ospedaliere', icon: 'croce', bg: '#B32020' },
   cannone: { name: 'Capo di cannone', img: 'cannone', bg: '#1B7F4B' },
   giglio: { name: 'Capo del giglio', img: 'giglio', bg: '#1E5AA8' },
   api: { name: 'Capo delle api', img: 'api', bg: '#C62828' },
-  corona: { name: 'Capo di corona', img: 'corona', bg: '#5A2D6E' },
   arco: { name: "Capo d'arco", img: 'arco', bg: '#8E3A8C' },
-  leone: { name: 'Capo del leone', token: 'leone', bg: '#8E5B16' },
-  cinghiale: { name: 'Capo del cinghiale', token: 'cinghiale', bg: '#4B5D3A' },
-  gigante: { name: 'Capo del gigante', token: 'gigante', bg: '#5A5148' },
-  lupo: { name: 'Capo del lupo', token: 'lupo', bg: '#4A4E69' },
-  viverna: { name: 'Capo della viverna', token: 'viverna', bg: '#7A3E48' }
+  spinta: { name: 'Capo di spinta', img: 'ariete', bg: '#141F4A' },
+  luna: { name: 'Capo di luna', img: 'luna', bg: '#22222A' }
 };
 
 const BAND = 80;
@@ -33,7 +29,7 @@ const BAND = 80;
 const SQUEEZE = (344 - BAND) / 322;
 const lower = (y: number): number => BAND + (y - 22) * SQUEEZE;
 /** Wide and short badges: bigger, to weigh as much as the others. */
-const WIDE = ['arco', 'cannone', 'corona', 'spada'];
+const WIDE = ['arco', 'cannone', 'spada'];
 
 export function badge(look: ChiefLook, cx: number, cy: number, side: number): string {
   const s = look.img && WIDE.includes(look.img) ? side * 1.2 : side;

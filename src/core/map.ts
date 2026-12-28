@@ -38,8 +38,8 @@ const MAPS: Record<string, MapSpec> = {
 const twin = (q: number, r: number): Pair => [COLS - 1 - (r & 1) - q, ROWS - 1 - r];
 /* Bonus delle caselle (SITE) e dove stanno nella mappa 'classico' */
 export const SITE: Record<SiteId, { name: string; text: string; cura?: number; mira?: number }> = {
-  tempio: { name: 'Tempio', cura: 2, text: 'chi ci sta a inizio round recupera 2 di salute' },
-  vedetta: { name: 'Torre di guardia', mira: 1, text: 'chi tira da qui fa +1 danno' }
+  tempio: { name: 'Tempio', cura: 20, text: 'chi ci sta a inizio round recupera 20 di salute' },
+  vedetta: { name: 'Torre di guardia', mira: 10, text: 'chi tira da qui fa +10 danni' }
 };
 const SITES: [SiteId, number, number][] = [
   ['tempio', 4, 2],
@@ -147,7 +147,7 @@ export function makeMap(seed: string): GameMap {
         spots = spots.filter(o => o !== c && !o.wall && hexDist(o.q, o.r, c.q, c.r) > 1); // rocce staccate tra loro: ci si passa in mezzo
       }
 
-    /* Caselle con un bonus, percorribili: il tempio risana, la torre di guardia dà +1 danno a chi tira da lì. Sempre in coppia, una per metà */
+    /* Caselle con un bonus, percorribili: il tempio risana, la torre di guardia dà +10 danni a chi tira da lì. Sempre in coppia, una per metà */
     if (seed === 'classico') SITES.forEach(([k, q, r]) => put(q, r, { site: k }));
     else
       for (const k of Object.keys(SITE) as SiteId[]) {

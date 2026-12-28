@@ -57,12 +57,12 @@ test('in due: scelta della pedina, anteprima della spinta e colpo', async () => 
   await p.settle();
   assert.match(
     await p.eval(() => document.getElementById('hintbar').textContent),
-    /perde 2 di salute, urta la roccia, risponde: −2/
+    /perde 20 di salute, urta la roccia, risponde: −20/
   );
   await shot(p, 'spinta');
   await p.click(hex(4, 3));
-  assert.equal((await unit(p, 9)).hp, 2);
-  assert.deepEqual(await unit(p, 1), { q: 3, r: 3, hp: 4, done: true });
+  assert.equal((await unit(p, 9)).hp, 20);
+  assert.deepEqual(await unit(p, 1), { q: 3, r: 3, hp: 40, done: true });
   assert.match(await p.eval(() => document.querySelector('.turno').textContent), /2/);
   await new Promise(r => setTimeout(r, 400));
   await tap(p, 4, 3);
@@ -94,7 +94,7 @@ test("gigante: l'anteprima dello spostamento mostra il terremoto", async () => {
   await tap(p, 2, 4);
   await p.hover(hex(3, 4));
   await p.settle();
-  assert.match(await p.eval(() => document.getElementById('hintbar').textContent), /Terremoto: −1/);
+  assert.match(await p.eval(() => document.getElementById('hintbar').textContent), /Terremoto: −10/);
   assert.deepEqual(p.errors, []);
   await p.close();
 });
@@ -119,7 +119,7 @@ test('quando una pedina non ha più azioni, la mossa si chiude subito', async ()
   await new Promise(r => setTimeout(r, 450));
   await tap(p, 2, 4);
   await p.click(hex(6, 4)); // quattro passi, nessun bersaglio, nessuna magia da lanciare
-  assert.deepEqual(await unit(p, 1), { q: 6, r: 4, hp: 6, done: true });
+  assert.deepEqual(await unit(p, 1), { q: 6, r: 4, hp: 60, done: true });
   assert.equal(await p.eval(() => window.blasonomachia.rules.activeUnit()), null);
   await p.waitFor(() => document.querySelector('.turno')?.textContent === 'Squadra 2');
   assert.deepEqual(p.errors, []);

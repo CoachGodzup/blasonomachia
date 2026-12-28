@@ -16,20 +16,7 @@ export type BeastId =
   | 'centauro'
   | 'fuciliere';
 export type CreatureId = BeastId | 'torre';
-export type ChiefId =
-  | 'spada'
-  | 'aquila'
-  | 'croce'
-  | 'cannone'
-  | 'api'
-  | 'corona'
-  | 'arco'
-  | 'leone'
-  | 'cinghiale'
-  | 'gigante'
-  | 'lupo'
-  | 'viverna'
-  | 'giglio';
+export type ChiefId = 'spada' | 'aquila' | 'croce' | 'cannone' | 'api' | 'arco' | 'spinta' | 'luna' | 'giglio';
 
 /** Offset coordinates (odd-r) as a pair and as an object. */
 export type Pair = [q: number, r: number];
@@ -86,18 +73,14 @@ export interface ChiefSpec {
   text: string;
   lama?: number;
   passi?: number;
-  passiLento?: number;
   cura?: number;
   scoppio?: number;
   ogni?: number;
   recluta?: number;
-  rinforzo?: number;
   mira?: number;
-  impeto?: number;
-  zanne?: number;
-  sfondamento?: number;
-  preda?: number;
-  scaglie?: number;
+  spinta?: number;
+  /** Share of the damage dealt that heals the attacker. */
+  sorso?: number;
   mana?: number;
 }
 
@@ -123,6 +106,7 @@ export interface SpellSpec {
   cura?: number[];
   vicini?: number[];
   danno?: number[];
+  /** Rounds the fire lasts. */
   brucia?: number[];
   lung?: number[];
   spinta?: number[];
@@ -258,6 +242,8 @@ export interface Outcome extends Shove {
   far: boolean;
   kill: boolean;
   ret: number;
+  /** Health the attacker gets back, after the answer. */
+  heal: number;
   stun: boolean;
   mute: boolean;
   ward: boolean;

@@ -17,7 +17,7 @@ Vale per l'IA, non per le persone: l'IA sfrutta poco le difese, quindi i valori 
 | Leone | 48,3 | 43,5 |
 | Cinghiale | 56,8 | 50,8 |
 | Cavallo | 45,8 | 39,3 |
-| Gigante | 78 | 79,5 |
+| Gigante | 62,1 | 75,3 |
 | Aquila | 54,3 | 64,8 |
 | Grifone | 33,8 | 28 |
 | Angelo | 50 | 35,3 |
@@ -50,23 +50,19 @@ Ogni colore contro lo stesso scudo al naturale.
 
 ## Capi
 
-Ogni capo contro squadre senza capo: 50 significa che il vantaggio vale il prezzo.
+Ogni capo contro squadre senza capo: 50 significa che il vantaggio vale il prezzo. Misure del 28 dicembre 2026, 600 partite per capo (1000 per Spinta e Luna).
 
 | Capo | Vittorie |
 |---|---:|
-| Spada | 46 |
-| Aquila | 55 |
-| Malta | 47 |
-| Cannone | 41,8 |
-| Api | 42 |
-| Corona | 49 |
-| Arco | 40,8 |
-| Giglio | 47 |
-| Leone | 55,3 |
-| Cinghiale | 30,1 |
-| Gigante | 33,9 |
-| Lupo | 33 |
-| Viverna | 32,3 |
+| Spada | 44,5 |
+| Aquila | 42,5 |
+| Ospedaliere | 45 |
+| Cannone | 39,8 |
+| Api | 40,3 |
+| Arco | 42,7 |
+| Giglio | 45,8 |
+| Spinta | 44,5 |
+| Luna | 34 |
 
 ## Magie
 
@@ -95,9 +91,9 @@ Dalla prova sulle creature (4400 partite):
 
 ## Cosa resta fuori obiettivo
 
-- **Gigante** molto più forte di tutti (78 in squadra, 79,5 in tre).
+- **Gigante** ancora molto forte (62,1 in squadra, 75,3 in tre, 85 in tre col capo d'aquila; misure del 28 dicembre 2026, con 40 di salute e senza più eccezioni su colori e Abisso). Tre giganti contro uno scudo intero di un colore: 76 contro il Bosco Vivo, 80 contro l'Abisso, da 72 a 85 contro gli altri. Giocate dal computer, le due magie non bastano a fermarli. Va bene così: qualche combinazione più forte delle altre è voluta.
 - **Grifone** (33,8), **Fuciliere** (32,4) e **Arciere** (37,8) deboli. Sullo scudo semplice l'Aquila sale a 64,8.
-- **Capi** Cinghiale, Viverna, Lupo e Gigante non valgono il prezzo (30,1-33,9).
+- **Capi**: la Luna è la più debole in media (34); Cannone (39,8) e Api (40,3) al limite.
 - **Colori**: Nero sopra (56,6).
 - **Magie difensive** a forza 3 basse (Cupola 37,5, Rugiada 34,3): in parte è l'IA che le usa male.
 - La **torre** decide il 32,2% delle partite, appena sotto il terzo voluto; le partite a tempo scaduto sono l'1,5%, sopra l'1%.

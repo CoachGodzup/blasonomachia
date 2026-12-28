@@ -74,7 +74,7 @@ test("immagini e icone dell'interfaccia esistono tutte, e nessuna avanza", () =>
 test("ogni capo con un'insegna ha la sua immagine, citata nei crediti", () => {
   const used = [...read('src/shared/chief.ts').matchAll(/name: .Capo.* img: '(\w+)'/g)].map(m => m[1] + '.png').sort(),
     credits = read('CREDITS.md');
-  assert.equal(used.length, 6);
+  assert.equal(used.length, 7);
   assert.deepEqual(readdirSync(at('assets/insegne')).sort(), used);
   for (const f of used) assert.ok(credits.includes('`' + f + '`'), f);
 });

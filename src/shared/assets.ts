@@ -29,8 +29,8 @@ function find(files: Record<string, string>, path: string): string {
   return found;
 }
 
-/** Drawings: the creatures, the giantess and the wolf of a chief. */
-export type Drawing = CreatureId | 'gigante-femmina' | 'lupo';
+/** Drawings: the creatures and the giantess. */
+export type Drawing = CreatureId | 'gigante-femmina';
 /** `nat` is the figure in its natural colours. */
 export type TokenTint = Tincture | 'nat';
 
