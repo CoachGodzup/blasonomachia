@@ -364,9 +364,7 @@ export function outcome(att: Unit, def: Unit): Outcome {
     ran = att.moved >= 2;
   const Kc = capoOf(att.side);
   const post = (far && siteAt(att.q, att.r)?.mira) || 0;
-  const dmg =
-    (far ? att.danno + post : closeHit(att) + att.lama + (A.assalto && ran ? A.assalto : 0)) *
-    ((def.tower && A.torri) || 1);
+  const dmg = far ? att.danno + post : closeHit(att) + att.lama + (A.assalto && ran ? A.assalto : 0);
   const o: Outcome = {
     dmg,
     far,

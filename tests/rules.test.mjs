@@ -131,11 +131,11 @@ test('tempio: chi ci sta a inizio round recupera 20; torre di guardia: +10 danni
   assert.equal(g.outcome(a, b).dmg, g.outcome({ ...a, q: 3, r: 5 }, b).dmg, 'da vicino la torre di guardia non conta');
 });
 
-test('aquila: danno doppio contro le torri', () => {
+test('aquila: contro le torri fa il suo danno, senza bonus', () => {
   const { u } = duel('aquila', [1, 4], 'leone', [8, 8]),
     tower = g.towerOf('B');
   Object.assign(u, { q: tower.q - 1, r: tower.r });
-  assert.equal(g.outcome(u, tower).dmg, 2 * u.danno);
+  assert.equal(g.outcome(u, tower).dmg, u.danno);
 });
 
 test('gli oggetti in più della plancia (tools/build-scenery-campioni.py) ci sono tutti', () => {

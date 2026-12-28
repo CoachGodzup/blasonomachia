@@ -53,9 +53,8 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
     fly: true,
     fugge: 3,
     distrae: true,
-    torri: 2,
     fem: true,
-    abil: 'Mordi e fuggi: il nemico colpito non risponde più per il round, e lei può scappare di 3 passi. Danno doppio alle torri.'
+    abil: 'Mordi e fuggi: il nemico colpito non risponde più per il round, e lei può scappare di 3 passi.'
   },
   grifone: {
     name: 'Grifone',

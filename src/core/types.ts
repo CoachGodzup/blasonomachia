@@ -60,8 +60,6 @@ export interface CreatureSpec {
   /** Steps always left to run away after hitting. */
   fugge?: number;
   distrae?: boolean;
-  /** Damage multiplier against towers. */
-  torri?: number;
   cura?: number;
   pietrifica?: boolean;
   ricarica?: boolean;
