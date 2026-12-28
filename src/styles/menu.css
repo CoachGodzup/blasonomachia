@@ -1,0 +1,65 @@
+/* Pagina d'ingresso: la scritta e, sotto, il mantello con le voci. */
+body {
+  overflow-x: hidden;
+}
+.ingresso {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 44px 0 12px;
+}
+.ingresso h1 {
+  position: relative;
+  z-index: 1;
+  width: min(94vw, 760px, 90dvh);
+  margin: 0;
+}
+.ingresso h1 img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 6px rgba(15, 4, 20, 0.6));
+}
+.ingresso nav.manto {
+  --w: min(clamp(470px, 66dvh, 640px), 112vw);
+  flex: none;
+}
+.ingresso .chunk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  text-decoration: none;
+}
+.ingresso .manto > a.chunk {
+  min-height: 56px;
+  font-size: 1.2rem;
+  color: var(--wood-text);
+}
+.ingresso .manto > a.chunk.gold {
+  color: var(--wood-ink);
+}
+/* Schermi bassi (telefoni di traverso): il mantello non ci sta, restano le voci */
+@media (max-height: 600px) {
+  .ingresso nav.manto {
+    width: min(320px, 90vw);
+    height: auto;
+    padding: 8px 0 0;
+    background: none;
+  }
+  .ingresso {
+    padding-top: 36px;
+  }
+  .ingresso h1 {
+    width: min(94vw, 340px);
+  }
+  .ingresso .manto > a.chunk {
+    min-height: 40px;
+  }
+  .ingresso .manto a:not(.chunk) {
+    color: var(--cream);
+  }
+}

@@ -24,7 +24,7 @@ after(() => browser?.close());
 
 async function editor(size) {
   const page = await browser.newPage(size);
-  await page.goto(pageUrl('index.html'));
+  await page.goto(pageUrl('scudo.html'));
   page.stemma = () => page.eval(() => JSON.parse(localStorage.getItem('hornm.stemma.v05')));
   page.popOpen = () => page.eval(() => !document.getElementById('pop').hidden);
   return page;
@@ -175,7 +175,7 @@ test('la scheda scudo mostra i valori della pedina, i capi e le magie', async ()
 
 test('easter egg: un clic sulla scheda del gigante già scelto mostra la gigantessa, che resta e arriva in battaglia', async () => {
   const p = await browser.newPage();
-  await p.goto(pageUrl('index.html'));
+  await p.goto(pageUrl('scudo.html'));
   await p.key('Escape');
   await p.click(field(0));
   await p.click(opt('c:gigante'));
@@ -202,7 +202,7 @@ test('easter egg: un clic sulla scheda del gigante già scelto mostra la gigante
     'guarda verso il nemico'
   );
   if (process.env.SHOTS) await p.screenshot(`${process.env.SHOTS}/gigantessa.png`);
-  await p.goto(pageUrl('index.html'));
+  await p.goto(pageUrl('scudo.html'));
   await p.key('Escape');
   await p.click(field(0));
   await p.click(opt('c:gigante'));
@@ -221,7 +221,7 @@ test('uno scudo salvato con le creature di prima si apre lo stesso', async () =>
   };
   const hash = '#stemma=' + Buffer.from(JSON.stringify(old)).toString('base64url');
   const p = await browser.newPage();
-  await p.goto(pageUrl('index.html', hash));
+  await p.goto(pageUrl('scudo.html', hash));
   assert.deepEqual(await p.eval(() => JSON.parse(localStorage.getItem('hornm.stemma.v05')).campi.map(f => f.cre)), [
     'cinghiale',
     'leone'
@@ -461,7 +461,7 @@ test('tutorial: si apre alla prima visita, si sfoglia, poi solo dal pulsante ?',
     'Abbatti la torre'
   ]);
   assert.equal(await card(), null);
-  await p.goto(pageUrl('index.html') + '?di-nuovo');
+  await p.goto(pageUrl('scudo.html') + '?di-nuovo');
   assert.equal(await card(), null, 'alla seconda visita non riappare');
   await p.click('#btnHelp');
   assert.equal(await card(), 'Lo scudo è il tuo esercito');
@@ -532,7 +532,7 @@ test('i vecchi indirizzi portano alle pagine nuove, con scudo e seme', async () 
     assert.match(await p.eval(() => location.hash), /seed=drago/, old);
   }
   await p.goto(pageUrl('mock/creazione-scudo.html', hash));
-  await p.waitFor(() => location.pathname === '/index.html' && document.getElementById('houseInput')?.value);
+  await p.waitFor(() => location.pathname === '/scudo.html' && document.getElementById('houseInput')?.value);
   assert.equal(await p.eval(() => document.getElementById('houseInput').value), 'Antica');
   await done(p);
 });

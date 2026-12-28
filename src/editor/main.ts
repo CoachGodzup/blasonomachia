@@ -1,6 +1,7 @@
 /* The shield editor: click a field, choose figure, colour and background. */
 import '../styles/tokens.css';
 import '../styles/base.css';
+import '../styles/pavilion.css';
 import '../styles/editor.css';
 import '../styles/components.css';
 import { CAPI, CAPO_COSTO } from '../core/chiefs.ts';

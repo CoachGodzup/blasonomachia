@@ -217,7 +217,7 @@ test('editor sui telefoni: bottoni visibili, e le scelte dei popup si raggiungon
   for (const [w, h] of PHONES) {
     const page = await browser.newPage({ width: w, height: h, touch: true });
     page.size = [w, h];
-    await page.goto(pageUrl('index.html'));
+    await page.goto(pageUrl('scudo.html'));
     const size = `${w}×${h}`;
     await page.settle();
     assert.deepEqual(await hidden(page, '#tut button'), [], size + ': tutorial');

@@ -178,7 +178,7 @@ test("clic a caso nell'editor: nessun errore", async () => {
     [5, SIZES.telefono]
   ]) {
     const page = await browser.newPage(size);
-    await page.goto(pageUrl('index.html'));
+    await page.goto(pageUrl('scudo.html'));
     const rnd = random(seed);
     for (let i = 0; i < 500; i++) {
       const bottom = rnd.n(4) === 0,
@@ -241,7 +241,7 @@ test('ogni bottone della battaglia si clicca e fa la sua parte', async () => {
   const load = page.nextLoad();
   await page.click('#btnEdit');
   await load;
-  assert.match(await page.eval(() => location.pathname), /index\.html$/);
+  assert.match(await page.eval(() => location.pathname), /scudo\.html$/);
   assert.deepEqual(page.errors, []);
   await page.close();
 });

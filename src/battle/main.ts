@@ -63,6 +63,7 @@ import * as audio from '../shared/audio.ts';
 import { play as sound } from '../shared/audio.ts';
 import { CHIEF_LOOKS, badge } from '../shared/chief.ts';
 import { $, closest, esc } from '../shared/dom.ts';
+import { initDifficulty } from '../shared/difficulty.ts';
 import { LOOKS, OLD_CREATURES, SHIELD_PATH, drawingOf } from '../shared/heraldry.ts';
 import { chiefFrom, isBeast, isForm, isTincture } from '../shared/guards.ts';
 import { drawIcons, icon, type IconName } from '../shared/icons.ts';
@@ -71,7 +72,6 @@ import {
   SHIELD_KEY,
   hashParam,
   packShield,
-  read,
   readShield,
   setAddress,
   shieldFromHash,
@@ -181,7 +181,7 @@ let S: Battle,
   log: LogLine[] = [],
   floats: Floater[] = [],
   trails: Trail[] = [];
-let editHref = 'index.html'; // link to the editor with the current shield
+let editHref = 'scudo.html'; // link to the editor with the current shield
 const now = () => performance.now();
 const ui: Interface = { hover: null, show: null, spell: null, note: null }; // note: magia che non si può lanciare, spiegata nel suggerimento         // spell: magia scelta, in attesa del bersaglio         // show: colpo che il computer sta per dare
 const seat = (): Side => (duo ? S.turn : 'A');
@@ -1085,16 +1085,6 @@ function aiTurn() {
 }
 
 /* ---------- Avvio ---------- */
-const DIFF: Record<string, number> = { facile: 0.25, normale: 0.6, difficile: 1 };
-const DIFF_KEY = 'hornm.campioni.diff';
-function setDiff(key: string): void {
-  if (!Object.hasOwn(DIFF, key)) key = 'normale';
-  G.DIFFICULTY.B = DIFF[key];
-  write(DIFF_KEY, key);
-  document
-    .querySelectorAll<HTMLElement>('[data-diff]')
-    .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.diff === key)));
-}
 function init() {
   const board = $<SVGSVGElement>('board');
   initZoom(board);
@@ -1153,10 +1143,6 @@ function init() {
     newGame(currentSeed);
   });
   $('logPanel').addEventListener('toggle', renderLog);
-  document.addEventListener('click', e => {
-    const b = closest(e, '[data-diff]');
-    if (b?.dataset.diff) setDiff(b.dataset.diff);
-  });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') return back();
     if (e.key === ' ') {
@@ -1182,8 +1168,8 @@ function init() {
   else duo = false;
   const seed = hashParam('seed');
   if (applyShield(shieldFromHash()) || applyShield(readShield(SHIELD_KEY))) store(SHIELD_KEY, 'A');
-  if (shields.A) editHref = 'index.html#stemma=' + packShield(shields.A);
-  setDiff(read(DIFF_KEY) || 'normale');
+  if (shields.A) editHref = 'scudo.html#stemma=' + packShield(shields.A);
+  initDifficulty(level => (G.DIFFICULTY.B = level));
   newGame(seed);
 }
 
