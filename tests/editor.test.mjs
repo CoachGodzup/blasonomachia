@@ -180,13 +180,13 @@ test('easter egg: un clic sulla scheda del gigante già scelto mostra la gigante
   await p.click(field(0));
   await p.click(opt('c:gigante'));
   const hd = i => p.eval(i => document.querySelector(`.field[data-i="${i}"] .beast`).getAttribute('data-hd'), i);
-  assert.match(await hd(0), /\/gigante-oro-[\w-]{8}\.png$/);
+  assert.match(await hd(0), /\/gigante-oro-[\w-]{8}\.webp$/);
   await p.click(opt('c:gigante'));
-  assert.match(await hd(0), /\/gigante-femmina-oro-[\w-]{8}\.png$/);
+  assert.match(await hd(0), /\/gigante-femmina-oro-[\w-]{8}\.webp$/);
   let l = p.nextLoad();
   await p.eval(() => location.reload());
   await l;
-  assert.match(await hd(0), /\/gigante-femmina-oro-[\w-]{8}\.png$/, 'la scelta è salvata');
+  assert.match(await hd(0), /\/gigante-femmina-oro-[\w-]{8}\.webp$/, 'la scelta è salvata');
   const stemma = await p.eval(() => localStorage.getItem('hornm.stemma.v05'));
   await p.goto(pageUrl('battle.html', '#stemma=' + Buffer.from(stemma).toString('base64url')));
   await p.waitFor(
@@ -206,7 +206,7 @@ test('easter egg: un clic sulla scheda del gigante già scelto mostra la gigante
   await p.key('Escape');
   await p.click(field(0));
   await p.click(opt('c:gigante'));
-  assert.match(await hd(0), /\/gigante-oro-[\w-]{8}\.png$/, 'un altro clic torna al gigante');
+  assert.match(await hd(0), /\/gigante-oro-[\w-]{8}\.webp$/, 'un altro clic torna al gigante');
   await done(p);
 });
 

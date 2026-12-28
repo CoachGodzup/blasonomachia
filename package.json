@@ -1,6 +1,6 @@
 {
   "name": "blasonomachia",
-  "version": "0.6.0",
+  "version": "0.9.0",
   "private": true,
   "description": "Tattico a turni su esagoni: il tuo stemma è il tuo esercito.",
   "type": "module",
@@ -32,6 +32,7 @@
     "prettier": "^3.10.3",
     "typescript": "~6.0",
     "typescript-eslint": "^8.77.0",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "vite-imagetools": "^12.0.2"
   }
 }

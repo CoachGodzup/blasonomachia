@@ -172,7 +172,7 @@ nav.manto {
   width: var(--w);
   height: calc(var(--w) * 1.1522);
   padding: calc(var(--w) * 0.42) calc(var(--w) * 0.235) 0;
-  background: url(../../assets/menu/manto.png) center/100% 100% no-repeat;
+  background: url(../../assets/menu/manto.webp) center/100% 100% no-repeat;
   filter: drop-shadow(0 16px 16px rgba(15, 4, 20, 0.55));
   color: var(--ink);
   text-align: center;
