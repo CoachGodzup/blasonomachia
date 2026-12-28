@@ -14,7 +14,7 @@ What went into each version, newest first. The game text is in Italian for now, 
 - **Horse**: 50 health. **Archer**: 30 damage. **Fusilier**: 40 health and 40 damage.
 - **Push chief** (*capo di spinta*): it moves giants too, and a collision with the edge wall costs 20.
 - **Spells** can be cast weaker than the shield allows, for less mana.
-- **Colours**: gold takes away 1 step instead of 2; green gives 20 health instead of 10.
+- **Colours**: gold takes away 1 step instead of 2; green gives 20 health instead of 10; black no longer takes away health; azure and silver give 3 steps instead of 2.
 - **Plain shield**: a single large figure, and 8 units like the other shields instead of 6 with 20 more health.
 
 ### Fixed

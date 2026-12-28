@@ -6,10 +6,10 @@ export const TINTS: Tincture[] = ['oro', 'argento', 'rosso', 'azzurro', 'nero', 
 export const TINT: Record<Tincture, TinctureEffect> = {
   rosso: { lama: 10, salute: -10 },
   verde: { salute: 20, danno: -10 },
-  nero: { danno: 10, vel: -1, salute: -10 },
+  nero: { danno: 10, vel: -1 },
   oro: { salute: 10, vel: -1 },
-  azzurro: { vel: 2, danno: -10 },
-  argento: { vel: 2, salute: -10 }
+  azzurro: { vel: 3, danno: -10 },
+  argento: { vel: 3, salute: -10 }
 };
 const signed = (n: number) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
 /* Breve apposta: i particolari (il rosso non vale in risposta, i minimi) stanno in DESIGN.md */
