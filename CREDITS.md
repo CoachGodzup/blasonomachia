@@ -77,7 +77,7 @@ Icons redrawn for the victory screen (`assets/victory/`, embedded in `src/shared
 
 ## Sounds
 
-All **CC0 1.0**, downloaded from OpenGameArt: **Kenney** [RPG Sounds](https://opengameart.org/content/50-rpg-sound-effects), [Interface Sounds](https://opengameart.org/content/interface-sounds), [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds); **rubberduck** [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx). Changes: cut, filtered and mixed with `tools/build-fx.py`.
+All **CC0 1.0**, downloaded from OpenGameArt: **Kenney** [RPG Sounds](https://opengameart.org/content/50-rpg-sound-effects), [Interface Sounds](https://opengameart.org/content/interface-sounds), [Sci-Fi Sounds](https://opengameart.org/content/sci-fi-sounds); **rubberduck** [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx). Changes: cut, filtered and mixed with `tools/build-fx.py`. The lion's roar is **Bidone** [Lion loud](https://freesound.org/s/69570/) from Freesound, CC0 1.0 (its public mp3 preview).
 
 | File in `assets/audio/` | Use | Originals |
 |---|---|---|
@@ -91,6 +91,7 @@ All **CC0 1.0**, downloaded from OpenGameArt: **Kenney** [RPG Sounds](https://op
 | `verde.mp3` | Living Wood (*Bosco Vivo*) | `creak2.ogg`, `dropLeather.ogg`, `creak3.ogg` |
 | `cura.mp3` | Lunar Dew (*Rugiada Lunare*) | `glass_002.ogg`, `glass_005.ogg`, `bell_03.ogg` |
 | `scudo.mp3` | Aurora Dome (*Cupola d'Aurora*) | `forceField_003.ogg`, `metal_05.ogg` |
+| `ruggito.mp3` | the Lion's roar | `69570_706955-hq.mp3` |
 
 ## Badges of the chiefs — Wikimedia Commons
 

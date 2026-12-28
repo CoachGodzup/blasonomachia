@@ -265,7 +265,7 @@ export interface Plan {
   score: number;
 }
 
-export type FxKind = Exclude<Tincture, 'oro' | 'argento'> | 'cura' | 'scudo' | 'ko' | 'colpo';
+export type FxKind = Exclude<Tincture, 'oro' | 'argento'> | 'cura' | 'scudo' | 'ko' | 'colpo' | 'ruggito';
 export type FloatKind = 'heal' | 'dmg' | 'ward';
 /** What the page plugs into the rules: log, sounds and animations. */
 export interface Hooks {

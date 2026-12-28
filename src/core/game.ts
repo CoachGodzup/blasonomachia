@@ -703,6 +703,7 @@ export function endMove(u: Unit): void {
   const cowed = u.hp > 0 ? roarTargets(u).filter(e => !warded(e)) : [];
   if (cowed.length) {
     on.log(u.side, `${label(u)} <b>ruggisce</b>.`);
+    on.fx(u, 'ruggito');
     cowed.forEach(root);
   }
   const { cura } = C(u);
