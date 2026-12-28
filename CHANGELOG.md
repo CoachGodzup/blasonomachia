@@ -2,7 +2,7 @@
 
 What went into each version, newest first. The game text is in Italian for now, so names in the game are given in Italian where it helps.
 
-## Unreleased
+## 0.9.0 — 2026-12-28
 
 ### Added
 
@@ -23,6 +23,7 @@ What went into each version, newest first. The game text is in Italian for now, 
 - **Chiefs**: the eagle gives +2 steps to everyone; the cross of Malta is now called Hospitaller (*ospedaliere*).
 - Shorter texts for colours, creatures, chiefs and spells.
 - Redrawn lion, giant, eagle, griffin and centaur, and a new victory screen.
+- Lighter images: the game downloads less than half as much picture data, and the entrance page shows up sooner on phones.
 - Seeds written down with earlier versions may give a different shield.
 
 ### Removed
@@ -32,12 +33,15 @@ What went into each version, newest first. The game text is in Italian for now, 
 ### Fixed
 
 - Games for two: lost clicks, and the board that moved on phones and tablets when the panels below changed height.
+- Battle: the board and the controls stay where they are while the page loads and from one turn to the next.
 
 ### Under the hood
 
 - Vite and TypeScript, with the rules in `src/core/` separate from the pages; ESLint and Prettier.
 - Unit tests, 200 sample games replayed move by move, random clicks, and full games for two.
 - Documents in English, and this changelog.
+- The images the code imports are converted to WebP at build time; the sources in `assets/` stay PNG.
+- A browser test that fails if the board or the controls move during a game.
 
 ## 0.8.0 — 2026-12-19
 
