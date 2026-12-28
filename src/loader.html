@@ -1,0 +1,27 @@
+<!-- Loading screen, put by vite.config.ts at the top of every page: it goes away when the page has all it needs -->
+<div id="loader" role="status" aria-label="Caricamento">
+  <svg viewBox="30 12 240 342" width="150" height="214" aria-hidden="true">
+    <clipPath id="loaderClip">
+      <path d="M40 22H260V160C260 250 205 316 150 344C95 316 40 250 40 160Z" />
+    </clipPath>
+    <g clip-path="url(#loaderClip)">
+      <path fill="#a32a2a" d="M40 22H150V176H40Z" />
+      <path fill="#e9b93c" d="M150 22H260V176H150ZM40 176H150V344H40Z" />
+      <path fill="#27588f" d="M150 176H260V344H150Z" />
+    </g>
+    <path
+      fill="none"
+      stroke="#ffe9a3"
+      stroke-width="10"
+      stroke-linejoin="round"
+      d="M40 22H260V160C260 250 205 316 150 344C95 316 40 250 40 160Z"
+    />
+  </svg>
+</div>
+<script>
+  {
+    const done = () => document.getElementById('loader')?.remove();
+    addEventListener('load', done);
+    setTimeout(done, 10000); // a file that never arrives must not lock the game out
+  }
+</script>
