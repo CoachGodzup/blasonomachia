@@ -185,6 +185,7 @@ export function startRound(n: number): void {
     });
     if (u.tower) u.novice = n === 1; // al primo round le torri sono al riparo
   }
+  if (n === 1) on.log('sys', 'Nel primo round le torri sono al riparo.');
   for (const u of S.units)
     if (u.hp > 0 && burning(u)) {
       on.log(u.side, `Il fuoco brucia ${label(u)}.`);
@@ -480,6 +481,17 @@ function stomp(u: Unit): void {
   for (const e of foes) if (e.hp > 0) hurt(e, n, 160);
   checkOver();
 }
+/* Immobilizza: la prossima mossa si può solo attaccare o lanciare */
+function root(e: Unit): void {
+  e.rooted = true;
+  e.rootedRound = S.round + (e.done ? 1 : 0);
+  on.log(e.side, `&nbsp;&nbsp;↳ ${label(e)} <b>resta immobile</b>.`);
+}
+/* Chi viene intimorito dal ruggito, se la pedina chiude qui la mossa: deve essersi mossa e non aver colpito */
+export const roarTargets = (u: Unit) =>
+  C(u).ruggito && u.moved && !u.attacked
+    ? S.units.filter(e => e.side !== u.side && e.hp > 0 && !e.tower && !e.novice && hexDist(u.q, u.r, e.q, e.r) === 1)
+    : [];
 /* Finché non ha colpito, una pedina può tornare da dov'era partita; dopo il terremoto no */
 export function undo(u: Unit): boolean {
   if (u.attacked || !u.moved || u.stomped) return false;
@@ -675,9 +687,7 @@ export function cast(u: Unit, bg: Tincture, tgt: SpellTarget, forza = bestStreng
     }
     const near = foes.filter(e => e.hp > 0 && !e.tower && cells.some(([q, r]) => hexDist(q, r, e.q, e.r) === 1));
     for (const e of near) {
-      e.rooted = true;
-      e.rootedRound = S.round + (e.done ? 1 : 0);
-      on.log(e.side, `&nbsp;&nbsp;↳ ${label(e)} <b>resta radicato</b>.`);
+      root(e);
       if (SPELLS.verde.morso[i]) hurt(e, SPELLS.verde.morso[i], 300);
     }
   }
@@ -690,6 +700,11 @@ export function endMove(u: Unit): void {
   if (S.over) return;
   if (!u.attacked) stomp(u); // chi è rimasto fermo scuote lo stesso; una magia prende il posto del colpo
   if (S.over) return;
+  const cowed = u.hp > 0 ? roarTargets(u).filter(e => !warded(e)) : [];
+  if (cowed.length) {
+    on.log(u.side, `${label(u)} <b>ruggisce</b>.`);
+    cowed.forEach(root);
+  }
   const { cura } = C(u);
   if (cura && u.hp > 0) {
     const a = alive(u.side)

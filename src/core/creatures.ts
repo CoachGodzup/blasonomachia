@@ -12,7 +12,8 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
     danno: 20,
     vel: 4,
     assalto: 10,
-    abil: 'Assalto: +10 danni se prima fa almeno 2 passi.'
+    ruggito: true,
+    abil: 'Assalto: +10 danni se prima fa almeno 2 passi. Ruggito: se si muove e non attacca, i nemici accanto non si muovono al loro turno.'
   },
   cinghiale: {
     name: 'Cinghiale',

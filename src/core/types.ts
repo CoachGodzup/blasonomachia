@@ -53,6 +53,8 @@ export interface CreatureSpec {
   rincorsa?: boolean;
   /** Extra damage after two steps. */
   assalto?: number;
+  /** After moving without striking, the adjacent enemies cannot move at their next move. */
+  ruggito?: boolean;
   /** Cannot be moved by anyone. */
   fermo?: boolean;
   /** Never strikes: at every move its damage lands on every enemy next to it. */

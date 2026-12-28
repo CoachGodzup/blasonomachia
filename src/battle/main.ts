@@ -835,6 +835,9 @@ function hintText(): string {
   const shaken = G.quake(act) && !act.stomped ? G.stompTargets(act, act.q, act.r).filter(e => !G.warded(e)) : [];
   if (shaken.length)
     return `Fine mossa: terremoto, −${G.quake(act)} a ${shaken.length === 1 ? unitName(shaken[0]) : shaken.length + ' nemici'}`;
+  const cowed = G.roarTargets(act).filter(e => !G.warded(e));
+  if (cowed.length && !targetsOf(act).length)
+    return `Fine mossa: ruggito, ${cowed.length === 1 ? unitName(cowed[0]) + ' resta immobile' : cowed.length + ' nemici restano immobili'}`;
   const n = targetsOf(act).length,
     go = [...reachable(act).values()].some(x => x.d);
   return (
@@ -867,7 +870,7 @@ function renderUnitCard() {
     stat = (i: IconName, label: string, v: string | number) =>
       `<span title="${label}"><i class="i-${i}">${icon(i, label)}</i>${v}</span>`;
   el.style.setProperty('--c', SIDE_COL[u.side]);
-  el.innerHTML = `<span class="pic"><img src="${tokenUrl(drawingOf(u.cre, u.donna), u.tid)}" alt=""${artFlip(drawingOf(u.cre, u.donna), u.side) ? ' style="transform:scaleX(-1)"' : ''}></span><div><h2>${unitName(u)}${u.recruit ? ', recluta' : ''}</h2><div class="stats">${stat('salute', 'Salute', `${u.hp}/${u.maxHp}`)}${stat('attacco', 'Danno', u.danno + (C.range ? 0 : u.lama))}${u.tower ? '' : stat('velocita', 'Passi', u.vel)}${C.range ? stat('tiro', 'Gittata', C.range) : ''}</div><div class="state">${isStone(u) ? 'di pietra: perde la mossa' : u.reload || u.idle === 'ricarica' ? 'ricarica: perde la mossa' : u.tower ? '' : !u.done && !G.canAct(u) ? 'intrappolata: perde il turno' : u.done ? 'ha già mosso' : 'deve ancora muovere'}</div></div>`;
+  el.innerHTML = `<span class="pic"><img src="${tokenUrl(drawingOf(u.cre, u.donna), u.tid)}" alt=""${artFlip(drawingOf(u.cre, u.donna), u.side) ? ' style="transform:scaleX(-1)"' : ''}></span><div><h2>${unitName(u)}${u.recruit ? ', recluta' : ''}</h2><div class="stats">${stat('salute', 'Salute', `${u.hp}/${u.maxHp}`)}${stat('attacco', 'Danno', u.danno + (C.range ? 0 : u.lama))}${u.tower ? '' : stat('velocita', 'Passi', u.vel)}${C.range ? stat('tiro', 'Gittata', C.range) : ''}</div><div class="state">${isStone(u) ? 'di pietra: perde la mossa' : u.reload || u.idle === 'ricarica' ? 'ricarica: perde la mossa' : u.tower ? '' : !u.done && !G.canAct(u) ? 'intrappolata: perde il turno' : u.done ? 'ha già mosso' : u.rooted ? 'immobile: può solo attaccare o lanciare' : 'deve ancora muovere'}</div></div>`;
   const mod = G.tintFor(u.tid);
   ab.innerHTML = C.abil + (C.fly ? ' Vola sopra rocce, acqua e pedine.' : '') + (mod ? ` · Colore: ${mod.text}.` : '');
 }

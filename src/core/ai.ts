@@ -14,6 +14,7 @@ import {
   quake,
   reachable,
   ready,
+  roarTargets,
   shove,
   sideOf,
   siteAt,
@@ -245,6 +246,9 @@ export function plan(side: Side): Plan | null {
       const stunned = tremor ? stompTargets(u, i.q, i.r).filter(e => !warded(e)) : [];
       const stompGain = stunned.reduce((n, e) => n + hitGain(e, tremor, FOCUS[side]), 0);
       const slain = new Set(stunned.filter(e => e.hp <= tremor));
+      const roar = roarTargets(u)
+        .filter(e => !warded(e) && !e.rooted)
+        .reduce((n, e) => n + e.danno * (e.done ? 0.2 : 0.6), 0);
       for (const e of targetsOf(u)) {
         if (slain.has(e)) continue;
         const hp = e.hp,
@@ -260,7 +264,14 @@ export function plan(side: Side): Plan | null {
         u,
         dest: i,
         target: null,
-        score: gain - (stompGain ? 0 : 20) + (d0 - steps(i.q, i.r)) * 3.5 + stompGain - risk * bold - i.d * 0.1
+        score:
+          gain +
+          roar -
+          (stompGain || roar ? 0 : 20) +
+          (d0 - steps(i.q, i.r)) * 3.5 +
+          stompGain -
+          risk * bold -
+          i.d * 0.1
       });
       Object.assign(u, was);
     }

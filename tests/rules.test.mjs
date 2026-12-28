@@ -745,3 +745,18 @@ test('torri: al primo round niente le danneggia, dal secondo sì', () => {
   g.startRound(2);
   assert.ok(g.targetsOf(d.u).includes(T));
 });
+
+test('leone: se si muove e non attacca, il ruggito immobilizza i nemici accanto', () => {
+  const d = duel('leone', [2, 4], 'leone', [4, 4]);
+  g.move(d.u, 3, 4, 1);
+  g.endMove(d.u);
+  assert.equal(d.e.rooted, true);
+  assert.equal(Math.max(...[...g.reachable(d.e).values()].map(c => c.d)), 0);
+  const still = duel('leone', [3, 4], 'leone', [4, 4]);
+  g.endMove(still.u);
+  assert.ok(!still.e.rooted, 'da fermo non ruggisce');
+  const hit = duel('leone', [2, 4], 'cinghiale', [4, 4]);
+  g.move(hit.u, 3, 4, 1);
+  g.attack(hit.u, hit.e);
+  assert.deepEqual(g.roarTargets(hit.u), [], 'chi attacca non ruggisce');
+});

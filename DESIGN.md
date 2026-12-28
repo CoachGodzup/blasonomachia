@@ -75,7 +75,7 @@ Every unit always strikes at full strength, even when wounded. Health and damage
 
 | Creature | Role | Health | Damage | Steps | Range | Ability |
 |---|---|---:|---:|---:|---:|---|
-| **Lion** (*leone*) | Ground | 40 | 20 | 4 | – | Assault: +10 damage if it takes at least 2 steps first. |
+| **Lion** (*leone*) | Ground | 40 | 20 | 4 | – | Assault: +10 damage if it takes at least 2 steps first. Roar: if it moves and does not attack, the adjacent enemies cannot move at their next move (the tower is not affected). |
 | **Boar** (*cinghiale*) | Ground | 60 | 10 | 5 | – | Push: moves whoever it hits by 1. |
 | **Horse** (*cavallo*) | Ground | 40 | 20 | 4 | – | Charge: if it takes at least 2 steps first, it pushes by 1. |
 | **Giant** (*gigante*) | Ground | 70 | 20 | 2 | – | Never strikes and never answers; only the push chief can move it. Earthquake: at every move it hits all the enemies next to it and uproots the trees there. |
