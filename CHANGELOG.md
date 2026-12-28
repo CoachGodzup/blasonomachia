@@ -4,6 +4,10 @@ What went into each version, newest first. The game text is in Italian for now, 
 
 ## Unreleased
 
+### Under the hood
+
+- **Multiplayer**: the design of the online game ([`MULTIPLAYER.md`](MULTIPLAYER.md)) and its architecture ([`MULTIPLAYER-TECH.md`](MULTIPLAYER-TECH.md)): challenges between strangers, a chess clock, a Glicko-2 rating, claimable guests, and a server that owns the game.
+
 ## 0.9.0 — 2026-12-28
 
 ### Added

@@ -43,6 +43,8 @@ npm run balance    # balance simulator
 
 - [`CHANGELOG.md`](CHANGELOG.md) — what went into each version.
 - [`DESIGN.md`](DESIGN.md) — rules, creatures, spells, interface and sources of the drawings.
+- [`MULTIPLAYER.md`](MULTIPLAYER.md) — design of the online game: the challenges, the match, the rating, the roadmap.
+- [`MULTIPLAYER-TECH.md`](MULTIPLAYER-TECH.md) — architecture of the online game: authority, runtime, protocol, data.
 - [`BALANCE.md`](BALANCE.md) — win rates measured with the simulator.
 - [`CREDITS.md`](CREDITS.md) — authors, sources and **licences of the artwork** (Sodacan-style bestiary: CC BY-SA, CC0, CC BY).
 - [`CLAUDE.md`](CLAUDE.md) — working rules: branches, tests, changelog, language.
@@ -52,6 +54,8 @@ npm run balance    # balance simulator
 ```
 CHANGELOG.md                     # versions
 DESIGN.md                        # design document
+MULTIPLAYER.md                   # design of the online game
+MULTIPLAYER-TECH.md              # architecture of the online game
 BALANCE.md                       # balance measurements
 CREDITS.md                       # credits and licences of the assets
 index.html, scudo.html, battle.html  # the three pages: entrance, editor and battle
