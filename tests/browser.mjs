@@ -56,6 +56,7 @@ export async function launch() {
     chromePath(),
     [
       '--headless=new',
+      '--mute-audio', // anche senza finestra Chrome suona: musica ed effetti uscirebbero dalle casse
       '--remote-debugging-port=0',
       `--user-data-dir=${profile}`,
       '--no-first-run',
