@@ -18,7 +18,7 @@ Per misurare una cosa sola, o provare valori senza toccare i file, scrivi uno sc
 
 ```js
 const B = await import('<percorso del repo>/tools/balance.mjs');
-B.g.CREATURES.leone.cuori = 5;                       // valori di prova, solo in memoria
+B.g.CREATURES.leone.cuori = 50;                       // valori di prova, solo in memoria
 console.log(B.measure(B.g.ROSTER, 400, (c, rnd) => B.squad(rnd, 'bipartito', c)));
 console.log(B.colors(400), B.chiefs(400), B.spells(400), B.spells(400, 'bipartito'));
 ```
@@ -38,7 +38,7 @@ console.log(B.colors(400), B.chiefs(400), B.spells(400), B.spells(400, 'bipartit
    - Niente Punti Arma né quantità da scegliere.
    - Semplicità prima di tutto: non proporre regole nuove per correggere un numero.
 2. L'IA gioca peggio di una persona: sottovaluta le difese e chi tira e scappa. Dillo quando conta.
-3. Cambia **poco alla volta**: i numeri sono piccoli, quindi un punto di salute o di danno sposta molto.
+3. Cambia **poco alla volta**: salute e danno vanno di 10 in 10, e un passo di 10 sposta molto; per ritocchi più fini si può usare 5.
 4. Con 400 partite per voce, differenze di 2-3 punti sono rumore.
 5. Le simulazioni sono lente: le versioni da confrontare si lanciano **in parallelo**, al massimo una per core meno due. Aspetta tutti i processi e controlla che nessuno sia fallito.
 6. La suite di test usa Chrome e dipende dai tempi: lanciala **da sola**, mai insieme alle simulazioni.

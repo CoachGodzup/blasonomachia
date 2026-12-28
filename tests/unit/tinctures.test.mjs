@@ -1,7 +1,7 @@
 /* What the colour of a figure does. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TINT, TINTS, tintFor } from '../../src/core/tinctures.ts';
+import { TINT, TINTS, stepsOf, tintFor } from '../../src/core/tinctures.ts';
 
 test('every tincture gives something and takes something', () => {
   assert.deepEqual(Object.keys(TINT).sort(), [...TINTS].sort());
@@ -19,21 +19,17 @@ test('every tincture gives something and takes something', () => {
 });
 
 test('a figure in natural colours has no effect', () => {
-  assert.equal(tintFor('leone', null), null);
+  assert.equal(tintFor(null), null);
 });
 
 test('the text says what changes', () => {
-  assert.equal(tintFor('leone', 'rosso').text, '+1 danno da vicino (non in risposta), −1 salute');
-  assert.equal(tintFor('leone', 'azzurro').text, '−1 danno (minimo 1), +2 passi');
+  assert.equal(tintFor('rosso').text, '+10 danni, −10 salute');
+  assert.equal(tintFor('azzurro').text, '−10 danni, +2 passi');
 });
 
-test('on the giant fast colours give half the steps, and slow ones do nothing', () => {
-  for (const tint of ['azzurro', 'argento']) assert.equal(tintFor('gigante', tint).vel, 1, tint);
-  for (const tint of ['oro', 'nero']) assert.equal(tintFor('gigante', tint), null, tint);
-  assert.deepEqual(tintFor('gigante', 'verde'), tintFor('leone', 'verde'));
-});
-
-test('asking for the giant leaves the table as it was', () => {
-  tintFor('gigante', 'azzurro');
-  assert.equal(TINT.azzurro.vel, 2);
+test('steps add up colour and chief, never below 1, and the tower stays still', () => {
+  assert.equal(stepsOf(4, TINT.azzurro, {}), 6);
+  assert.equal(stepsOf(2, TINT.oro, {}), 1);
+  assert.equal(stepsOf(2, TINT.oro, { passi: 3 }), 3);
+  assert.equal(stepsOf(0, TINT.azzurro, { passi: 3 }), 0);
 });

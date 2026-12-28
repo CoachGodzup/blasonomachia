@@ -137,7 +137,7 @@ test('toccando una magia non si apre nessun popup: il testo va nel suggerimento'
 
   await page.click('[data-spell="rosso"]'); // senza pedina scelta: dice che cosa fa e perché non parte
   assert.ok(!(await popup()));
-  assert.match(await hint(), /Rogo.*danno.*Scegli prima una pedina/);
+  assert.match(await hint(), /Rogo.*10 danni.*Scegli prima una pedina/);
   await select(page);
   await page.click('[data-spell="rosso"]'); // armata
   assert.ok(!(await popup()));

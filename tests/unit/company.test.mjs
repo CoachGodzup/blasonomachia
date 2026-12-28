@@ -30,7 +30,7 @@ test('a company without a chief has no chief bonus', () => {
   g.COMP.A = g.company('test', 'semplice', []);
   assert.deepEqual(g.capoOf('A'), {});
   g.COMP.A = g.company('test', 'semplice', [], 'spada');
-  assert.equal(g.capoOf('A').lama, 1);
+  assert.equal(g.capoOf('A').lama, 10);
 });
 
 test('a seed always gives the same opponent, and "classico" never changes', () => {
@@ -56,11 +56,6 @@ test('every opponent follows the rules of the shield', () => {
     if (g.CAPI[capo].mira)
       assert.ok(
         fields.some(f => g.CREATURES[f.cre].ruolo === 'tiro'),
-        seed
-      );
-    if (g.CAPI[capo].sfondamento)
-      assert.ok(
-        fields.some(f => g.CREATURES[f.cre].spinge),
         seed
       );
   }

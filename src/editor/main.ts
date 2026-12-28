@@ -5,10 +5,10 @@ import '../styles/editor.css';
 import '../styles/components.css';
 import { CAPI, CAPO_COSTO } from '../core/chiefs.ts';
 import { FORMS as RULES_FORMS } from '../core/company.ts';
-import { CREATURES, ROSTER } from '../core/creatures.ts';
+import { CREATURES, MINIMO, ROSTER } from '../core/creatures.ts';
 import { hashSeed, mulberry32 } from '../core/random.ts';
 import { SPELLS } from '../core/spells.ts';
-import { tintFor } from '../core/tinctures.ts';
+import { stepsOf, tintFor } from '../core/tinctures.ts';
 import type { BeastId, ChiefId, ChiefSpec, CreatureId, FormId, Tincture, TinctureEffect } from '../core/types.ts';
 import { tokenHdUrl, tokenUrl, type Drawing, type TokenTint } from '../shared/assets.ts';
 import { initAudio } from '../shared/audio.ts';
@@ -17,7 +17,7 @@ import { $, closest } from '../shared/dom.ts';
 import { LOOKS, OLD_CREATURES, SHIELD_PATH, drawingOf } from '../shared/heraldry.ts';
 import { drawIcons, icon, type IconName } from '../shared/icons.ts';
 import { layoutOf } from '../shared/shield.ts';
-import { isBeast, isChief, isForm, isTincture } from '../shared/guards.ts';
+import { chiefFrom, isBeast, isChief, isForm, isTincture } from '../shared/guards.ts';
 import {
   SHIELD_2_KEY,
   SHIELD_KEY,
@@ -65,7 +65,6 @@ const chiefList = () => Object.keys(CAPI) as ChiefId[];
 const chiefFits = (k: ChiefId, fields: EditorField[]) => {
   const K = CAPI[k];
   if (K.mira) return fields.some(f => CREATURES[f.creature].ruolo === 'tiro');
-  if (K.sfondamento) return fields.some(f => CREATURES[f.creature].spinge);
   return true;
 };
 const chiefText = (k: ChiefId) => CAPI[k].text;
@@ -73,21 +72,21 @@ const chiefText = (k: ChiefId) => CAPI[k].text;
 function statsOf(cre: BeastId, capo: ChiefId | null = null, tint: Tincture | null = null) {
   const D = CREATURES[cre],
     K: Partial<ChiefSpec> = capo ? CAPI[capo] : {},
-    M: TinctureEffect = tintFor(cre, tint) || {};
+    M: TinctureEffect = tintFor(tint) || {};
   const cuori = Math.max(
-    1,
-    Math.max(1, D.cuori + (M.salute || 0)) + RULES_FORMS[state.form].bonus - (capo ? CAPO_COSTO : 0)
+    MINIMO,
+    Math.max(MINIMO, D.cuori + (M.salute || 0)) + RULES_FORMS[state.form].bonus - (capo ? CAPO_COSTO : 0)
   );
-  const base = Math.max(1, D.danno + (M.danno || 0));
-  const danno = D.range ? base + (K.mira || 0) : base + (K.lama || 0) + (M.lama || 0);
-  const vel = D.vel + (D.vel ? (M.vel || 0) + (D.fermo && K.passiLento != null ? K.passiLento : K.passi || 0) : 0);
+  const base = Math.max(MINIMO, D.danno + (M.danno || 0));
+  const danno = base + (M.lama || 0) + ((D.ruolo === 'tiro' ? K.mira : D.range ? 0 : K.lama) || 0);
+  const vel = stepsOf(D.vel, M, K);
   return { danno, cuori, vel, range: D.range || 0 };
 }
-const colorText = (tint: Tincture | null, cre: BeastId) =>
-  !tint ? 'al naturale, nessun effetto' : `${dot(tint)}, ${tintFor(cre, tint)?.text || 'nessun effetto sul gigante'}`;
-/* Le icone con + e − di un colore su una creatura */
-const swayOf = (cre: BeastId, tint: TokenTint): Sway[] => {
-  const M = tint === 'nat' ? null : tintFor(cre, tint);
+const colorText = (tint: Tincture | null) =>
+  !tint ? 'al naturale, nessun effetto' : `${dot(tint)}, ${tintFor(tint)!.text}`;
+/* Le icone con + e − di un colore */
+const swayOf = (tint: TokenTint): Sway[] => {
+  const M = tint === 'nat' ? null : tintFor(tint);
   if (!M) return [];
   const all: Sway[] = [
     ['attacco', (M.danno || 0) + (M.lama || 0)],
@@ -241,9 +240,9 @@ const TUTORIAL = [
     title: 'Il colore della figura',
     art: () =>
       (['rosso', 'oro', 'azzurro'] as const)
-        .map(t => `<div class="trait">${token('leone', t)}${swayIcon(swayOf('leone', t)[0])}</div>`)
+        .map(t => `<div class="trait">${token('leone', t)}${swayIcon(swayOf(t)[0])}</div>`)
         .join(''),
-    text: 'Ogni colore dà un piccolo vantaggio e uno svantaggio: rosso e nero colpiscono più forte, verde e oro resistono di più, azzurro e argento sono più veloci. Al naturale non cambia nulla; sul gigante azzurro e argento valgono metà passi, mentre nero e oro non hanno effetto.'
+    text: 'Ogni colore dà qualcosa e toglie qualcosa: rosso e nero colpiscono più forte, verde e oro resistono di più, azzurro e argento corrono. Al naturale non cambia nulla.'
   },
   {
     title: 'Lo sfondo è la magia',
@@ -363,12 +362,9 @@ function renderPop(): void {
     )
     .join('')}</dl>
     <p>${c.abil}</p>
-    <p><strong>Colore:</strong> ${colorText(tid, f.creature)}</p>${capoLine}</div>`;
+    <p><strong>Colore:</strong> ${colorText(tid)}</p>${capoLine}</div>`;
 
-  const tintTitle = (t: TokenTint) =>
-    t === 'nat'
-      ? 'Al naturale: nessun effetto'
-      : `${cap(t)}: ${tintFor(f.creature, t)?.text || 'nessun effetto sul gigante'}`;
+  const tintTitle = (t: TokenTint) => (t === 'nat' ? 'Al naturale: nessun effetto' : `${cap(t)}: ${tintFor(t)!.text}`);
   const tints =
     `<h3>Colore</h3><div class="grid tints">` +
     ([...ORDER, 'nat'] as const)
@@ -377,7 +373,7 @@ function renderPop(): void {
           't:' + t,
           tokenOf(f) === t,
           t === 'nat' ? 'Natura' : cap(t),
-          `<span class="pic">${img(f.creature, t)}</span><span class="sway">${t === 'nat' ? '–' : swayOf(f.creature, t).map(swayIcon).join('')}</span>`,
+          `<span class="pic">${img(f.creature, t)}</span><span class="sway">${t === 'nat' ? '–' : swayOf(t).map(swayIcon).join('')}</span>`,
           `title="${tintTitle(t)}"`
         )
       )
@@ -553,7 +549,7 @@ function compactState(): SavedShield {
 function applyCompact(o: SavedShield | null): void {
   if (!o || !isForm(o.forma) || !Array.isArray(o.campi)) return;
   state.form = o.forma;
-  state.capo = isChief(o.capo) ? o.capo : null;
+  state.capo = chiefFrom(o.capo);
   state.seed = cleanSeed(o.seme) || null;
   state.house = typeof o.nome === 'string' ? o.nome.slice(0, 24) : '';
   active().forEach((f, i) => {

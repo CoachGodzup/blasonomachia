@@ -1,33 +1,28 @@
 /* The heraldic tinctures: what the colour of a figure does. */
-import { CREATURES } from './creatures.ts';
-import type { CreatureId, Tincture, TinctureEffect } from './types.ts';
+import type { ChiefSpec, Tincture, TinctureEffect } from './types.ts';
 
 export const TINTS: Tincture[] = ['oro', 'argento', 'rosso', 'azzurro', 'nero', 'verde'];
-/* Colori della figura: vantaggio e svantaggio in punti interi; minimo 1. Sul gigante i colori veloci valgono metà passi, i lenti non hanno effetto. */
+/* Colori della figura: vantaggio e svantaggio in punti interi; minimo MINIMO per salute e danno, 1 per i passi. Uguali per tutte le creature. */
 export const TINT: Record<Tincture, TinctureEffect> = {
-  rosso: { lama: 1, salute: -1 },
-  verde: { salute: 1, danno: -1 },
-  nero: { danno: 1, vel: -1, salute: -1 },
-  oro: { salute: 1, vel: -2 },
-  azzurro: { vel: 2, danno: -1 },
-  argento: { vel: 2, salute: -1 }
+  rosso: { lama: 10, salute: -10 },
+  verde: { salute: 10, danno: -10 },
+  nero: { danno: 10, vel: -1, salute: -10 },
+  oro: { salute: 10, vel: -2 },
+  azzurro: { vel: 2, danno: -10 },
+  argento: { vel: 2, salute: -10 }
 };
+const signed = (n: number) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
+/* Breve apposta: i particolari (il rosso non vale in risposta, i minimi) stanno in DESIGN.md */
 const tintText = (M: TinctureEffect): string => {
-  const p: string[] = [];
-  if (M.lama)
-    p.push(`${M.lama > 0 ? '+' : '−'}${Math.abs(M.lama)} danno da vicino${M.lama > 0 ? ' (non in risposta)' : ''}`);
-  if (M.danno) p.push(`${M.danno > 0 ? '+' : '−'}${Math.abs(M.danno)} danno${M.danno < 0 ? ' (minimo 1)' : ''}`);
-  if (M.salute) p.push(`${M.salute > 0 ? '+' : '−'}${Math.abs(M.salute)} salute`);
-  if (M.vel) p.push(`${M.vel > 0 ? '+' : '−'}${Math.abs(M.vel)} ${Math.abs(M.vel) === 1 ? 'passo' : 'passi'}`);
+  const p: string[] = [],
+    danni = (M.danno || 0) + (M.lama || 0);
+  if (danni) p.push(`${signed(danni)} danni`);
+  if (M.salute) p.push(`${signed(M.salute)} salute`);
+  if (M.vel) p.push(`${signed(M.vel)} ${Math.abs(M.vel) === 1 ? 'passo' : 'passi'}`);
   return p.join(', ');
 };
-export const tintFor = (cre: CreatureId, tint: Tincture | null): (TinctureEffect & { text: string }) | null => {
-  const M = tint && TINT[tint];
-  if (!M) return null;
-  if (CREATURES[cre]?.fermo && M.vel) {
-    if (M.vel < 0) return null;
-    const vel = Math.max(1, Math.floor(M.vel / 2));
-    return { ...M, vel, text: tintText({ ...M, vel }) };
-  }
-  return { ...M, text: tintText(M) };
-};
+export const tintFor = (tint: Tincture | null): (TinctureEffect & { text: string }) | null =>
+  tint && { ...TINT[tint], text: tintText(TINT[tint]) };
+/** Steps of a creature with its colour and its chief: whoever walks makes at least one. The tower does not walk. */
+export const stepsOf = (base: number, tint: TinctureEffect, chief: Partial<ChiefSpec>): number =>
+  base && Math.max(1, base + (tint.vel || 0) + (chief.passi || 0));

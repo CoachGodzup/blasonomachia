@@ -4,7 +4,7 @@
 
 Il nome vuol dire *battaglia dei blasoni*, sul modello di *gigantomachia*. L'idea di partenza: far scendere in campo gli stemmi di Wikimedia Commons, disegnati in stile Sodacan.
 
-Disegni uno **scudo araldico** e quello che disegni scende in campo: ogni **figura** schiera due pedine, il suo **colore** dà un piccolo vantaggio e un piccolo svantaggio, lo **sfondo** è la magia, e il **capo** (la fascia in cima, facoltativa) aiuta tutto l'esercito in cambio di 1 di salute a pedina. Vince chi **abbatte la torre** dell'altra casata o ne elimina le pedine.
+Disegni uno **scudo araldico** e quello che disegni scende in campo: ogni **figura** schiera due pedine, il suo **colore** dà un piccolo vantaggio e un piccolo svantaggio, lo **sfondo** è la magia, e il **capo** (la fascia in cima, facoltativa) aiuta tutto l'esercito in cambio di 10 di salute a pedina. Vince chi **abbatte la torre** dell'altra casata o ne elimina le pedine.
 
 **Stato attuale: bozza 0.6**. TypeScript e Vite, nessuna libreria nel gioco.
 
@@ -15,7 +15,7 @@ Disegni uno **scudo araldico** e quello che disegni scende in campo: ogni **figu
 | Pagina | Cosa fa |
 |---|---|
 | [`index.html`](index.html) | **Editor dello scudo**: si clicca un campo e si scelgono figura, colore e sfondo. Tre forme: 3 figure uguali, 2 + 2, oppure 4 diverse. Ogni scudo a caso ha un **seme**: riscriverlo lo rigenera uguale. |
-| [`battle.html`](battle.html) | **Battaglia** contro il computer o in due sullo stesso schermo: pedine con poca salute, spinte e urti, magie con una riserva di mana, una torre per squadra. Avversario e mappa generati da un seed riutilizzabile (`#seed=...`). |
+| [`battle.html`](battle.html) | **Battaglia** contro il computer o in due sullo stesso schermo: pedine sempre a piena forza, spinte e urti, magie con una riserva di mana, una torre per squadra. Avversario e mappa generati da un seed riutilizzabile (`#seed=...`). |
 
 **Gioca** salva lo stemma e apre la battaglia; **Modifica scudo** (nel menu e a fine partita) riporta all'editor. Lo scudo viaggia nell'indirizzo, quindi un link basta a condividerlo.
 
