@@ -122,7 +122,7 @@ Every seed has its map (`makeMap`). Half of the board is drawn and the other hal
 
 ### Spells
 
-The background of each field gives the spell of its colour. A spell of strength N costs N mana (+1 per round, 4 at most) and is cast **instead of the attack** of the unit that is moving: more than one can be cast in the same round, one per unit. Metals defend, colours attack. Only the Dome (which protects it) and the Pyre (which burns it) affect the tower.
+The background of each field gives the spell of its colour. A spell of strength N costs N mana (+1 per round, 4 at most). It can also be cast weaker than the shield allows, paying less. It is cast **instead of the attack** of the unit that is moving: more than one can be cast in the same round, one per unit. Metals defend, colours attack. Only the Dome (which protects it) and the Pyre (which burns it) affect the tower.
 
 | Background | Spell | Effect at strength 1 / 2 / 3 |
 |---|---|---|

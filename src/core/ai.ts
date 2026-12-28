@@ -102,8 +102,11 @@ function bestSpell(side: Side): SpellChoice | null {
     const score = gain - MANA_VALE * m.costo;
     if (score > 0 && (!best || score > best.score)) best = { m, tgt, score };
   };
-  for (const m of magie(side)) {
-    if (S.mana[side] < m.costo) continue;
+  // ogni magia si prova a tutte le forze che il mana permette
+  const options = magie(side).flatMap(({ bg, forza }) =>
+    Array.from({ length: Math.min(forza, S.mana[side]) }, (_, k) => ({ bg, forza: k + 1, costo: k + 1 }))
+  );
+  for (const m of options) {
     const i = m.forza - 1,
       inside = (cells: Pair[], list: Unit[]) => list.filter(e => cells.some(([q, r]) => q === e.q && r === e.r));
     if (m.bg === 'oro')
@@ -266,7 +269,8 @@ export function plan(side: Side): Plan | null {
   if (sp && (!best || sp.score > best.score)) {
     // lancia la pedina che avrebbe fatto meno
     const u = ready(side).sort((a, b) => by.get(a)! - by.get(b)! || a.id - b.id)[0];
-    return { u, dest: { q: u.q, r: u.r, d: 0 }, target: null, spell: { bg: sp.m.bg, tgt: sp.tgt }, score: sp.score };
+    const spell = { bg: sp.m.bg, forza: sp.m.forza, tgt: sp.tgt };
+    return { u, dest: { q: u.q, r: u.r, d: 0 }, target: null, spell, score: sp.score };
   }
   return best;
 }

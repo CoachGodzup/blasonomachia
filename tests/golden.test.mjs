@@ -35,7 +35,7 @@ function record() {
       if (dest.d) g.move(u, dest.q, dest.r, dest.d);
       if (S.over) break;
       if (spell) {
-        g.cast(u, spell.bg, spell.tgt);
+        g.cast(u, spell.bg, spell.tgt, spell.forza);
         g.endMove(u);
         continue;
       }

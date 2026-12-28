@@ -70,7 +70,7 @@ export const canAct = (u: Unit | null): boolean => {
   if ([...reachable(u).values()].some(x => x.d > 0)) return true;
   if (targetsOf(u).length) return true;
   if (quake(u) && !u.attacked && !u.stomped && stompTargets(u, u.q, u.r).length) return true;
-  return magie(u.side).some(m => S.mana[u.side] >= m.costo && spellTargets(u.side, m.bg).length > 0);
+  return magie(u.side).some(m => S.mana[u.side] >= 1 && spellTargets(u.side, m.bg).length > 0);
 };
 export const ready = (side: Side) => alive(side).filter(canAct);
 export const activeUnit = () => (S.active == null ? null : unitById(S.active));
@@ -593,13 +593,18 @@ export function spellTargets(side: Side, bg: Tincture): Hex[] {
   if (kind === 'nemico') return alive(sideOf(side)).map(u => ({ q: u.q, r: u.r }));
   return around(0, 0, 99).map(([q, r]) => ({ q, r }));
 }
-export const canCast = (u: Unit, bg: Tincture) => {
-  const m = magie(u.side).find(x => x.bg === bg);
-  return !!m && !S.over && !u.done && !u.attacked && S.turn === u.side && S.mana[u.side] >= m.costo;
+/* Una magia si può lanciare anche più debole di quanto lo scudo permetta: la forza scelta è anche il suo costo */
+export const canCast = (u: Unit, bg: Tincture, forza?: number) => {
+  const m = magie(u.side).find(x => x.bg === bg),
+    n = forza ?? 1;
+  return !!m && !S.over && !u.done && !u.attacked && S.turn === u.side && n >= 1 && n <= m.forza && S.mana[u.side] >= n;
 };
-export function cast(u: Unit, bg: Tincture, tgt: SpellTarget) {
-  if (!SPELLS[bg] || !canCast(u, bg)) return null;
-  const m = magie(u.side).find(x => x.bg === bg)!,
+/** The strongest the side can cast now, 0 if none. */
+export const bestStrength = (side: Side, bg: Tincture) =>
+  Math.min(magie(side).find(x => x.bg === bg)?.forza ?? 0, S.mana[side]);
+export function cast(u: Unit, bg: Tincture, tgt: SpellTarget, forza = bestStrength(u.side, bg)) {
+  if (!SPELLS[bg] || !canCast(u, bg, forza)) return null;
+  const m = { bg, forza, costo: forza },
     sp = SPELLS[bg],
     i = m.forza - 1,
     side = u.side,

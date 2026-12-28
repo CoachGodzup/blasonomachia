@@ -25,7 +25,7 @@ export function play(a, b, seed, stats) {
     if (dest.d) g.move(u, dest.q, dest.r, dest.d);
     if (S.over) break;
     if (spell) {
-      const c = g.cast(u, spell.bg, spell.tgt);
+      const c = g.cast(u, spell.bg, spell.tgt, spell.forza);
       if (!c) throw new Error('magia non valida ' + spell.bg);
       if (stats) {
         stats.magie++;

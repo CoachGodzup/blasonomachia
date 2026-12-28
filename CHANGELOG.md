@@ -11,6 +11,7 @@ What went into each version, newest first. The game text is in Italian for now, 
 - **Eagle**: no more double damage to towers.
 - **Giant**: 70 health. It no longer strikes or answers: its Earthquake deals 20 damage to every enemy next to it, at every move, even if it stays where it is.
 - **Push chief** (*capo di spinta*): it moves giants too, and a collision with the edge wall costs 20.
+- **Spells** can be cast weaker than the shield allows, for less mana.
 
 ### Fixed
 

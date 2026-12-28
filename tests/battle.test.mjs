@@ -134,12 +134,22 @@ test('Fine mossa passa la mano al computer, che poi la restituisce', async () =>
 test('magia: senza mana non si arma, col mana si arma ed Esc annulla', async () => {
   const pressed = p => p.eval(() => document.querySelector('[data-spell]').getAttribute('aria-pressed'));
   const disabled = p => p.eval(() => document.querySelector('[data-spell]').getAttribute('aria-disabled'));
-  const poor = await battle({ stemma: shield(['leone']) }); // forza 3, costa 3: al primo round non basta
+  const poor = await battle({ stemma: shield(['leone']) }); // forza 3 al primo round, con 1 mana: si lancia a forza 1
   const a = await poor.unit(1);
   await poor.tap(a.q, a.r);
-  assert.equal(await disabled(poor), 'true');
   await poor.click('[data-spell]');
-  assert.equal(await pressed(poor), 'false');
+  assert.equal(await pressed(poor), 'true');
+  assert.match(await poor.text('#hintbar'), /^Rogo \(forza 1\)/);
+  assert.deepEqual(await poor.eval(() => [...document.querySelectorAll('[data-forza]')].map(b => b.disabled)), [
+    false,
+    true,
+    true
+  ]);
+  await poor.eval(() => (window.blasonomachia.rules.S.mana.A = 3));
+  await poor.key('Escape');
+  await poor.click('[data-spell]');
+  await poor.click('[data-forza="2"]');
+  assert.match(await poor.text('#hintbar'), /^Rogo \(forza 2\)/);
   await done(poor);
 
   const p = await battle({ stemma: shield(['leone', 'leone', 'leone', 'leone']) }); // forza 1, costa 1

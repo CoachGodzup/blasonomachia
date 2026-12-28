@@ -114,6 +114,7 @@ test('quando una pedina non ha più azioni, la mossa si chiude subito', async ()
       if (i) u.done = true;
       Object.assign(u, { q: 8, r: 8 });
     });
+    C.S.mana.A = 0;
   });
   await p.key('Escape');
   await new Promise(r => setTimeout(r, 450));

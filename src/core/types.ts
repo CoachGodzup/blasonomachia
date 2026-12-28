@@ -259,7 +259,7 @@ export interface Plan {
   u: Unit;
   dest: Step;
   target: Unit | null;
-  spell?: { bg: Tincture; tgt: SpellTarget } | null;
+  spell?: { bg: Tincture; forza: number; tgt: SpellTarget } | null;
   score: number;
 }
 

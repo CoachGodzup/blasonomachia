@@ -363,6 +363,7 @@ test('senza movimento, bersagli né magie una pedina non ha più azioni', () => 
   const d = duel('leone', [3, 4], 'leone', [8, 8]);
   assert.equal(g.canAct(d.u), true);
   d.u.moved = d.u.vel;
+  d.S.mana.A = 0;
   assert.equal(g.canAct(d.u), false, 'movimento esaurito, nessuno da colpire, mana insufficiente');
   d.e.q = 4;
   d.e.r = 4;
@@ -545,9 +546,10 @@ test('la forza di una magia è la quota di scudo del suo colore, e costa altrett
 test('mana: +1 a round fino a 4, e senza abbastanza mana non si lancia', () => {
   const { S, me } = arena(['rosso'], 'semplice');
   S.mana.A = 2;
-  assert.equal(g.canCast(me, 'rosso'), false, 'forza 3 costa 3');
+  assert.equal(g.canCast(me, 'rosso', 3), false, 'forza 3 costa 3');
+  assert.equal(g.canCast(me, 'rosso'), true, 'più debole si può');
   S.mana.A = 3;
-  assert.equal(g.canCast(me, 'rosso'), true);
+  assert.equal(g.canCast(me, 'rosso', 3), true);
   S.mana.A = 4;
   g.startRound(2);
   assert.equal(S.mana.A, 4, 'massimo 4');
@@ -651,6 +653,7 @@ test('unità intrappolata: perde il turno, non è tra quelle da muovere, e la ra
   const { S, me, foe } = arena(['verde'], 'semplice', [['leone', 2, 4]], [['leone', 6, 4]]);
   assert.ok(g.cast(me, 'verde', { q: 6, r: 4 }));
   assert.equal(foe.rooted, true);
+  S.mana.B = 0;
   assert.equal(g.canAct(foe), false);
   assert.equal(g.ready('B').includes(foe), false, 'radicato senza bersagli né magie: non va scelto');
   S.turn = 'B';
@@ -713,4 +716,21 @@ test("l'IA lancia magie e le partite finiscono", () => {
     play(squad(rnd, rnd.of(Object.keys(g.FORMS))), squad(rnd, rnd.of(Object.keys(g.FORMS))), 'm' + k, st);
   assert.equal(st.partite, 6);
   assert.ok(st.magie > 6, 'ogni partita ha magie');
+});
+
+test('magie: si può lanciare più debole, pagando meno mana', () => {
+  g.COMP.A = g.company('a', 'semplice', [{ bg: 'rosso', animal: null, nat: true, cre: 'leone' }]);
+  g.COMP.B = g.company('b', 'semplice', [{ bg: 'oro', animal: null, nat: true, cre: 'leone' }]);
+  const S = g.newGame('classico');
+  g.startRound(1);
+  S.turn = 'A';
+  S.mana.A = 2;
+  const u = g.alive('A')[0],
+    foe = g.alive('B')[0];
+  g.select(u);
+  assert.equal(g.canCast(u, 'rosso', 3), false);
+  assert.equal(g.bestStrength('A', 'rosso'), 2);
+  const hp = foe.hp;
+  assert.equal(g.cast(u, 'rosso', { q: foe.q, r: foe.r }, 1).forza, 1);
+  assert.deepEqual([S.mana.A, hp - foe.hp], [1, 10]);
 });
