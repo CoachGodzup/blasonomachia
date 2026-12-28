@@ -147,7 +147,7 @@ test('la scheda scudo mostra i valori della pedina, i capi e le magie', async ()
   assert.equal(await p.eval(() => document.querySelectorAll('.capo').length), 10, 'nove capi e nessun capo');
   const capoRow = k =>
     p.eval(k => [...document.querySelectorAll('.capo')].find(b => b.dataset.key === 'k:' + k).textContent, k);
-  assert.match(await capoRow('luna'), /Capo di luna.*abbatte/);
+  assert.match(await capoRow('luna'), /Capo di luna.*metà del danno/);
   const arco = await capoRow('arco');
   assert.match(arco, /\+10 danni a chi tira/);
   assert.match(arco, /−10/);

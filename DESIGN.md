@@ -58,7 +58,7 @@ La fascia in cima allo scudo, facoltativa e una sola per casata. Costa sempre **
 | Arco | +10 danni a chi tira |
 | Giglio | +1 mana a round |
 | Spinta | chi colpisce da vicino spinge di 1 esagono in più |
-| Luna | chi abbatte un nemico attaccandolo recupera 10 di salute |
+| Luna | chi attacca recupera metà del danno che fa, dopo l'eventuale risposta |
 
 - Negli scudi a caso l'arco arriva solo a chi ha un tiratore.
 - L'Aquila usa il token del bestiario come insegna; gli altri hanno un'insegna propria.

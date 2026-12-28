@@ -83,8 +83,7 @@ function rate(u: Unit, e: Unit, o: Outcome, w: number): number {
         alive(u.side).filter(a => a !== u && !a.done && hexDist(a.q, a.r, o.land!.q, o.land!.r) <= (C(a).range || 1))
           .length;
   }
-  const { preda } = capoOf(u.side);
-  if (o.kill && preda) s += Math.min(preda, u.maxHp - u.hp);
+  s += o.heal;
   return s;
 }
 export const FOCUS: Record<Side, number> = { A: 1, B: 1 };

@@ -50,7 +50,7 @@ Ogni colore contro lo stesso scudo al naturale.
 
 ## Capi
 
-Ogni capo contro squadre senza capo: 50 significa che il vantaggio vale il prezzo. Misure del 28 dicembre 2026, 600 partite per capo (1000 per Aquila e Spinta).
+Ogni capo contro squadre senza capo: 50 significa che il vantaggio vale il prezzo. Misure del 28 dicembre 2026, 600 partite per capo (1000 per Aquila, Spinta e Luna).
 
 | Capo | Vittorie |
 |---|---:|
@@ -62,7 +62,7 @@ Ogni capo contro squadre senza capo: 50 significa che il vantaggio vale il prezz
 | Arco | 42,7 |
 | Giglio | 45,8 |
 | Spinta | 44,5 |
-| Luna | 31,2 |
+| Luna | 34 |
 
 ## Magie
 
@@ -93,7 +93,7 @@ Dalla prova sulle creature (4400 partite):
 
 - **Gigante** più forte di tutti (71,4 in squadra, 77,4 in tre; misure del 28 dicembre 2026, 1000 partite, senza più eccezioni su colori e Abisso). Va bene così: qualche combinazione più forte delle altre è voluta.
 - **Grifone** (33,8), **Fuciliere** (32,4) e **Arciere** (37,8) deboli. Sullo scudo semplice l'Aquila sale a 64,8.
-- **Capi**: la Luna non vale il prezzo (31,2); Cannone (39,8) e Api (40,3) al limite.
+- **Capi**: la Luna è la più debole in media (34); Cannone (39,8) e Api (40,3) al limite.
 - **Colori**: Nero sopra (56,6).
 - **Magie difensive** a forza 3 basse (Cupola 37,5, Rugiada 34,3): in parte è l'IA che le usa male.
 - La **torre** decide il 32,2% delle partite, appena sotto il terzo voluto; le partite a tempo scaduto sono l'1,5%, sopra l'1%.

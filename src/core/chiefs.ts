@@ -11,6 +11,6 @@ export const CAPI: Record<ChiefId, ChiefSpec> = {
   api: { ogni: 2, recluta: 10, text: 'una recluta ogni 2 round invece di 3, con 10 di salute in più' },
   arco: { mira: 10, text: '+10 danni a chi tira: arcieri, centauri e fucilieri' },
   spinta: { spinta: 1, text: 'chi colpisce da vicino spinge di 1 esagono in più' },
-  luna: { preda: 10, text: 'chi abbatte un nemico attaccandolo recupera 10 di salute' },
+  luna: { sorso: 0.5, text: 'chi attacca recupera metà del danno che fa' },
   giglio: { mana: 1, text: '+1 mana a round' }
 };

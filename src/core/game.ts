@@ -378,6 +378,7 @@ export function outcome(att: Unit, def: Unit): Outcome {
     pit: false,
     kill: false,
     ret: 0,
+    heal: 0,
     stun: false,
     mute: false,
     ward: false,
@@ -419,6 +420,8 @@ export function outcome(att: Unit, def: Unit): Outcome {
     hexDist(att.q, att.r, at.q, at.r) === 1
   )
     o.ret = closeHit(def);
+  const left = att.hp - o.ret;
+  if (Kc.sorso && left > 0) o.heal = Math.min(Math.round(Math.min(dmg, def.hp) * Kc.sorso), att.maxHp - left);
   return o;
 }
 
@@ -498,9 +501,7 @@ export function attack(att: Unit, def: Unit): Outcome {
   on.log(att.side, `${label(att)} ${o.far ? 'tira a' : 'attacca'} ${label(def)}.`);
   hurt(def, o.dmg, o.far ? 260 : 120);
   settle(def, o);
-  const { preda } = capoOf(att.side),
-    { fugge } = C(att);
-  if (o.kill && att.hp > 0 && preda) heal(att, preda, 'Il capo di luna');
+  const { fugge } = C(att);
   if (o.near.length) {
     on.log(att.side, '&nbsp;&nbsp;↳ <b>Scoppio</b>');
     for (const e of o.near) if (e.hp > 0) hurt(e, o.blast, 320);
@@ -512,6 +513,7 @@ export function attack(att: Unit, def: Unit): Outcome {
     on.log(def.side, `&nbsp;&nbsp;↳ <b>Risposta</b> di ${label(def)}.`);
     hurt(att, o.ret, 420);
   }
+  if (o.heal) heal(att, o.heal, 'Il capo di luna');
   if (o.stun) {
     // se deve ancora muovere perde questa mossa, se no la prossima
     if (def.done) def.stunned = true;

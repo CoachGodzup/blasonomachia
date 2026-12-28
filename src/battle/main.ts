@@ -825,6 +825,7 @@ function hintText(): string {
     if (o.stun) bits.push('diventa pietra');
     if (o.mute) bits.push('non risponde più per questo round');
     if (o.ret) bits.push(`risponde: <b class="bad">−${o.ret}</b>`);
+    if (o.heal) bits.push(`recupera <b class="good">+${o.heal}</b>`);
     return `${ui.show ? `${unitName(a.act)} attacca ` : ''}${unitName(foe)}: ${bits.join(', ')}`;
   }
   if (!act) return 'Scegli quale pedina muovere' + siteNote();

@@ -79,7 +79,8 @@ export interface ChiefSpec {
   recluta?: number;
   mira?: number;
   spinta?: number;
-  preda?: number;
+  /** Share of the damage dealt that heals the attacker. */
+  sorso?: number;
   mana?: number;
 }
 
@@ -241,6 +242,8 @@ export interface Outcome extends Shove {
   far: boolean;
   kill: boolean;
   ret: number;
+  /** Health the attacker gets back, after the answer. */
+  heal: number;
   stun: boolean;
   mute: boolean;
   ward: boolean;

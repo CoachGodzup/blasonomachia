@@ -35,6 +35,35 @@ test('the eagle chief gives the same steps to every creature', () => {
   for (const cre of g.ROSTER) assert.equal(pair(cre, 'leone', 'aquila').a.vel, g.CREATURES[cre].vel + 3, cre);
 });
 
+test('the moon chief gives back half of the damage dealt, near and far, after the answer', () => {
+  const near = pair('leone', 'cinghiale', 'luna'); // 20 damage, answer 10
+  g.attack(near.a, near.b);
+  assert.equal(near.a.hp, near.a.maxHp, 'the answer is healed too');
+  const far = pair('arciere', 'cinghiale', 'luna');
+  far.b.q = 6;
+  far.a.hp = 10;
+  g.attack(far.a, far.b);
+  assert.equal(far.a.hp, 20);
+});
+
+test('the moon chief counts only the health really lost, and never goes over the full health', () => {
+  const weak = pair('leone', 'cinghiale', 'luna');
+  weak.a.hp = 10;
+  weak.b.hp = 10;
+  g.attack(weak.a, weak.b);
+  assert.equal(weak.a.hp, 15);
+  const full = pair('arciere', 'cinghiale', 'luna');
+  full.b.q = 6;
+  assert.equal(g.outcome(full.a, full.b).heal, 0);
+});
+
+test('the moon chief does not save who falls to the answer', () => {
+  const { a, b } = pair('leone', 'cinghiale', 'luna');
+  a.hp = 10;
+  g.attack(a, b);
+  assert.equal(a.hp, 0);
+});
+
 test('old shields: renamed chiefs are found, removed ones are gone', () => {
   assert.equal(chiefFrom('spada'), 'spada');
   assert.equal(chiefFrom('gigante'), 'spinta');

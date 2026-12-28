@@ -199,7 +199,7 @@ test('capi: spinta e preda', () => {
   d.u.hp = 20;
   d.e.hp = 20;
   g.attack(d.u, d.e);
-  assert.deepEqual([d.e.hp, d.u.hp], [0, 30], 'Luna: chi abbatte recupera 10 di salute');
+  assert.deepEqual([d.e.hp, d.u.hp], [0, 30], 'Luna: chi attacca recupera metà del danno');
 });
 
 test('gigante: terremoto quando si muove, una volta per turno, e non si torna indietro', () => {
