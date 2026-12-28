@@ -31,7 +31,7 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
     vel: 4,
     spinge: 1,
     rincorsa: true,
-    abil: 'Carica: se prima fa almeno 2 passi, spinge di 1.'
+    abil: 'Carica: spinge di 1 se prima fa almeno 2 passi.'
   },
   gigante: {
     name: 'Gigante',
@@ -42,7 +42,7 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
     spinge: 2,
     fermo: true,
     terremoto: 10,
-    abil: "Colosso: spinge di 2 chi colpisce. Nessuno può spostarlo. Terremoto: quando si muove, i nemici accanto alla casella d'arrivo perdono 10 di salute e gli alberi lì accanto vengono sradicati."
+    abil: 'Colosso: spinge di 2 e nessuno può spostarlo. Terremoto: dove arriva, i nemici accanto perdono 10 di salute e gli alberi cadono.'
   },
   aquila: {
     name: 'Aquila',
@@ -55,7 +55,7 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
     distrae: true,
     torri: 2,
     fem: true,
-    abil: 'Mordi e fuggi: distrae chi colpisce, che per questo round non risponde più a nessuno. Dopo il colpo ha sempre almeno 3 passi per scappare. Contro le torri fa danno doppio.'
+    abil: 'Mordi e fuggi: il nemico colpito non risponde più per il round, e lei può scappare di 3 passi. Danno doppio alle torri.'
   },
   grifone: {
     name: 'Grifone',
@@ -87,7 +87,7 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
     fly: true,
     pietrifica: true,
     fem: true,
-    abil: 'Sguardo di pietra: colpisce fino a 2 esagoni. Chi viene colpito diventa pietra: non risponde e perde la prossima mossa, mai due di fila.'
+    abil: 'Sguardo di pietra: chi è colpito non risponde e perde la prossima mossa.'
   },
   arciere: {
     name: 'Arciere',
@@ -97,7 +97,7 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
     vicino: 10,
     vel: 2,
     range: 4,
-    abil: 'Tira fino a 4 esagoni senza risposta. Da vicino fa 10 danni.'
+    abil: 'Tira senza risposta. Da vicino fa 10 danni.'
   },
   centauro: {
     name: 'Centauro',
@@ -107,7 +107,7 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
     vicino: 10,
     vel: 5,
     range: 3,
-    abil: 'Tira fino a 3 esagoni senza risposta, e corre.'
+    abil: 'Tira senza risposta, e corre.'
   },
   fuciliere: {
     name: 'Fuciliere',
@@ -118,7 +118,7 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
     vel: 2,
     range: 3,
     ricarica: true,
-    abil: 'Tira fino a 3 esagoni, poi ricarica per un round. Da vicino fa 10 danni.'
+    abil: 'Tira, poi ricarica per un round. Da vicino fa 10 danni.'
   },
   torre: {
     name: 'Torre',
@@ -129,7 +129,7 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
     range: 3,
     fermo: true,
     fem: true,
-    abil: 'Da abbattere per vincere. A inizio round tira al nemico più vicino entro 3 esagoni e ridà 10 di salute agli amici accanto.'
+    abil: 'Chi la perde è sconfitto. A inizio round tira al nemico più vicino e ridà 10 di salute agli amici accanto.'
   }
 };
 export const ROSTER = (Object.keys(CREATURES) as CreatureId[]).filter((c): c is BeastId => c !== 'torre');

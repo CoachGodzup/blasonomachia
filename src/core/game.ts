@@ -98,7 +98,8 @@ function muster(side: Side, f: Recruit, at: Hex, recruit = false): Unit {
     hp,
     maxHp: hp,
     vel: stepsOf(D.vel, M, K),
-    danno: Math.max(MINIMO, D.danno + (M.danno || 0)) + ((D.ruolo === 'tiro' && K.mira) || 0),
+    danno:
+      Math.max(MINIMO, D.danno + (M.danno || 0)) + ((D.ruolo === 'tiro' && K.mira) || 0) + ((D.range && M.lama) || 0),
     vicino: Math.max(MINIMO, (D.vicino || D.danno) + (M.danno || 0)),
     lama,
     q: at.q,

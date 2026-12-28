@@ -50,12 +50,12 @@ Ogni colore contro lo stesso scudo al naturale.
 
 ## Capi
 
-Ogni capo contro squadre senza capo: 50 significa che il vantaggio vale il prezzo. Misure del 28 dicembre 2026, 600 partite per capo (1000 per Aquila, Spinta e Luna).
+Ogni capo contro squadre senza capo: 50 significa che il vantaggio vale il prezzo. Misure del 28 dicembre 2026, 600 partite per capo (1000 per Spinta e Luna).
 
 | Capo | Vittorie |
 |---|---:|
 | Spada | 44,5 |
-| Aquila | 50,1 |
+| Aquila | 42,5 |
 | Ospedaliere | 45 |
 | Cannone | 39,8 |
 | Api | 40,3 |

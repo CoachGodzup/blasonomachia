@@ -138,9 +138,14 @@ test('la scheda scudo mostra i valori della pedina, i capi e le magie', async ()
     ['30', '30', '4'],
     'leone rosso'
   );
-  assert.match(s.text, /rosso, \+10 danni da vicino/);
-  await p.click(opt('t:nat'));
+  assert.match(s.text, /rosso, \+10 danni, −10 salute/);
   await p.click(opt('c:arciere'));
+  assert.deepEqual(
+    (await sheet()).stats.map(x => x.match(/\d+$/)[0]),
+    ['20', '30', '2', '4'],
+    'arciere rosso'
+  );
+  await p.click(opt('t:nat'));
   await p.key('Escape');
   await p.click('.chief');
   assert.match(await p.eval(() => document.querySelector('.pop-note').textContent), /10 di salute/);

@@ -32,7 +32,7 @@ test('the push chief does not move the giant', () => {
 });
 
 test('the eagle chief gives the same steps to every creature', () => {
-  for (const cre of g.ROSTER) assert.equal(pair(cre, 'leone', 'aquila').a.vel, g.CREATURES[cre].vel + 3, cre);
+  for (const cre of g.ROSTER) assert.equal(pair(cre, 'leone', 'aquila').a.vel, g.CREATURES[cre].vel + 2, cre);
 });
 
 test('the moon chief gives back half of the damage dealt, near and far, after the answer', () => {

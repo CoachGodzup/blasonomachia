@@ -8,6 +8,7 @@ import type { SpellSpec, Tincture } from './types.ts';
 export const MANA_MAX = 4;
 /** Damage of a burning hex to whoever stands in it. */
 export const FUOCO = 10;
+const esagoni = (n: number) => (n === 1 ? '1 esagono' : `${n} esagoni`);
 export const SPELLS = {
   oro: {
     name: "Cupola d'Aurora",
@@ -17,7 +18,7 @@ export const SPELLS = {
     raggio: [0, 1, 2],
     dura: [0, 1, 1],
     text: (f: number): string =>
-      `Cupola su ${[1, 7, 19][f - 1]} ${f === 1 ? 'esagono' : 'esagoni'}: gli alleati dentro non subiscono danni, spinte o urti${f > 1 ? ' fino a fine del round dopo' : ' fino a fine round'}`
+      `Fino alla fine ${f === 1 ? 'del round' : 'del prossimo round'}, niente danni né spinte agli alleati su ${esagoni([1, 7, 19][f - 1])}`
   },
   argento: {
     name: 'Rugiada Lunare',
@@ -28,9 +29,9 @@ export const SPELLS = {
     vicini: [0, 20, 30],
     text: (f: number): string =>
       [
-        'Cura 30 a una pedina alleata',
-        'Cura 50 a una pedina alleata e 20 alle vicine',
-        'Salute piena a una pedina alleata, cura 30 alle vicine e toglie la pietra'
+        'Cura 30 a un alleato',
+        'Cura 50 a un alleato e 20 ai vicini',
+        'Guarisce del tutto un alleato, anche dalla pietra, e cura 30 ai vicini'
       ][f - 1]
   },
   rosso: {
@@ -41,7 +42,7 @@ export const SPELLS = {
     danno: [10, 20, 30],
     brucia: [1, 2, 2],
     text: (f: number): string =>
-      `${SPELLS.rosso.danno[f - 1]} danni ai nemici su ${[1, 7, 7][f - 1]} ${f === 1 ? 'esagono' : 'esagoni'}; il fuoco resta ${[1, 2, 2][f - 1]} round e brucia (−${FUOCO}) chi è dentro`
+      `${SPELLS.rosso.danno[f - 1]} danni su ${esagoni([1, 7, 7][f - 1])}; il fuoco resta ${[1, 2, 2][f - 1]} round e toglie ${FUOCO} a chi è dentro`
   },
   azzurro: {
     name: 'Maremoto',
@@ -51,7 +52,7 @@ export const SPELLS = {
     spinta: [1, 2, 3],
     danno: [0, 10, 30],
     text: (f: number): string =>
-      `Un'onda su ${f === 3 ? 'tutta la riga' : `una riga di ${[3, 5][f - 1]} esagoni`}: spinge i nemici di ${f} ${f === 1 ? 'esagono' : 'esagoni'}${f > 1 ? ` e fa ${SPELLS.azzurro.danno[f - 1]} danni` : ''}`
+      `Un'onda ${f === 3 ? 'su tutta la riga' : `di ${esagoni([3, 5][f - 1])}`} spinge i nemici di ${f}${f > 1 ? ` e fa ${SPELLS.azzurro.danno[f - 1]} danni` : ''}`
   },
   nero: {
     name: 'Abisso',
@@ -69,6 +70,6 @@ export const SPELLS = {
     alberi: [1, 2, 3],
     morso: [10, 20, 30],
     text: (f: number): string =>
-      `${f} ${f === 1 ? 'albero' : 'alberi'} accanto al bersaglio: i nemici vicini restano radicati (non si muovono alla prossima mossa) e perdono ${SPELLS.verde.morso[f - 1]} di salute; Rogo o il Terremoto del gigante sradicano gli alberi`
+      `${f} ${f === 1 ? 'albero' : 'alberi'}: i nemici accanto perdono ${SPELLS.verde.morso[f - 1]} di salute e saltano il prossimo movimento`
   }
 } satisfies Record<Tincture, SpellSpec>;

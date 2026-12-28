@@ -34,7 +34,7 @@ Salute e danno vanno di 10 in 10 e non scendono mai sotto 10, i passi mai sotto 
 
 | Colore | Vantaggio | Svantaggio |
 |---|---|---|
-| Rosso | +10 danni da vicino (non in risposta) | −10 salute |
+| Rosso | +10 danni da vicino, o da lontano per chi ha una gittata (non in risposta) | −10 salute |
 | Verde | +10 salute | −10 danni |
 | Nero | +10 danni | −1 passo, −10 salute |
 | Oro | +10 salute | −2 passi |
@@ -51,7 +51,7 @@ La fascia in cima allo scudo, facoltativa e una sola per casata. Costa sempre **
 | Capo | Vantaggio |
 |---|---|
 | Spada | +10 danni a chi colpisce da vicino (non quando risponde) |
-| Aquila | +3 passi a tutti |
+| Aquila | +2 passi a tutti |
 | Ospedaliere | a inizio round ogni pedina ferita recupera 20 di salute |
 | Cannone | chi attacca fa 10 danni anche ai nemici accanto al bersaglio |
 | Api | una recluta ogni 2 round invece di 3, con 10 di salute in più |

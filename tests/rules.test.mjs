@@ -229,6 +229,15 @@ test('colori della figura: ±10 su danno e salute, più o meno passi, minimo 10 
   const stat = u => [u.hp, u.danno, u.vicino, u.vel, u.lama];
   assert.deepEqual(stat(one('leone', null, true)), [40, 20, 20, 4, 0], 'al naturale');
   assert.deepEqual(stat(one('leone', 'rosso')), [30, 20, 20, 4, 10]);
+  for (const cre of ['arciere', 'centauro', 'fuciliere', 'viverna']) {
+    const { danno, vicino = danno, cuori } = g.CREATURES[cre];
+    const u = one(cre, 'rosso');
+    assert.deepEqual(
+      [u.hp, u.danno, u.vicino, u.lama],
+      [cuori - 10, danno + 10, vicino, 0],
+      cre + ': più forte solo da lontano'
+    );
+  }
   assert.deepEqual(stat(one('leone', 'verde')), [50, 10, 10, 4, 0]);
   assert.deepEqual(stat(one('leone', 'nero')), [30, 30, 30, 3, 0]);
   assert.deepEqual(stat(one('leone', 'oro')), [50, 20, 20, 2, 0]);

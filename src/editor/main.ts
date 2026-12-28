@@ -78,7 +78,7 @@ function statsOf(cre: BeastId, capo: ChiefId | null = null, tint: Tincture | nul
     Math.max(MINIMO, D.cuori + (M.salute || 0)) + RULES_FORMS[state.form].bonus - (capo ? CAPO_COSTO : 0)
   );
   const base = Math.max(MINIMO, D.danno + (M.danno || 0));
-  const danno = D.range ? base + (K.mira || 0) : base + (K.lama || 0) + (M.lama || 0);
+  const danno = base + (M.lama || 0) + ((D.ruolo === 'tiro' ? K.mira : D.range ? 0 : K.lama) || 0);
   const vel = stepsOf(D.vel, M, K);
   return { danno, cuori, vel, range: D.range || 0 };
 }
@@ -242,7 +242,7 @@ const TUTORIAL = [
       (['rosso', 'oro', 'azzurro'] as const)
         .map(t => `<div class="trait">${token('leone', t)}${swayIcon(swayOf(t)[0])}</div>`)
         .join(''),
-    text: 'Ogni colore dà un piccolo vantaggio e uno svantaggio: rosso e nero colpiscono più forte, verde e oro resistono di più, azzurro e argento sono più veloci. Al naturale non cambia nulla.'
+    text: 'Ogni colore dà qualcosa e toglie qualcosa: rosso e nero colpiscono più forte, verde e oro resistono di più, azzurro e argento corrono. Al naturale non cambia nulla.'
   },
   {
     title: 'Lo sfondo è la magia',

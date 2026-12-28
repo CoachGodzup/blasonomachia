@@ -1,5 +1,4 @@
 /* The heraldic tinctures: what the colour of a figure does. */
-import { MINIMO } from './creatures.ts';
 import type { ChiefSpec, Tincture, TinctureEffect } from './types.ts';
 
 export const TINTS: Tincture[] = ['oro', 'argento', 'rosso', 'azzurro', 'nero', 'verde'];
@@ -12,17 +11,14 @@ export const TINT: Record<Tincture, TinctureEffect> = {
   azzurro: { vel: 2, danno: -10 },
   argento: { vel: 2, salute: -10 }
 };
+const signed = (n: number) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
+/* Breve apposta: i particolari (il rosso non vale in risposta, i minimi) stanno in DESIGN.md */
 const tintText = (M: TinctureEffect): string => {
-  const p: string[] = [];
-  if (M.lama)
-    p.push(`${M.lama > 0 ? '+' : '−'}${Math.abs(M.lama)} danni da vicino${M.lama > 0 ? ' (non in risposta)' : ''}`);
-  if (M.danno)
-    p.push(`${M.danno > 0 ? '+' : '−'}${Math.abs(M.danno)} danni${M.danno < 0 ? ` (minimo ${MINIMO})` : ''}`);
-  if (M.salute) p.push(`${M.salute > 0 ? '+' : '−'}${Math.abs(M.salute)} salute`);
-  if (M.vel)
-    p.push(
-      `${M.vel > 0 ? '+' : '−'}${Math.abs(M.vel)} ${Math.abs(M.vel) === 1 ? 'passo' : 'passi'}${M.vel < 0 ? ' (minimo 1)' : ''}`
-    );
+  const p: string[] = [],
+    danni = (M.danno || 0) + (M.lama || 0);
+  if (danni) p.push(`${signed(danni)} danni`);
+  if (M.salute) p.push(`${signed(M.salute)} salute`);
+  if (M.vel) p.push(`${signed(M.vel)} ${Math.abs(M.vel) === 1 ? 'passo' : 'passi'}`);
   return p.join(', ');
 };
 export const tintFor = (tint: Tincture | null): (TinctureEffect & { text: string }) | null =>
