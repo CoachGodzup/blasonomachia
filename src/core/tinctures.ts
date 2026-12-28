@@ -5,7 +5,7 @@ export const TINTS: Tincture[] = ['oro', 'argento', 'rosso', 'azzurro', 'nero', 
 /* Colori della figura: vantaggio e svantaggio in punti interi; minimo MINIMO per salute e danno, 1 per i passi. Uguali per tutte le creature. */
 export const TINT: Record<Tincture, TinctureEffect> = {
   rosso: { lama: 10, salute: -10 },
-  verde: { salute: 10, danno: -10 },
+  verde: { salute: 20, danno: -10 },
   nero: { danno: 10, vel: -1, salute: -10 },
   oro: { salute: 10, vel: -1 },
   azzurro: { vel: 2, danno: -10 },
