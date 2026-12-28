@@ -1,8 +1,8 @@
 {
-  "name": "herald-of-might-and-magic",
+  "name": "blasonomachia",
   "version": "0.6.0",
   "private": true,
-  "description": "Tattico a turni su esagoni: lo scudo araldico che disegni è il tuo esercito.",
+  "description": "Tattico a turni su esagoni: il tuo stemma è il tuo esercito.",
   "type": "module",
   "engines": {
     "node": ">=22.18"
@@ -11,8 +11,12 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "prepare": "git config core.hooksPath .githooks || echo \"git hooks not installed: not a git repository\"",
+    "test:unit": "node --test tests/unit/*.test.mjs tests/rules.test.mjs tests/golden.test.mjs tests/assets.test.mjs",
+    "check": "npm run lint && npm run format:check && npm run test:unit",
+    "pr": "npm test && gh pr create --base develop",
     "pretest": "vite build --logLevel warn",
-    "test": "node --test --test-timeout=300000 tests/*.test.mjs",
+    "test": "node --test --test-timeout=300000 tests/*.test.mjs tests/unit/*.test.mjs",
     "typecheck": "tsc",
     "lint": "eslint .",
     "format": "prettier --write .",

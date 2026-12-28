@@ -23,9 +23,9 @@ async function battle({ seed = 'classico', stemma, stemma2, ...opts } = {}) {
   const hash = [stemma && 'stemma=' + pack(stemma), stemma2 && 'stemma2=' + pack(stemma2), 'seed=' + seed];
   await page.goto(pageUrl('battle.html', '#' + hash.filter(Boolean).join('&')));
   page.text = sel => page.eval(s => document.querySelector(s).textContent.trim(), sel);
-  page.unit = id => page.eval(i => ({ ...window.herald.rules.unitById(i) }), id);
+  page.unit = id => page.eval(i => ({ ...window.blasonomachia.rules.unitById(i) }), id);
   page.put = (id, q, r) =>
-    page.eval((i, q, r) => void Object.assign(window.herald.rules.unitById(i), { q, r }), id, q, r);
+    page.eval((i, q, r) => void Object.assign(window.blasonomachia.rules.unitById(i), { q, r }), id, q, r);
   page.tap = (q, r) =>
     page.eval(s => void document.querySelector(s).dispatchEvent(new MouseEvent('click', { bubbles: true })), hex(q, r));
   page.lines = () => page.eval(() => document.querySelectorAll('#logList .log-line').length);
@@ -43,7 +43,7 @@ const handover = () => sleep(400);
 /* Gioca passando sempre: seleziona una pedina propria e chiude la mossa, fino a fine partita */
 const passToTheEnd = page =>
   page.eval(async () => {
-    const G = window.herald.rules,
+    const G = window.blasonomachia.rules,
       end = performance.now() + 40000,
       wait = document.getElementById('btnWait');
     while (!document.getElementById('btnAgain')) {
@@ -76,7 +76,7 @@ test('clic su una casella raggiungibile: la pedina si muove', async () => {
 test('passando su una pedina, torre compresa, se ne vede la scheda', async () => {
   const p = await battle({ stemma: shield(['grifone', 'leone']), stemma2: shield(['cinghiale', 'leone']) });
   const cards = await p.eval(() => {
-    const G = window.herald.rules;
+    const G = window.blasonomachia.rules;
     return [G.alive('A')[0], G.alive('B')[0], G.towerOf('B')].map(u => [u.q, u.r]);
   });
   const names = [];
@@ -93,7 +93,7 @@ test('in due: nessuno gioca da solo, il doppio clic non ruba il turno e ricarica
   const team = () => p.text('.hint .turno');
   const pickAndPass = async () => {
     const [q, r] = await p.eval(() => {
-      const G = window.herald.rules,
+      const G = window.blasonomachia.rules,
         side = document.querySelector('.hint .turno').textContent.endsWith('1') ? 'A' : 'B',
         u = G.ready(side)[0];
       return [u.q, u.r];
@@ -168,7 +168,7 @@ test('magie dalla pagina: il Rogo su un esagono, il Maremoto su partenza e direz
   assert.ok(await p.eval(() => !!document.querySelector('.fiamma')), 'il fuoco resta sulla plancia');
   await handover();
 
-  const id = await p.eval(() => window.herald.rules.ready('B')[0].id),
+  const id = await p.eval(() => window.blasonomachia.rules.ready('B')[0].id),
     foe = await p.unit(id);
   await p.tap(foe.q, foe.r);
   await p.click('[data-spell="azzurro"]');
@@ -364,13 +364,13 @@ test('suoni: la mossa suona, i pulsanti li spengono e la scelta resta', async ()
   const heard = () => p.eval(() => window.heard.splice(0));
   const got = await heard();
   assert.ok(got.includes('volo.mp3') && got.some(f => f.startsWith('medieval-dream')), got.join());
-  await p.waitFor(() => window.herald.audio.music.currentTime > 0);
+  await p.waitFor(() => window.blasonomachia.audio.music.currentTime > 0);
   await p.click('[popovertarget="menu"]');
   await p.click('[data-audio="music"]');
   await p.click('[data-audio="sfx"]');
-  assert.ok(await p.eval(() => window.herald.audio.music.paused));
+  assert.ok(await p.eval(() => window.blasonomachia.audio.music.paused));
   await heard();
-  await p.eval(() => window.herald.audio.play('rosso'));
+  await p.eval(() => window.blasonomachia.audio.play('rosso'));
   assert.deepEqual(await heard(), []);
   await p.goto(pageUrl('battle.html', '?di-nuovo#seed=classico'));
   assert.deepEqual(
@@ -409,14 +409,14 @@ test('a fine partita compare lo stemma del vincitore, dentro lo schermo', async 
 
 test('aquila: dopo il colpo può ancora allontanarsi, poi la mossa passa', async () => {
   const p = await battle({ stemma: shield(['aquila']), stemma2: shield(['gigante']) });
-  const foe = await p.eval(() => window.herald.rules.alive('B')[0].id);
+  const foe = await p.eval(() => window.blasonomachia.rules.alive('B')[0].id);
   await p.put(1, 3, 4);
   await p.put(foe, 4, 4);
   await p.tap(3, 4);
   await p.hover(hex(4, 4));
   assert.match(await p.text('#hintbar'), /^Squadra 1Gigante.*perde 10 di salute, non risponde più/);
   await p.click(hex(4, 4));
-  assert.equal(await p.eval(() => window.herald.rules.activeUnit()?.id), 1, "tocca ancora all'aquila");
+  assert.equal(await p.eval(() => window.blasonomachia.rules.activeUnit()?.id), 1, "tocca ancora all'aquila");
   await p.hover(hex(0, 0));
   assert.match(await p.text('#hintbar'), /Muovi/);
   await done(p);
@@ -429,7 +429,7 @@ test('un clic lento non si perde se intanto finisce un effetto e la pagina si ri
     stemma2: shield(['leone', 'leone', 'leone', 'leone'], 'Due')
   });
   const [first, second] = await p.eval(() => {
-    const G = window.herald.rules,
+    const G = window.blasonomachia.rules,
       mine = G.ready('A').length && !document.querySelector('.hint .turno').textContent.endsWith('2') ? 'A' : 'B';
     return G.ready(mine).map(u => ({ id: u.id, q: u.q, r: u.r }));
   });
@@ -440,10 +440,10 @@ test('un clic lento non si perde se intanto finisce un effetto e la pagina si ri
       const b = document.querySelector(sel).getBoundingClientRect();
       return [b.x + b.width / 2, b.y + b.height / 2];
     }, selector);
-    await p.eval(() => window.herald.rules.on.fx({ q: 4, r: 4 }, 'cura', 0));
+    await p.eval(() => window.blasonomachia.rules.on.fx({ q: 4, r: 4 }, 'cura', 0));
     await p.clickAt(x, y, 2500);
   };
-  const active = () => p.eval(() => window.herald.rules.activeUnit()?.id);
+  const active = () => p.eval(() => window.blasonomachia.rules.activeUnit()?.id);
 
   await slowClick(hex(first.q, first.r));
   assert.equal(await active(), first.id, 'sulla plancia');

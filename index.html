@@ -7,13 +7,64 @@
       name="license"
       content="Bestiario in stile Sodacan (Wikimedia Commons): Ashoppio, Sodacan, LuminousityLotusWiki, Eugenio Hansen OFS, CoachGodzup — CC BY-SA 3.0/4.0, CC0, CC BY 4.0; vedi CREDITS.md"
     />
-    <title>Herald of Might and Magic: il tuo scudo</title>
+    <meta
+      name="description"
+      content="Gioco tattico a turni gratis nel browser: disegna il tuo scudo araldico, diventa il tuo esercito. Contro il computer o in due, su PC e telefono."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://coachgodzup.github.io/blasonomachia/" />
+    <meta property="og:title" content="Blasonomachia: il tuo stemma è il tuo esercito" />
+    <meta
+      property="og:description"
+      content="Gioco tattico a turni gratis nel browser: disegna il tuo scudo araldico, diventa il tuo esercito. Contro il computer o in due, su PC e telefono."
+    />
+    <meta property="og:image" content="https://coachgodzup.github.io/blasonomachia/social.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta
+      property="og:image:alt"
+      content="Uno scudo araldico con leoni e grifoni accanto a un campo di battaglia a esagoni"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://coachgodzup.github.io/blasonomachia/" />
+    <meta property="og:site_name" content="Blasonomachia" />
+    <meta property="og:locale" content="it_IT" />
+    <meta name="theme-color" content="#2c1734" />
+    <link rel="icon" type="image/png" href="/assets/tokens/leone-rosso.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "Blasonomachia",
+        "url": "https://coachgodzup.github.io/blasonomachia/",
+        "description": "Gioco tattico a turni gratis nel browser: disegna il tuo scudo araldico, diventa il tuo esercito. Contro il computer o in due, su PC e telefono.",
+        "image": "https://coachgodzup.github.io/blasonomachia/social.png",
+        "inLanguage": "it",
+        "genre": ["Strategia a turni", "Tattico"],
+        "gamePlatform": "Web browser",
+        "applicationCategory": "Game",
+        "operatingSystem": "Any",
+        "playMode": ["SinglePlayer", "MultiPlayer"],
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "CoachGodzup",
+          "url": "https://github.com/CoachGodzup"
+        }
+      }
+    </script>
+    <title>Blasonomachia: il tuo stemma è il tuo esercito</title>
     <script type="module" src="/src/editor/main.ts"></script>
   </head>
   <body>
     <div class="valance"></div>
     <main class="scene">
-      <h1 class="sr">Crea il tuo scudo</h1>
+      <h1 class="sr">Blasonomachia: crea il tuo scudo</h1>
       <div class="turno" id="turno" hidden>
         <span class="num">2</span><b>Squadra 2, disegna il tuo scudo</b
         ><button type="button" class="chunk" id="btnBack">Torna alla 1</button>
@@ -82,9 +133,7 @@
           hidden
         ></button>
       </div>
-      <a class="credits" href="https://github.com/CoachGodzup/herald-of-might-and-magic/blob/main/CREDITS.md"
-        >Crediti</a
-      >
+      <a class="credits" href="https://github.com/CoachGodzup/blasonomachia/blob/main/CREDITS.md">Crediti</a>
       <section id="tut" class="cornice" role="dialog" aria-labelledby="tutTitle" hidden></section>
     </main>
     <dialog id="modes" class="cornice" aria-labelledby="modesTitle">

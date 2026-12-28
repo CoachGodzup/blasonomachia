@@ -35,7 +35,7 @@ async function player(opts) {
   page.cell = async ({ q, r }) => {
     const at = await page.eval(
       (q, r) => {
-        const c = window.herald.rules.hexCenter(q, r),
+        const c = window.blasonomachia.rules.hexCenter(q, r),
           board = document.getElementById('board');
         board.scrollIntoView({ block: 'nearest' });
         const p = new DOMPoint(c.x, c.y).matrixTransform(board.getScreenCTM());
@@ -47,7 +47,7 @@ async function player(opts) {
     await press(...at);
   };
   page.textOf = sel => page.eval(s => document.querySelector(s)?.textContent.trim() ?? '', sel);
-  page.active = () => page.eval(() => window.herald.rules.activeUnit()?.id ?? null);
+  page.active = () => page.eval(() => window.blasonomachia.rules.activeUnit()?.id ?? null);
   page.over = () => page.eval(() => !!document.getElementById('btnAgain'));
   page.lines = () => page.eval(() => document.querySelectorAll('#logList .log-line').length);
   return page;
@@ -87,7 +87,7 @@ const seat = async page => ((await page.textOf('#hintbar .turno')).endsWith('1')
 /* Una mossa intera di chi ha il turno; restituisce che cosa ha fatto */
 async function move(page, side) {
   const plan = await page.eval(side => {
-    const G = window.herald.rules;
+    const G = window.blasonomachia.rules;
     G.DIFFICULTY.B = 1; // qui la squadra 2 è una persona: stessi suggerimenti della 1
     const p = G.plan(side),
       at = o => o && { q: o.q, r: o.r };
@@ -120,7 +120,7 @@ async function move(page, side) {
   if (plan.dest && !plan.spell) {
     await page.cell(plan.dest);
     const moved = await page.eval(id => {
-      const u = window.herald.rules.unitById(id);
+      const u = window.blasonomachia.rules.unitById(id);
       return { q: u.q, r: u.r };
     }, plan.id);
     assert.deepEqual(moved, plan.dest, 'la pedina si muove, ' + what);
@@ -156,7 +156,7 @@ async function playToTheEnd(page) {
 async function assertWinner(page) {
   await page.settle();
   const end = await page.eval(() => {
-    const G = window.herald.rules;
+    const G = window.blasonomachia.rules;
     return {
       title: document.querySelector('.ov-card h2').textContent,
       text: document.querySelector('.ov-card p').textContent,
@@ -211,7 +211,7 @@ test("in due ognuno comanda solo le sue pedine, e la mano passa dall'uno all'alt
     const side = await seat(page),
       other = side === 'A' ? 'B' : 'A';
     const theirs = await page.eval(s => {
-      const u = window.herald.rules.alive(s)[0];
+      const u = window.blasonomachia.rules.alive(s)[0];
       return { q: u.q, r: u.r };
     }, other);
     await page.cell(theirs);

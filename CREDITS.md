@@ -36,6 +36,10 @@ Le creature di `index.html` (editor) e `battle.html` (battaglia) sono ricavate d
 
 **Origine e modifiche**: i file sorgente sono in `assets/sodacan/src/`; i metadati completi in `assets/sodacan/manifest.json`. La pipeline (`tools/build-bestiary-tokens.py` + `tools/sodacan.py`) ricolora gli SVG sostituendo i gruppi di colore con le tinte della palette e rasterizza con Inkscape PNG 96×96 trasparenti. I token derivati da opere CC BY-SA restano **CC BY-SA 3.0 / 4.0** (opere derivate, con attribuzione e condivisione allo stesso modo); il wolf è CC0; il biscione derivato da CC BY 4.0 resta CC BY 4.0 con attribuzione a CoachGodzup. Il file `Lion passant Azure.svg` (CC BY-SA 4.0) è stato consultato solo come esempio di mappatura dei colori, non è incluso nel repository.
 
+## Anteprima social
+
+`public/social.png` (1280×640) è composta da schermate del gioco: per le creature e la scenografia valgono gli autori e le licenze di questa pagina; l'immagine è distribuita con licenza [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
 ## Agente e tool di ricoloro
 
 - `tools/sodacan.py`: comandi `palette`, `list`, `recolor` (`--tincture`, `--source`, `--outline`, `--uncommon`, `--flatten`), `creature` (ruoli espliciti del manifest, con tinte fisse per parte), `render`.

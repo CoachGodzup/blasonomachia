@@ -1,4 +1,4 @@
-# Herald of Might and Magic: avvio in locale, test e strumenti.
+# Blasonomachia: avvio in locale, test e strumenti.
 # Uso: make <comando>   (make o make help elenca i comandi)
 
 .DEFAULT_GOAL := help
