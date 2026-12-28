@@ -4,6 +4,10 @@ What went into each version, newest first. The game text is in Italian for now, 
 
 ## Unreleased
 
+### Fixed
+
+- The button back to the entrance page, in the shield editor, was too narrow for its text.
+
 ## 0.9.0 — 2026-12-28
 
 ### Added
