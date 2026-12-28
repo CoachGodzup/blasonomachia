@@ -92,6 +92,8 @@ export interface TinctureEffect {
   danno?: number;
   salute?: number;
   vel?: number;
+  /** Health recovered at the start of every round. */
+  cura?: number;
 }
 
 export type SpellKind = 'zona' | 'amico' | 'nemico' | 'linea';

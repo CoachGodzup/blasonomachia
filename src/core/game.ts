@@ -191,6 +191,8 @@ export function startRound(n: number): void {
   for (const u of S.units) {
     const s = !u.tower && u.hp > 0 && siteAt(u.q, u.r);
     if (s && s.cura) heal(u, s.cura, 'Il tempio');
+    const regen = u.tid && u.hp > 0 && tintFor(u.tid)?.cura;
+    if (regen) heal(u, regen, "L'argento");
   }
   for (const side of ['A', 'B'] as const) {
     const t = towerOf(side);

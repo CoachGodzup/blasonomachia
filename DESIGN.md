@@ -11,7 +11,7 @@ The game text is in Italian for now and will be internationalised. Here creature
 | On the shield | In battle |
 |---|---|
 | **Figure** | its units, with their abilities: two for each quarter of the shield |
-| **Colour of the figure** | a small bonus and a small penalty |
+| **Colour of the figure** | a small bonus, often with a small penalty |
 | **Background** | the spell |
 | **Division** | how the team is made up |
 
@@ -38,10 +38,10 @@ Health and damage go in steps of 10 and never drop below 10; steps never drop be
 |---|---|---|
 | Red | +10 damage up close, or at range for whoever has a range (not when answering) | −10 health |
 | Green | +20 health | −10 damage |
-| Black | +10 damage | −1 step |
+| Black | +10 damage | −2 steps |
 | Gold | +10 health | −1 step |
-| Azure | +3 steps | −10 damage |
-| Silver | +3 steps | −10 health |
+| Azure | +2 steps | – |
+| Silver | +10 health back at the start of every round | – |
 | Natural | – | – |
 
 The bonus does not depend on the enemy: colours are never compared with each other, neither for attacks nor for spells.
@@ -129,7 +129,7 @@ The background of each field gives the spell of its colour. A spell of strength 
 | Or | Aurora Dome (*Cupola d'Aurora*) | a dome over 1 / 7 / 19 hexes: whoever is inside takes no damage, pushes or collisions (strength 2 and 3 for the next round too) |
 | Argent | Lunar Dew (*Rugiada Lunare*) | heals 30 / 50 / all of one unit and 0 / 20 / 30 of its neighbours; strength 3 removes stone |
 | Gules | Pyre (*Rogo*) | 10 / 20 / 30 damage to the enemies on 1 / 7 / 7 hexes; the fire stays 1 / 2 / 2 rounds and burns 10 to whoever ends up in it |
-| Azure | Tidal Wave (*Maremoto*) | a wave on a row of 3 / 5 / 9 hexes pushes enemies by 1 / 2 / 3 and deals 0 / 10 / 30 damage |
+| Azure | +2 steps | – |
 | Sable | Abyss (*Abisso*) | 20 / 40 damage to an enemy; at strength 3 it dies, giant included, and a chasm opens for 2 rounds |
 | Vert | Living Wood (*Bosco Vivo*) | 1 / 2 / 3 trees next to the target: the enemies nearby are rooted and lose 10 / 20 / 30 |
 

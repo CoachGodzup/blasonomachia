@@ -88,7 +88,7 @@ const swayOf = (tint: TokenTint): Sway[] => {
   if (!M) return [];
   const all: Sway[] = [
     ['attacco', (M.danno || 0) + (M.lama || 0)],
-    ['salute', M.salute || 0],
+    ['salute', (M.salute || 0) + (M.cura || 0)],
     ['velocita', M.vel || 0]
   ];
   return all.filter(([, d]) => d);
@@ -240,7 +240,7 @@ const TUTORIAL = [
       (['rosso', 'oro', 'azzurro'] as const)
         .map(t => `<div class="trait">${token('leone', t)}${swayIcon(swayOf(t)[0])}</div>`)
         .join(''),
-    text: 'Ogni colore dà qualcosa e toglie qualcosa: rosso e nero colpiscono più forte, verde e oro resistono di più, azzurro e argento corrono. Al naturale non cambia nulla.'
+    text: 'Ogni colore cambia la creatura: rosso e nero colpiscono più forte, verde e oro resistono di più, azzurro corre, argento si rigenera. Al naturale non cambia nulla.'
   },
   {
     title: 'Lo sfondo è la magia',

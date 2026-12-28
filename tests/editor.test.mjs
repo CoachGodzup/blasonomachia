@@ -441,7 +441,7 @@ test('ogni colore mostra vantaggio e svantaggio, e i numeri della scheda cambian
   const red = await read();
   assert.ok(red.atk > nat.atk);
   assert.deepEqual([red.up, red.down], ['Danno', 'Salute']);
-  assert.equal(await p.eval(() => document.querySelectorAll('.tints .sway svg').length), 13); // il nero ne ha tre
+  assert.equal(await p.eval(() => document.querySelectorAll('.tints .sway svg').length), 10); // azzurro e argento ne hanno una sola
   await done(p);
 });
 
