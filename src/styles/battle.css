@@ -507,6 +507,7 @@ svg.can-move .hex:hover .lit {
   border-block: 3px solid var(--gold);
   padding: 3px 22px;
   font-size: 1.02rem;
+  line-height: 1.2; /* uguale con qualunque carattere di ripiego: il posto riservato si conta in righe */
   text-align: center;
   filter: drop-shadow(0 3px 4px rgba(15, 4, 20, 0.4));
 }
@@ -1180,7 +1181,7 @@ svg.can-move .hex:hover .lit {
 /* Telefoni e tablet: il suggerimento tiene sempre lo spazio di due righe, se no i comandi si spostano sotto il dito */
 @media (max-width: 1100px) {
   .hint {
-    min-height: 50px;
+    min-height: calc(2lh + 12px); /* due righe, più bordo e margine interno */
   }
 }
 /* Tablet: anche l'abilità, se no la plancia cambia misura */
