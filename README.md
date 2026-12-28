@@ -1,101 +1,108 @@
 # Blasonomachia
 
-> **Il tuo stemma è il tuo esercito.** Gioco tattico a turni su griglia esagonale isometrica, schermaglia 1v1 nel browser, su computer e telefono.
+> **Your coat of arms is your army.** A turn-based tactics game on an isometric hexagonal grid, a 1v1 skirmish in the browser, on computers and phones.
 
-Il nome vuol dire *battaglia dei blasoni*, sul modello di *gigantomachia*. L'idea di partenza: far scendere in campo gli stemmi di Wikimedia Commons, disegnati in stile Sodacan.
+The name means *battle of the blazons*, on the model of *gigantomachy*. The starting idea: sending the coats of arms of Wikimedia Commons, drawn in Sodacan style, onto the battlefield.
 
-Disegni uno **scudo araldico** e quello che disegni scende in campo: ogni **figura** schiera due pedine, il suo **colore** dà un piccolo vantaggio e un piccolo svantaggio, lo **sfondo** è la magia, e il **capo** (la fascia in cima, facoltativa) aiuta tutto l'esercito in cambio di 10 di salute a pedina. Vince chi **abbatte la torre** dell'altra casata o ne elimina le pedine.
+You draw a **heraldic shield** and what you draw takes the field: every **figure** fields two units, its **colour** gives a small bonus and a small penalty, the **background** is the spell, and the **chief** (the optional band at the top) helps the whole army in exchange for 10 health per unit. You win by **bringing down the tower** of the other house or by eliminating its units.
 
-**Stato attuale: bozza 0.6**. TypeScript e Vite, nessuna libreria nel gioco.
+**Status**: in development; the versions are in [`CHANGELOG.md`](CHANGELOG.md). TypeScript and Vite, no libraries in the game.
 
-## Si gioca qui
+**Language**: the game is in Italian for now and will be internationalised. The documents are in English.
+
+## Play it here
 
 **<https://coachgodzup.github.io/blasonomachia/>**
 
-| Pagina | Cosa fa |
+| Page | What it does |
 |---|---|
-| [`index.html`](index.html) | **Ingresso**: la scritta del gioco e il menu nel mantello (gioca, battaglia veloce, audio, difficoltà). |
-| [`scudo.html`](scudo.html) | **Editor dello scudo**: si clicca un campo e si scelgono figura, colore e sfondo. Tre forme: 3 figure uguali, 2 + 2, oppure 4 diverse. Ogni scudo a caso ha un **seme**: riscriverlo lo rigenera uguale. |
-| [`battle.html`](battle.html) | **Battaglia** contro il computer o in due sullo stesso schermo: pedine sempre a piena forza, spinte e urti, magie con una riserva di mana, una torre per squadra. Avversario e mappa generati da un seed riutilizzabile (`#seed=...`). |
+| [`index.html`](index.html) | **Entrance**: the title of the game and the menu in the mantle (play, quick battle, audio, difficulty). |
+| [`scudo.html`](scudo.html) | **Shield editor**: click a field and choose figure, colour and background. Three forms: 3 identical figures, 2 + 2, or 4 different ones. Every random shield has a **seed**: typing it again gives the same shield. |
+| [`battle.html`](battle.html) | **Battle** against the computer or for two on the same screen: units always at full strength, pushes and collisions, spells with a pool of mana, one tower per team. Opponent and map are generated from a reusable seed (`#seed=...`). |
 
-**Gioca** salva lo stemma e apre la battaglia; **Modifica scudo** (nel menu e a fine partita) riporta all'editor. Lo scudo viaggia nell'indirizzo, quindi un link basta a condividerlo.
+**Gioca** (play) saves the coat of arms and opens the battle; **Modifica scudo** (edit shield, in the menu and at the end of a game) goes back to the editor. The shield travels in the address, so a link is enough to share it.
 
-La prima versione della battaglia, con le truppe numerate, è nel tag git `plancia-classica`.
+The first version of the battle, with numbered troops, is in the git tag `plancia-classica`.
 
-## In locale
+## Running it locally
 
-Servono **Node 22.18+** e, per i test, **Chrome**.
+You need **Node 22.18+** and, for the tests, **Chrome**.
 
 ```
 npm install
-npm run dev        # gioco in locale, si aggiorna a ogni modifica
-npm run build      # controllo dei tipi e sito in dist/
-npm test           # costruisce il sito ed esegue tutti i test
-npm run check      # lint, Prettier e test unitari: parte da solo prima di ogni push
-npm run pr         # tutti i test, poi apre la PR verso develop
+npm run dev        # local game, updates at every change
+npm run build      # type check and site in dist/
+npm test           # builds the site and runs all the tests
+npm run check      # lint, Prettier and unit tests: runs by itself before every push
+npm run pr         # all the tests, then opens the pull request to develop
 npm run lint
-npm run balance    # simulatore del bilanciamento
+npm run balance    # balance simulator
 ```
 
-## Documentazione
+## Documents
 
-- [`DESIGN.md`](DESIGN.md) — regole, creature, magie, interfaccia e fonti dei disegni.
-- [`EQUILIBRIO.md`](EQUILIBRIO.md) — percentuali di vittoria misurate con il simulatore.
-- [`CREDITS.md`](CREDITS.md) — autori, fonti e **licenze degli asset** grafici (bestiario in stile Sodacan: CC BY-SA, CC0, CC BY).
+- [`CHANGELOG.md`](CHANGELOG.md) — what went into each version.
+- [`DESIGN.md`](DESIGN.md) — rules, creatures, spells, interface and sources of the drawings.
+- [`BALANCE.md`](BALANCE.md) — win rates measured with the simulator.
+- [`CREDITS.md`](CREDITS.md) — authors, sources and **licences of the artwork** (Sodacan-style bestiary: CC BY-SA, CC0, CC BY).
+- [`CLAUDE.md`](CLAUDE.md) — working rules: branches, tests, changelog, language.
 
-## Contenuti
+## Contents
 
 ```
-DESIGN.md                        # documento di design (bozza 0.6)
-EQUILIBRIO.md                    # misure del bilanciamento
-CREDITS.md                       # crediti e licenze degli asset
-index.html, battle.html          # le due pagine: editor e battaglia
-src/core/                        # le regole, senza grafica: creature, magie, mappe, partita, computer
-src/battle/, src/editor/         # il codice di ciascuna pagina
-src/shared/                      # stemmi, icone, suoni e salvataggi usati da entrambe
-src/styles/                      # colori, componenti e stile delle pagine
-public/                          # reindirizzamenti dai vecchi indirizzi
-assets/insegne/                  # insegne dei capi, da stemmi di Wikimedia Commons (tools/build-insegne.py)
-assets/sodacan/                  # SVG sorgente Sodacan + manifest (autori, licenze)
-assets/tokens/                   # 126 token PNG (17 creature + gigantessa × 6 tinte + al naturale)
-assets/tokens-hd/                # gli stessi token a 512px, per lo scudo gigante dell'editor
-assets/kenney/                   # effetti delle magie, rocce, terreno, cornici e pulsanti (Kenney, CC0)
-tools/sodacan.py                 # ricoloro SVG con le palette Sodacan
-tools/build-bestiary-tokens.py   # genera i token del bestiario
-tools/build-scenery.py           # estrae rocce e terreno della battaglia dall'Hexagon Pack
-tools/build-ui.py                # prepara cornici, pulsanti e icone dai pacchetti Kenney
-tools/build-fx.py                # prepara animazioni delle magie e suoni dai pacchetti originali
-tools/balance.mjs                # misura l'equilibrio di creature, forme, colori, capi e magie simulando partite
-assets/audio/                    # musica (Frank Schröter, CC BY 4.0) e suoni (CC0)
-tests/                           # test automatici (Node + Chrome)
-.opencode/agents/sodacan.md      # agente di ricoloro
-.claude/agents/bilanciamento.md  # agente di bilanciamento (creature e magie, con tools/balance.mjs)
+CHANGELOG.md                     # versions
+DESIGN.md                        # design document
+BALANCE.md                       # balance measurements
+CREDITS.md                       # credits and licences of the assets
+index.html, scudo.html, battle.html  # the three pages: entrance, editor and battle
+src/core/                        # the rules, without graphics: creatures, spells, maps, game, computer player
+src/menu/, src/editor/, src/battle/  # the code of each page
+src/shared/                      # coats of arms, icons, sounds and saves used by more than one page
+src/styles/                      # colours, components and style of the pages
+public/                          # redirects from the old addresses
+assets/insegne/                  # badges of the chiefs, from coats of arms on Wikimedia Commons (tools/build-insegne.py)
+assets/sodacan/                  # Sodacan source SVGs + manifest (authors, licences)
+assets/tokens/                   # 126 PNG tokens (17 creatures + giantess × 6 tinctures + natural)
+assets/tokens-hd/                # the same tokens at 512px, for the giant shield in the editor
+assets/kenney/                   # spell effects, rocks, terrain, frames and buttons (Kenney, CC0)
+tools/sodacan.py                 # recolours SVGs with the Sodacan palettes
+tools/build-bestiary-tokens.py   # generates the bestiary tokens
+tools/build-scenery.py           # extracts battle rocks and terrain from the Hexagon Pack
+tools/build-title.py             # builds the title of the entrance page
+tools/build-ui.py                # prepares frames, buttons and icons from the Kenney packs
+tools/build-fx.py                # prepares spell animations and sounds from the original packs
+tools/balance.mjs                # measures the balance of creatures, forms, colours, chiefs and spells by simulating games
+assets/audio/                    # music (Frank Schröter, CC BY 4.0) and sounds (CC0)
+tests/                           # automated tests (Node + Chrome)
+.opencode/agents/sodacan.md      # recolouring agent
+.claude/agents/bilanciamento.md  # balancing agent (creatures and spells, with tools/balance.mjs)
 ```
 
-## Test
+## Tests
 
-`npm test` costruisce il sito e lo prova in un Chrome invisibile, con clic, tocchi e tasti veri (altro percorso di Chrome: `CHROME_PATH=...`). Le regole si provano anche da sole, senza browser.
+`npm test` builds the site and tries it in an invisible Chrome, with real clicks, touches and keys (different Chrome path: `CHROME_PATH=...`). The rules can also be tested on their own, without a browser.
 
-| File | Cosa controlla |
+| File | What it checks |
 |---|---|
-| `tests/editor.test.mjs` | scelte nel popup, vantaggi dei colori, tutorial, regole dello scudo, scudi salvati in passato, tastiera, passaggio alla battaglia e ritorno |
-| `tests/golden.test.mjs` | 200 partite campione: ogni mossa, danno e riga del registro come prima |
-| `tests/unit/*.test.mjs` | geometria della plancia, semi, colori delle figure, compagnie e avversari, tabelle di creature, magie e capi, scudi salvati o nei link |
-| `tests/rules.test.mjs` | le regole sul motore: spinte, acqua, magie, capi, torri, mappe, vittoria |
-| `tests/rules-page.test.mjs` | le regole viste dalla pagina: anteprime, fine mossa, una partita intera contro il computer |
-| `tests/battle.test.mjs` | la pagina della battaglia: movimento, scheda, due giocatori, magie, menu, impaginazione a 4 dimensioni, zoom, suoni, fine partita |
-| `tests/duo.test.mjs` | partite in due da capo a fondo, col mouse e col tocco: dall'editor allo scudo della squadra 2, alla vittoria, rivincita e ritorno |
-| `tests/mobile.test.mjs` | telefoni col tocco: bottoni e magie tutti raggiungibili, niente sopra la plancia, nessun popup di testo |
-| `tests/random.test.mjs` | centinaia di clic a caso su plancia, fuori, bottoni e tasti: nessun errore e partita sempre in uno stato possibile |
-| `tests/assets.test.mjs` | token, ricoloro, terreno, effetti, suoni, licenze e crediti |
+| `tests/menu.test.mjs` | the entrance page |
+| `tests/editor.test.mjs` | choices in the popup, colour bonuses, tutorial, shield rules, shields saved in the past, keyboard, going to the battle and back |
+| `tests/golden.test.mjs` | 200 sample games: every move, damage and log line as before |
+| `tests/unit/*.test.mjs` | board geometry, seeds, colours of the figures, companies and opponents, chiefs, tables of creatures and spells, shields saved or in links |
+| `tests/rules.test.mjs` | the rules in the engine: pushes, water, spells, chiefs, towers, maps, victory |
+| `tests/rules-page.test.mjs` | the rules seen from the page: previews, end of move, a full game against the computer |
+| `tests/battle.test.mjs` | the battle page: movement, sheet, two players, spells, menu, layout at 4 sizes, zoom, sounds, end of game |
+| `tests/duo.test.mjs` | full games for two, with mouse and touch: from the editor to team 2's shield, to victory, rematch and back |
+| `tests/mobile.test.mjs` | phones with touch: all buttons and spells reachable, nothing over the board, no text popups |
+| `tests/random.test.mjs` | hundreds of random clicks on the board, outside it, on buttons and keys: no errors and a game always in a possible state |
+| `tests/assets.test.mjs` | tokens, recolouring, terrain, effects, sounds, licences and credits |
 
-`npm run test:unit` esegue solo i test senza browser (unitari, regole, partite campione, asset): sono quelli che girano prima di ogni push.
+`npm run test:unit` runs only the tests without a browser (unit, rules, sample games, assets): the ones that run before every push.
 
-Il controllo statico è `npm run lint` (ESLint).
+The static check is `npm run lint` (ESLint).
 
-Per i valori: `node tools/balance.mjs 400` fa giocare l'IA contro sé stessa e stampa le percentuali di vittoria di creature, forme, colori, capi e magie, più durata e modo in cui finiscono le partite. È lento: con 400 partite per voce ci vogliono diversi minuti.
+For the values: `node tools/balance.mjs 400` makes the AI play against itself and prints the win rates of creatures, forms, colours, chiefs and spells, plus the length of the games and how they end. It is slow: with 400 games per entry it takes several minutes.
 
-## Licenze
+## Licences
 
-- **Asset grafici** (bestiario, 17 creature): SVG in **stile Sodacan** da Wikimedia Commons — Ashoppio, Sodacan e Heralder (CC BY-SA 4.0 / 3.0), LuminousityLotusWiki (CC0), Eugenio Hansen, OFS (CC BY-SA 3.0), CoachGodzup (CC BY 4.0, biscione e albero), Glasshouse (CC BY-SA 3.0), Doc Taxon (CC BY-SA 4.0, gigantessa), Wowthatsmeow (CC BY-SA 4.0) — ricolorati con le palette Sodacan (3 sfumature Inside + Outline; palette non comune per dettagli e *al naturale*). I derivati CC BY-SA restano CC BY-SA. Effetti e scenografia: **Kenney** (Particle Pack, Hexagon Pack), CC0. Dettagli in [`CREDITS.md`](CREDITS.md).
-- **Codice e documentazione**: nessuna licenza ancora scelta; tutti i diritti riservati all'autore del repository.
+- **Artwork** (bestiary, 17 creatures): **Sodacan-style** SVGs from Wikimedia Commons — Ashoppio, Sodacan and Heralder (CC BY-SA 4.0 / 3.0), LuminousityLotusWiki (CC0), Eugenio Hansen, OFS (CC BY-SA 3.0), CoachGodzup (CC BY 4.0, biscione and tree), Glasshouse (CC BY-SA 3.0), Doc Taxon (CC BY-SA 4.0, giantess), Wowthatsmeow (CC BY-SA 4.0) — recoloured with the Sodacan palettes (3 Inside shades + Outline; uncommon palette for details and for *natural*). CC BY-SA derivatives stay CC BY-SA. Effects and scenery: **Kenney** (Particle Pack, Hexagon Pack), CC0. Details in [`CREDITS.md`](CREDITS.md).
+- **Code and documents**: no licence chosen yet; all rights reserved to the author of the repository.
