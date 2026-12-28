@@ -17,7 +17,7 @@ Vale per l'IA, non per le persone: l'IA sfrutta poco le difese, quindi i valori 
 | Leone | 48,3 | 43,5 |
 | Cinghiale | 56,8 | 50,8 |
 | Cavallo | 45,8 | 39,3 |
-| Gigante | 78 | 79,5 |
+| Gigante | 71,4 | 77,4 |
 | Aquila | 54,3 | 64,8 |
 | Grifone | 33,8 | 28 |
 | Angelo | 50 | 35,3 |
@@ -91,7 +91,7 @@ Dalla prova sulle creature (4400 partite):
 
 ## Cosa resta fuori obiettivo
 
-- **Gigante** molto più forte di tutti (78 in squadra, 79,5 in tre).
+- **Gigante** più forte di tutti (71,4 in squadra, 77,4 in tre; misure del 28 dicembre 2026, 1000 partite, senza più eccezioni su colori e Abisso). Va bene così: qualche combinazione più forte delle altre è voluta.
 - **Grifone** (33,8), **Fuciliere** (32,4) e **Arciere** (37,8) deboli. Sullo scudo semplice l'Aquila sale a 64,8.
 - **Capi**: la Luna non vale il prezzo (31,2); Cannone (39,8) e Api (40,3) al limite.
 - **Colori**: Nero sopra (56,6).

@@ -6,7 +6,7 @@ import { COLS, DIRS, ROWS, fromCube, hexDist, hexLabel, hexLine, inBoard, key, n
 import { SITE, makeMap, wallAt } from './map.ts';
 import { hashSeed } from './random.ts';
 import { FUOCO, MANA_MAX, SPELLS } from './spells.ts';
-import { tintFor } from './tinctures.ts';
+import { stepsOf, tintFor } from './tinctures.ts';
 import type {
   Cube,
   Field,
@@ -82,7 +82,7 @@ function muster(side: Side, f: Recruit, at: Hex, recruit = false): Unit {
   const D = CREATURES[f.cre],
     tower = f.cre === 'torre',
     K = tower ? {} : capoOf(side);
-  const M = tower || f.nat ? NO_EFFECT : tintFor(f.cre, f.animal ?? null) || NO_EFFECT;
+  const M = tower || f.nat ? NO_EFFECT : tintFor(f.animal ?? null) || NO_EFFECT;
   const lama = D.range ? 0 : (K.lama || 0) + (M.lama || 0);
   const cuori = Math.max(MINIMO, D.cuori + (M.salute || 0));
   const full = Math.max(MINIMO, cuori + (tower ? 0 : FORMS[COMP[side].forma].bonus) - (K.text ? CAPO_COSTO : 0)),
@@ -97,7 +97,7 @@ function muster(side: Side, f: Recruit, at: Hex, recruit = false): Unit {
     recruit,
     hp,
     maxHp: hp,
-    vel: D.vel + (D.vel ? (M.vel || 0) + (K.passi || 0) : 0),
+    vel: stepsOf(D.vel, M, K),
     danno: Math.max(MINIMO, D.danno + (M.danno || 0)) + ((D.ruolo === 'tiro' && K.mira) || 0),
     vicino: Math.max(MINIMO, (D.vicino || D.danno) + (M.danno || 0)),
     lama,
@@ -629,7 +629,7 @@ export function cast(u: Unit, bg: Tincture, tgt: SpellTarget) {
   } else if (bg === 'nero') {
     const { danno, voragine } = SPELLS.nero,
       foe = other!;
-    hurt(foe, danno[i] === Infinity ? (C(foe).fermo ? SPELLS.nero.fermi : foe.hp) : danno[i], 300);
+    hurt(foe, danno[i] === Infinity ? foe.hp : danno[i], 300);
     if (foe.hp <= 0 && voragine[i]) {
       const c = S.map.cells.get(key(foe.q, foe.r))!;
       c.wall = 'voragine';

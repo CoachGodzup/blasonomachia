@@ -727,14 +727,7 @@ function spellPreview(): string {
   if (bg === 'nero') {
     const e = unitAt(tgt.q, tgt.r)!,
       { danno } = SPELLS.nero;
-    return bub(
-      e,
-      danno[i] === Infinity
-        ? CREATURES[e.cre].fermo
-          ? `−${Math.min(SPELLS.nero.fermi, e.hp)}`
-          : '☠'
-        : `−${Math.min(danno[i], e.hp)}`
-    );
+    return bub(e, danno[i] === Infinity ? '☠' : `−${Math.min(danno[i], e.hp)}`);
   }
   if (bg === 'argento')
     return inside(mates.filter(u => !u.tower))
@@ -874,12 +867,8 @@ function renderUnitCard() {
       `<span title="${label}"><i class="i-${i}">${icon(i, label)}</i>${v}</span>`;
   el.style.setProperty('--c', SIDE_COL[u.side]);
   el.innerHTML = `<span class="pic"><img src="${tokenUrl(drawingOf(u.cre, u.donna), u.tid)}" alt=""${artFlip(drawingOf(u.cre, u.donna), u.side) ? ' style="transform:scaleX(-1)"' : ''}></span><div><h2>${unitName(u)}${u.recruit ? ', recluta' : ''}</h2><div class="stats">${stat('salute', 'Salute', `${u.hp}/${u.maxHp}`)}${stat('attacco', 'Danno', u.danno + (C.range ? 0 : u.lama))}${u.tower ? '' : stat('velocita', 'Passi', u.vel)}${C.range ? stat('tiro', 'Gittata', C.range) : ''}</div><div class="state">${isStone(u) ? 'di pietra: perde la mossa' : u.reload || u.idle === 'ricarica' ? 'ricarica: perde la mossa' : u.tower ? '' : !u.done && !G.canAct(u) ? 'intrappolata: perde il turno' : u.done ? 'ha già mosso' : 'deve ancora muovere'}</div></div>`;
-  const col = u.tid && G.TINT[u.tid],
-    mod = u.tid && G.tintFor(u.cre, u.tid);
-  ab.innerHTML =
-    C.abil +
-    (C.fly ? ' Vola sopra rocce, acqua e pedine.' : '') +
-    (col ? (mod ? ` · Colore: ${mod.text}.` : ' · Colore: nessun effetto sul gigante.') : '');
+  const mod = G.tintFor(u.tid);
+  ab.innerHTML = C.abil + (C.fly ? ' Vola sopra rocce, acqua e pedine.' : '') + (mod ? ` · Colore: ${mod.text}.` : '');
 }
 /* ---------- Magie della squadra di turno ---------- */
 const SPELL_ICON: Record<Tincture, string> = {

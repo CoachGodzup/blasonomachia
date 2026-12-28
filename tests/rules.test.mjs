@@ -217,7 +217,7 @@ test('gigante: terremoto quando si muove, una volta per turno, e non si torna in
   assert.equal(T.hp, 110, "anche la torre accanto alla casella d'arrivo perde 10");
 });
 
-test('colori della figura: ±10 su danno e salute, più o meno passi, minimo 10; il gigante ignora i colori di velocità', () => {
+test('colori della figura: ±10 su danno e salute, più o meno passi, minimo 10 e 1 passo; valgono anche per il gigante', () => {
   const one = (cre, animal, nat = false) => {
     g.COMP.A = g.company('a', 'quadripartito', [f('leone'), f('leone'), f('leone'), f('leone')]);
     g.COMP.A.fields[0] = { bg: 'oro', cre, animal: nat ? null : animal, nat };
@@ -235,11 +235,12 @@ test('colori della figura: ±10 su danno e salute, più o meno passi, minimo 10;
   assert.deepEqual(stat(one('leone', 'azzurro')), [40, 10, 10, 6, 0]);
   assert.deepEqual(stat(one('leone', 'argento')), [30, 20, 20, 6, 0]);
   assert.deepEqual(stat(one('cinghiale', 'verde')), [70, 10, 10, 5, 0], 'il danno non scende sotto 10');
-  assert.deepEqual(stat(one('gigante', 'oro')), [50, 30, 30, 2, 0], 'il gigante ignora un colore lento');
+  assert.deepEqual(stat(one('gigante', 'oro')), [60, 30, 30, 1, 0], 'almeno un passo');
+  assert.deepEqual(stat(one('gigante', 'nero')), [40, 40, 40, 1, 0]);
   assert.deepEqual(stat(one('gigante', 'rosso')), [40, 30, 30, 2, 10]);
   assert.deepEqual(stat(one('gigante', 'verde')), [60, 20, 20, 2, 0]);
-  assert.deepEqual(stat(one('gigante', 'azzurro')), [50, 20, 20, 3, 0], 'azzurro: metà del bonus passi, −10 danni');
-  assert.deepEqual(stat(one('gigante', 'argento')), [40, 30, 30, 3, 0], 'argento: metà del bonus passi, −10 salute');
+  assert.deepEqual(stat(one('gigante', 'azzurro')), [50, 20, 20, 4, 0]);
+  assert.deepEqual(stat(one('gigante', 'argento')), [40, 30, 30, 4, 0]);
 });
 
 test('ogni figura mette in campo due pedine: otto a testa, sei con lo scudo semplice', () => {
@@ -585,7 +586,7 @@ test('maremoto: spinge di tanti esagoni quanto la forza e ammazza chi finisce in
   assert.equal(t.foe.hp, 60 - 10 - 30, "urto e danno dell'onda");
 });
 
-test('abisso: forza 3 uccide, il gigante perde 40, e si apre una voragine che poi si chiude', () => {
+test('abisso: forza 3 uccide, gigante compreso, e si apre una voragine che poi si chiude', () => {
   const { S, me, foe } = arena(['nero'], 'semplice', [['leone', 2, 4]], [['leone', 6, 4]]);
   assert.ok(g.cast(me, 'nero', { q: 6, r: 4 }));
   assert.equal(foe.hp, 0);
@@ -609,7 +610,7 @@ test('abisso: forza 3 uccide, il gigante perde 40, e si apre una voragine che po
   gg.foe.hp = 50;
   gg.foe.maxHp = 50;
   g.cast(gg.me, 'nero', { q: 6, r: 4 });
-  assert.equal(gg.foe.hp, 10);
+  assert.equal(gg.foe.hp, 0);
 });
 
 test('unità intrappolata: perde il turno, non è tra quelle da muovere, e la radice dura solo la sua mossa', () => {

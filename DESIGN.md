@@ -30,7 +30,7 @@ Prima di aggiungere una regola: si riesce a leggerla sullo scudo? Se no, non ent
 
 ### Il colore della figura
 
-Salute e danno vanno di 10 in 10 e non scendono mai sotto 10. Sul **gigante** azzurro e argento danno metà dei passi (+1 invece di +2), nero e oro non hanno effetto.
+Salute e danno vanno di 10 in 10 e non scendono mai sotto 10, i passi mai sotto 1. Valgono uguale per tutte le creature.
 
 | Colore | Vantaggio | Svantaggio |
 |---|---|---|
@@ -128,7 +128,7 @@ Lo sfondo di ogni campo dà la magia del suo colore. Una magia di forza N costa 
 | Argent | Rugiada Lunare | cura 30 / 50 / piena a una pedina e 0 / 20 / 30 alle vicine; la forza 3 toglie la pietra |
 | Gueules | Rogo | 10 / 20 / 30 danni ai nemici su 1 / 7 / 7 esagoni; il fuoco resta 1 / 2 / 2 round e brucia 10 a chi ci finisce |
 | Azur | Maremoto | un'onda su una riga di 3 / 5 / 9 esagoni spinge i nemici di 1 / 2 / 3 e fa 0 / 10 / 30 danni |
-| Sable | Abisso | 20 / 40 danni a un nemico; a forza 3 muore (il gigante perde 40) e si apre una voragine per 2 round |
+| Sable | Abisso | 20 / 40 danni a un nemico; a forza 3 muore, gigante compreso, e si apre una voragine per 2 round |
 | Sinople | Bosco Vivo | 1 / 2 / 3 alberi accanto al bersaglio: i nemici vicini restano radicati e perdono 10 / 20 / 30 |
 
 - Gli alberi del Bosco Vivo sono ostacoli come rocce, ma si tolgono: il Rogo li brucia, il Terremoto del gigante li sradica.

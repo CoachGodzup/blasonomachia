@@ -58,14 +58,9 @@ export const SPELLS = {
     kind: 'nemico',
     fx: 'nero',
     danno: [20, 40, Infinity],
-    fermi: 40,
     voragine: [0, 0, 2],
     text: (f: number): string =>
-      [
-        '20 danni a un nemico',
-        '40 danni a un nemico',
-        'Un nemico muore (il gigante perde 40); se cade, lì si apre una voragine per 2 round'
-      ][f - 1]
+      ['20 danni a un nemico', '40 danni a un nemico', 'Un nemico muore e lì si apre una voragine per 2 round'][f - 1]
   },
   verde: {
     name: 'Bosco Vivo',

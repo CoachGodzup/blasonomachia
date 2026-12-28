@@ -148,15 +148,7 @@ function bestSpell(side: Side): SpellChoice | null {
     else if (m.bg === 'nero')
       for (const e of foes) {
         if (!e.tower)
-          keep(
-            m,
-            { q: e.q, r: e.r },
-            hitGain(
-              e,
-              SPELLS.nero.danno[i] === Infinity ? (C(e).fermo ? SPELLS.nero.fermi : e.hp) : SPELLS.nero.danno[i],
-              w
-            )
-          );
+          keep(m, { q: e.q, r: e.r }, hitGain(e, SPELLS.nero.danno[i] === Infinity ? e.hp : SPELLS.nero.danno[i], w));
       }
     else if (m.bg === 'verde')
       for (const c of new Map(
