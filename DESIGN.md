@@ -39,7 +39,7 @@ Health and damage go in steps of 10 and never drop below 10; steps never drop be
 | Red | +10 damage up close, or at range for whoever has a range (not when answering) | −10 health |
 | Green | +10 health | −10 damage |
 | Black | +10 damage | −1 step, −10 health |
-| Gold | +10 health | −2 steps |
+| Gold | +10 health | −1 step |
 | Azure | +2 steps | −10 damage |
 | Silver | +2 steps | −10 health |
 | Natural | – | – |

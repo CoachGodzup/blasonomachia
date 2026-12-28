@@ -7,6 +7,7 @@ What went into each version, newest first. The game text is in Italian for now, 
 ### Changed
 
 - **Plain shield**: a single large figure instead of three. It still fields 6 units.
+- **Colours**: gold takes away 1 step instead of 2.
 
 ### Fixed
 

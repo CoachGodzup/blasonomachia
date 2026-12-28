@@ -30,6 +30,7 @@ test('the text says what changes', () => {
 test('steps add up colour and chief, never below 1, and the tower stays still', () => {
   assert.equal(stepsOf(4, TINT.azzurro, {}), 6);
   assert.equal(stepsOf(2, TINT.oro, {}), 1);
-  assert.equal(stepsOf(2, TINT.oro, { passi: 3 }), 3);
+  assert.equal(stepsOf(1, TINT.oro, {}), 1);
+  assert.equal(stepsOf(2, TINT.oro, { passi: 3 }), 4);
   assert.equal(stepsOf(0, TINT.azzurro, { passi: 3 }), 0);
 });

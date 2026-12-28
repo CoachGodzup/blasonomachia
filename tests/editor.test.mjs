@@ -117,10 +117,10 @@ test('la scheda scudo mostra i valori della pedina, i capi e le magie', async ()
   );
   assert.deepEqual(
     s.stats.map(x => x.match(/\d+$/)[0]),
-    ['50', '20', '2'],
-    "leone d'oro: +10 salute, −2 passi"
+    ['50', '20', '3'],
+    "leone d'oro: +10 salute, −1 passo"
   );
-  assert.match(s.text, /oro, \+10 salute, −2 passi/);
+  assert.match(s.text, /oro, \+10 salute, −1 passo/);
   assert.doesNotMatch(s.text, /Pedine|Raggio|Cinghiale e gigante incassano/);
   assert.match(await p.eval(() => document.querySelector('.spell').textContent), /Rogo/);
   await p.click(opt('t:nat'));
