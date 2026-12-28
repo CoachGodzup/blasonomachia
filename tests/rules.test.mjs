@@ -37,29 +37,29 @@ function duel(a, at, b, foeAt) {
 
 test('una pedina ferita colpisce forte come prima', () => {
   const { u, e } = duel('leone', [3, 4], 'cinghiale', [4, 4]);
-  u.hp = 1;
-  assert.equal(g.outcome(u, e).dmg, 2);
+  u.hp = 10;
+  assert.equal(g.outcome(u, e).dmg, 20);
   u.moved = 2;
-  assert.equal(g.outcome(u, e).dmg, 3);
+  assert.equal(g.outcome(u, e).dmg, 30);
 });
 
-test('spinta: sposta, toglie la risposta, e contro una roccia o una pedina costa un cuore', () => {
+test('spinta: sposta, toglie la risposta, e contro una roccia o una pedina costa 10 di salute', () => {
   let d = duel('cinghiale', [2, 4], 'leone', [3, 4]);
   g.attack(d.u, d.e);
-  assert.deepEqual([d.e.q, d.e.r, d.e.hp, d.u.hp], [4, 4, 3, 6]);
+  assert.deepEqual([d.e.q, d.e.r, d.e.hp, d.u.hp], [4, 4, 30, 60]);
   d = duel('cinghiale', [3, 3], 'leone', [4, 3]);
   g.attack(d.u, d.e); // dietro c'è la roccia (5,3)
-  assert.deepEqual([d.e.q, d.e.hp, d.u.hp], [4, 2, 4], 'resta lì, quindi risponde');
+  assert.deepEqual([d.e.q, d.e.hp, d.u.hp], [4, 20, 40], 'resta lì, quindi risponde');
   d = duel('cinghiale', [2, 4], 'leone', [3, 4]);
   Object.assign(d.e2, { q: 4, r: 4 });
   g.attack(d.u, d.e);
-  assert.deepEqual([d.e.q, d.e.hp, d.e2.hp], [3, 2, 3]);
+  assert.deepEqual([d.e.q, d.e.hp, d.e2.hp], [3, 20, 30]);
   d = duel('gigante', [2, 4], 'leone', [3, 4]);
   g.attack(d.u, d.e);
-  assert.deepEqual([d.e.q, d.e.hp], [5, 1]);
+  assert.deepEqual([d.e.q, d.e.hp], [5, 10]);
   d = duel('cinghiale', [2, 4], 'gigante', [3, 4]);
   g.attack(d.u, d.e);
-  assert.deepEqual([d.e.q, d.u.hp], [3, 3], 'il gigante non si sposta');
+  assert.deepEqual([d.e.q, d.u.hp], [3, 30], 'il gigante non si sposta');
   d = duel('cavallo', [2, 4], 'leone', [3, 4]);
   assert.equal(g.outcome(d.u, d.e).land, null);
   d.u.moved = 2;
@@ -89,7 +89,7 @@ test('la spinta va sempre dalla parte opposta a chi colpisce, in tutte e sei le 
       }
 });
 
-test('bordo: nel vuoto si cade, contro il muro si perde 1', () => {
+test('bordo: nel vuoto si cade, contro il muro si perde 10', () => {
   for (const [edge, fall] of [
     ['vuoto', true],
     ['muro', false]
@@ -98,7 +98,7 @@ test('bordo: nel vuoto si cade, contro il muro si perde 1', () => {
     d.S.map.edge = edge;
     const o = g.attack(d.u, d.e);
     assert.equal(o.fall, fall);
-    assert.equal(d.e.hp, fall ? 0 : 2, edge);
+    assert.equal(d.e.hp, fall ? 0 : 20, edge);
   }
 });
 
@@ -120,12 +120,12 @@ test('reclute a salute piena; con la corona tutte le pedine guadagnano più salu
   );
 });
 
-test('tempio: chi ci sta a inizio round recupera 2; torre di guardia: +1 danno a chi tira da lì', () => {
+test('tempio: chi ci sta a inizio round recupera 20; torre di guardia: +10 danni a chi tira da lì', () => {
   const { S, u } = duel('leone', [3, 4], 'leone', [8, 8]);
   S.map.cells.get('3,4').site = 'tempio';
-  u.hp = 1;
+  u.hp = 10;
   g.startRound(2);
-  assert.equal(u.hp, 3);
+  assert.equal(u.hp, 30);
   g.COMP.A = g.company('a', 'quadripartito', ['arciere', 'leone', 'leone', 'leone'].map(f));
   g.COMP.B = g.company('b', 'quadripartito', ['leone', 'leone', 'leone', 'leone'].map(f));
   const T = g.newGame('classico');
@@ -135,7 +135,7 @@ test('tempio: chi ci sta a inizio round recupera 2; torre di guardia: +1 danno a
   Object.assign(b, { q: 6, r: 4 });
   const plain = g.outcome(a, b).dmg;
   T.map.cells.get('3,4').site = 'vedetta';
-  assert.equal(g.outcome(a, b).dmg, plain + 1);
+  assert.equal(g.outcome(a, b).dmg, plain + 10);
   Object.assign(b, { q: 4, r: 4 });
   assert.equal(g.outcome(a, b).dmg, g.outcome({ ...a, q: 3, r: 5 }, b).dmg, 'da vicino la torre di guardia non conta');
 });
@@ -161,7 +161,7 @@ test('acqua: chi cammina è eliminato, chi vola si ferma sulla riva', () => {
     d.S.map.cells.get('4,4').wall = 'acqua';
     const o = g.attack(d.u, d.e);
     assert.equal(o.drown, dead);
-    assert.equal(d.e.hp, dead ? 0 : 2);
+    assert.equal(d.e.hp, dead ? 0 : 20);
     assert.equal(d.e.q, dead ? 4 : 3);
   }
 });
@@ -197,14 +197,14 @@ test('nuovi capi: impeto, zanne, sfondamento, preda e scaglie', () => {
   let d = duel('angelo', [3, 4], 'leone', [4, 4]);
   g.COMP.A.capo = 'leone';
   d.u.moved = 1;
-  assert.equal(g.outcome(d.u, d.e).dmg, 1);
+  assert.equal(g.outcome(d.u, d.e).dmg, 10);
   d.u.moved = 2;
-  assert.equal(g.outcome(d.u, d.e).dmg, 2, 'Impeto: +1 dopo almeno 2 passi');
-  assert.equal(g.outcome(d.u, d.e).ret, 2, 'Impeto non vale in risposta');
+  assert.equal(g.outcome(d.u, d.e).dmg, 20, 'Impeto: +10 dopo almeno 2 passi');
+  assert.equal(g.outcome(d.u, d.e).ret, 20, 'Impeto non vale in risposta');
 
   d = duel('leone', [3, 4], 'cinghiale', [4, 4]);
   g.COMP.B.capo = 'cinghiale';
-  assert.equal(g.outcome(d.u, d.e).ret, 2, 'Zanne: la risposta del cinghiale fa +1');
+  assert.equal(g.outcome(d.u, d.e).ret, 20, 'Zanne: la risposta del cinghiale fa +10');
 
   d = duel('cinghiale', [2, 4], 'leone', [3, 4]);
   g.COMP.A.capo = 'gigante';
@@ -212,34 +212,34 @@ test('nuovi capi: impeto, zanne, sfondamento, preda e scaglie', () => {
 
   d = duel('leone', [3, 4], 'leone', [4, 4]);
   g.COMP.A.capo = 'lupo';
-  d.u.hp = 2;
-  d.e.hp = 2;
+  d.u.hp = 20;
+  d.e.hp = 20;
   g.attack(d.u, d.e);
-  assert.deepEqual([d.e.hp, d.u.hp], [0, 3], 'Preda: chi abbatte recupera 1 salute');
+  assert.deepEqual([d.e.hp, d.u.hp], [0, 30], 'Preda: chi abbatte recupera 10 di salute');
 
   d = duel('arciere', [2, 4], 'leone', [6, 4]);
   g.COMP.B.capo = 'viverna';
-  assert.equal(g.outcome(d.u, d.e).dmg, 1, 'Scaglie: da 4 esagoni −1 danno');
+  assert.equal(g.outcome(d.u, d.e).dmg, 10, 'Scaglie: da 4 esagoni −10 danni');
   Object.assign(d.e, { q: 4, r: 4 });
-  assert.equal(g.outcome(d.u, d.e).dmg, 2, 'da 2 esagoni nessun malus');
+  assert.equal(g.outcome(d.u, d.e).dmg, 20, 'da 2 esagoni nessun malus');
 });
 
 test('gigante: terremoto quando si muove, una volta per turno, e non si torna indietro', () => {
   const { u, e } = duel('gigante', [2, 4], 'leone', [4, 4]);
   g.move(u, 3, 4, 1);
-  assert.equal(e.hp, 3, "il leone accanto alla casella d'arrivo perde 1");
+  assert.equal(e.hp, 30, "il leone accanto alla casella d'arrivo perde 10");
   assert.equal(u.stomped, true);
   assert.ok(!g.undo(u), 'dopo il terremoto non si torna indietro');
   const still = duel('gigante', [3, 4], 'leone', [4, 4]);
   g.move(still.u, 3, 4, 0);
-  assert.equal(still.e.hp, 4, 'restando fermo non scuote');
+  assert.equal(still.e.hp, 40, 'restando fermo non scuote');
   const tower = duel('gigante', [6, 4], 'leone', [8, 8]),
     T = g.towerOf('B');
   g.move(tower.u, 7, 4, 1);
-  assert.equal(T.hp, 11, "anche la torre accanto alla casella d'arrivo perde 1");
+  assert.equal(T.hp, 110, "anche la torre accanto alla casella d'arrivo perde 10");
 });
 
-test('colori della figura: +1/−1 su danno, salute, passi, minimo 1; il gigante ignora i colori di velocità', () => {
+test('colori della figura: ±10 su danno e salute, più o meno passi, minimo 10; il gigante ignora i colori di velocità', () => {
   const one = (cre, animal, nat = false) => {
     g.COMP.A = g.company('a', 'quadripartito', [f('leone'), f('leone'), f('leone'), f('leone')]);
     g.COMP.A.fields[0] = { bg: 'oro', cre, animal: nat ? null : animal, nat };
@@ -249,19 +249,19 @@ test('colori della figura: +1/−1 su danno, salute, passi, minimo 1; il gigante
     return g.alive('A')[0];
   };
   const stat = u => [u.hp, u.danno, u.vicino, u.vel, u.lama];
-  assert.deepEqual(stat(one('leone', null, true)), [4, 2, 2, 4, 0], 'al naturale');
-  assert.deepEqual(stat(one('leone', 'rosso')), [3, 2, 2, 4, 1]);
-  assert.deepEqual(stat(one('leone', 'verde')), [5, 1, 1, 4, 0]);
-  assert.deepEqual(stat(one('leone', 'nero')), [3, 3, 3, 3, 0]);
-  assert.deepEqual(stat(one('leone', 'oro')), [5, 2, 2, 2, 0]);
-  assert.deepEqual(stat(one('leone', 'azzurro')), [4, 1, 1, 6, 0]);
-  assert.deepEqual(stat(one('leone', 'argento')), [3, 2, 2, 6, 0]);
-  assert.deepEqual(stat(one('cinghiale', 'verde')), [7, 1, 1, 5, 0], 'il danno non scende sotto 1');
-  assert.deepEqual(stat(one('gigante', 'oro')), [5, 3, 3, 2, 0], 'il gigante ignora un colore lento');
-  assert.deepEqual(stat(one('gigante', 'rosso')), [4, 3, 3, 2, 1]);
-  assert.deepEqual(stat(one('gigante', 'verde')), [6, 2, 2, 2, 0]);
-  assert.deepEqual(stat(one('gigante', 'azzurro')), [5, 2, 2, 3, 0], 'azzurro: metà del bonus passi, −1 danno');
-  assert.deepEqual(stat(one('gigante', 'argento')), [4, 3, 3, 3, 0], 'argento: metà del bonus passi, −1 salute');
+  assert.deepEqual(stat(one('leone', null, true)), [40, 20, 20, 4, 0], 'al naturale');
+  assert.deepEqual(stat(one('leone', 'rosso')), [30, 20, 20, 4, 10]);
+  assert.deepEqual(stat(one('leone', 'verde')), [50, 10, 10, 4, 0]);
+  assert.deepEqual(stat(one('leone', 'nero')), [30, 30, 30, 3, 0]);
+  assert.deepEqual(stat(one('leone', 'oro')), [50, 20, 20, 2, 0]);
+  assert.deepEqual(stat(one('leone', 'azzurro')), [40, 10, 10, 6, 0]);
+  assert.deepEqual(stat(one('leone', 'argento')), [30, 20, 20, 6, 0]);
+  assert.deepEqual(stat(one('cinghiale', 'verde')), [70, 10, 10, 5, 0], 'il danno non scende sotto 10');
+  assert.deepEqual(stat(one('gigante', 'oro')), [50, 30, 30, 2, 0], 'il gigante ignora un colore lento');
+  assert.deepEqual(stat(one('gigante', 'rosso')), [40, 30, 30, 2, 10]);
+  assert.deepEqual(stat(one('gigante', 'verde')), [60, 20, 20, 2, 0]);
+  assert.deepEqual(stat(one('gigante', 'azzurro')), [50, 20, 20, 3, 0], 'azzurro: metà del bonus passi, −10 danni');
+  assert.deepEqual(stat(one('gigante', 'argento')), [40, 30, 30, 3, 0], 'argento: metà del bonus passi, −10 salute');
 });
 
 test('ogni figura mette in campo due pedine: otto a testa, sei con lo scudo semplice', () => {
@@ -282,14 +282,14 @@ test('aquila: nessuna risposta, distrae per tutto il round e ha sempre 3 passi p
     friend = S.units[1];
   u.moved = 6;
   g.attack(u, e);
-  assert.equal(u.hp, 4);
+  assert.equal(u.hp, 40);
   assert.equal(Math.max(...[...g.reachable(u).values()].map(x => x.d)), 3);
   Object.assign(friend, { q: 4, r: 5 });
   assert.equal(g.hexDist(4, 5, 4, 4), 1);
   assert.equal(g.outcome(friend, e).ret, 0);
   g.startRound(2);
-  e.hp = 5;
-  assert.equal(g.outcome(friend, e).ret, 2);
+  e.hp = 50;
+  assert.equal(g.outcome(friend, e).ret, 20);
 });
 
 test('viverna: pietrifica fino a 2 esagoni, e chi è di pietra non risponde', () => {
@@ -301,7 +301,7 @@ test('viverna: pietrifica fino a 2 esagoni, e chi è di pietra non risponde', ()
   e.q = 4;
   g.attack(u, e);
   assert.ok(g.isStone(e));
-  assert.deepEqual([e.hp, u.hp], [3, 4]);
+  assert.deepEqual([e.hp, u.hp], [30, 40]);
   Object.assign(friend, { q: 3, r: 4 });
   assert.equal(g.outcome(friend, e).ret, 0);
 });
@@ -427,9 +427,9 @@ test('il tiro rispetta la gittata, e le rocce lo fermano', () => {
 
 test('a inizio round la torre tira al nemico più vicino e cura solo gli amici accanto', () => {
   const { u, e } = duel('leone', [1, 4], 'leone', [2, 4]);
-  u.hp = 1;
+  u.hp = 10;
   g.startRound(2);
-  assert.equal(u.hp, 2);
+  assert.equal(u.hp, 20);
   assert.equal(e.hp, e.maxHp - g.CREATURES.torre.danno);
 });
 
@@ -445,18 +445,18 @@ test('la torre circondata non manda reclute', () => {
 test('si vince abbattendo la torre, eliminando le pedine, o resistendo meglio quando il tempo scade', () => {
   let d = duel('leone', [7, 4], 'leone', [1, 0]);
   const tower = g.towerOf('B');
-  tower.hp = 1;
+  tower.hp = 10;
   g.attack(d.u, tower);
   assert.equal(d.S.over, 'win');
   assert.match(d.S.why, /torre/i);
   d = duel('leone', [3, 4], 'leone', [4, 4]);
   for (const x of g.alive('B')) if (x !== d.e) x.hp = 0;
-  d.e.hp = 1;
+  d.e.hp = 10;
   g.attack(d.u, d.e);
   assert.equal(d.S.over, 'win');
   for (const [own, foe, over] of [
-    [12, 3, 'win'],
-    [3, 12, 'lose']
+    [120, 30, 'win'],
+    [30, 120, 'lose']
   ]) {
     d = duel('leone', [3, 0], 'leone', [5, 8]);
     g.towerOf('A').hp = own;
@@ -521,12 +521,12 @@ test('in due: scelta della pedina, anteprima della spinta e colpo', async () => 
   await p.settle();
   assert.match(
     await p.eval(() => document.getElementById('hintbar').textContent),
-    /perde 2 di salute, urta la roccia, risponde: −2/
+    /perde 20 di salute, urta la roccia, risponde: −20/
   );
   await shot(p, 'spinta');
   await p.click(hex(4, 3));
-  assert.equal((await unit(p, 9)).hp, 2);
-  assert.deepEqual(await unit(p, 1), { q: 3, r: 3, hp: 4, done: true });
+  assert.equal((await unit(p, 9)).hp, 20);
+  assert.deepEqual(await unit(p, 1), { q: 3, r: 3, hp: 40, done: true });
   assert.match(await p.eval(() => document.querySelector('.turno').textContent), /2/);
   await new Promise(r => setTimeout(r, 400));
   await tap(p, 4, 3);
@@ -558,7 +558,7 @@ test("gigante: l'anteprima dello spostamento mostra il terremoto", async () => {
   await tap(p, 2, 4);
   await p.hover(hex(3, 4));
   await p.settle();
-  assert.match(await p.eval(() => document.getElementById('hintbar').textContent), /Terremoto: −1/);
+  assert.match(await p.eval(() => document.getElementById('hintbar').textContent), /Terremoto: −10/);
   assert.deepEqual(p.errors, []);
   await p.close();
 });
@@ -583,7 +583,7 @@ test('quando una pedina non ha più azioni, la mossa si chiude subito', async ()
   await new Promise(r => setTimeout(r, 450));
   await tap(p, 2, 4);
   await p.click(hex(6, 4)); // quattro passi, nessun bersaglio, nessuna magia da lanciare
-  assert.deepEqual(await unit(p, 1), { q: 6, r: 4, hp: 6, done: true });
+  assert.deepEqual(await unit(p, 1), { q: 6, r: 4, hp: 60, done: true });
   assert.equal(await p.eval(() => window.herald.rules.activeUnit()), null);
   await p.waitFor(() => document.querySelector('.turno')?.textContent === 'Squadra 2');
   assert.deepEqual(p.errors, []);
@@ -622,7 +622,7 @@ test("contro il computer la partita arriva in fondo, e Modifica scudo riporta al
 
 test('recluta: al riparo nel round in cui esce dalla torre, colpibile dal round dopo', () => {
   const { u } = duel('leone', [1, 4], 'leone', [8, 8]);
-  const novice = { ...u, side: 'B', hp: 4, novice: true, q: u.q + 1, r: u.r };
+  const novice = { ...u, side: 'B', hp: 40, novice: true, q: u.q + 1, r: u.r };
   assert.equal(g.canHit(u, novice), false);
   novice.novice = false;
   assert.equal(g.canHit(u, novice), true);
@@ -643,7 +643,7 @@ function arena(bgs, forma, mine = [['leone', 3, 4]], foes = [['leone', 5, 4]]) {
   ])
     list.forEach(([cre, q, r], i) => {
       const u = S.units.filter(x => !x.tower && x.side === side)[i];
-      Object.assign(u, { cre, q, r, hp: (u.maxHp = 6), vel: 4 });
+      Object.assign(u, { cre, q, r, hp: (u.maxHp = 60), vel: 4 });
       keep.push(u);
     });
   S.units = S.units.filter(x => x.tower || keep.includes(x));
@@ -707,8 +707,8 @@ test("rogo: danni ai nemici nell'area, non agli alleati, e il fuoco resta", () =
   );
   const own = S.units.find(x => x.side === 'A' && x !== me && !x.tower);
   assert.ok(g.cast(me, 'rosso', { q: 6, r: 3 }));
-  assert.equal(foe.hp, 3, 'forza 3: 3 danni');
-  assert.equal(own.hp, 6, 'gli alleati non si bruciano');
+  assert.equal(foe.hp, 30, 'forza 3: 30 danni');
+  assert.equal(own.hp, 60, 'gli alleati non si bruciano');
   assert.equal(S.mana.A, 1);
   assert.equal(me.attacked, true);
   assert.equal(g.canCast(me, 'rosso'), false, 'una magia per attivazione');
@@ -738,7 +738,7 @@ test('rugiada: cura la pedina bersaglio e, a forza 3, la rimette in piedi dalla 
     [['leone', 8, 4]]
   );
   const buddy = S.units.find(x => x.side === 'A' && x !== me && !x.tower);
-  buddy.hp = 1;
+  buddy.hp = 10;
   Object.assign(buddy, { idle: 'pietra', done: true });
   assert.ok(g.cast(me, 'argento', { q: buddy.q, r: buddy.r }));
   assert.equal(buddy.hp, buddy.maxHp);
@@ -758,10 +758,10 @@ test('maremoto: spinge di tanti esagoni quanto la forza e ammazza chi finisce in
   t.S.map.cells.get('2,4') && (t.S.map.cells.get('2,4').wall = 'roccia');
   assert.ok(g.cast(t.me, 'azzurro', { q: 4, r: 4, dir: 3 }));
   assert.equal(t.foe.q, 3, 'spinto di 1, poi urta la roccia');
-  assert.equal(t.foe.hp, 6 - 1 - 3, "urto e danno dell'onda");
+  assert.equal(t.foe.hp, 60 - 10 - 30, "urto e danno dell'onda");
 });
 
-test('abisso: forza 3 uccide, il gigante perde 4, e si apre una voragine che poi si chiude', () => {
+test('abisso: forza 3 uccide, il gigante perde 40, e si apre una voragine che poi si chiude', () => {
   const { S, me, foe } = arena(['nero'], 'semplice', [['leone', 2, 4]], [['leone', 6, 4]]);
   assert.ok(g.cast(me, 'nero', { q: 6, r: 4 }));
   assert.equal(foe.hp, 0);
@@ -782,10 +782,10 @@ test('abisso: forza 3 uccide, il gigante perde 4, e si apre una voragine che poi
   g.startRound(S.round + 1);
   assert.equal(S.map.cells.get('6,4').wall, undefined);
   const gg = arena(['nero'], 'semplice', [['leone', 2, 4]], [['gigante', 6, 4]]);
-  gg.foe.hp = 5;
-  gg.foe.maxHp = 5;
+  gg.foe.hp = 50;
+  gg.foe.maxHp = 50;
   g.cast(gg.me, 'nero', { q: 6, r: 4 });
-  assert.equal(gg.foe.hp, 1);
+  assert.equal(gg.foe.hp, 10);
 });
 
 test('unità intrappolata: perde il turno, non è tra quelle da muovere, e la radice dura solo la sua mossa', () => {
@@ -812,7 +812,7 @@ test('bosco vivo: crescono alberi attorno al bersaglio e i nemici accanto restan
   );
   assert.ok(trees.length >= 3);
   assert.equal(foe.rooted, true);
-  assert.equal(foe.hp, 3, 'forza 3: −3');
+  assert.equal(foe.hp, 30, 'forza 3: −30');
   S.turn = 'B';
   assert.equal(g.reachable(foe).size, 1, 'radicato: non si muove');
   g.select(foe);

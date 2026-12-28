@@ -311,7 +311,7 @@ test('le torri portano lo scudo della casata e la loro salute', async () => {
   );
   assert.equal(arms[0], 4);
   assert.ok(arms[1] >= 1);
-  assert.match(await p.text('#balanceBar'), /^12\s*12$/);
+  assert.match(await p.text('#balanceBar'), /^120\s*120$/);
   await done(p);
 });
 
@@ -414,7 +414,7 @@ test('aquila: dopo il colpo può ancora allontanarsi, poi la mossa passa', async
   await p.put(foe, 4, 4);
   await p.tap(3, 4);
   await p.hover(hex(4, 4));
-  assert.match(await p.text('#hintbar'), /^Squadra 1Gigante.*perde 1 di salute, non risponde più/);
+  assert.match(await p.text('#hintbar'), /^Squadra 1Gigante.*perde 10 di salute, non risponde più/);
   await p.click(hex(4, 4));
   assert.equal(await p.eval(() => window.herald.rules.activeUnit()?.id), 1, "tocca ancora all'aquila");
   await p.hover(hex(0, 0));

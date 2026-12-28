@@ -58,6 +58,7 @@ export async function launch() {
       '--headless=new',
       '--remote-debugging-port=0',
       `--user-data-dir=${profile}`,
+      '--mute-audio', // i test non devono suonare dalle casse
       '--no-first-run',
       '--disable-background-timer-throttling',
       '--disable-renderer-backgrounding',

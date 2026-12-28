@@ -5,7 +5,7 @@ import '../styles/editor.css';
 import '../styles/components.css';
 import { CAPI, CAPO_COSTO } from '../core/chiefs.ts';
 import { FORMS as RULES_FORMS } from '../core/company.ts';
-import { CREATURES, ROSTER } from '../core/creatures.ts';
+import { CREATURES, MINIMO, ROSTER } from '../core/creatures.ts';
 import { hashSeed, mulberry32 } from '../core/random.ts';
 import { SPELLS } from '../core/spells.ts';
 import { tintFor } from '../core/tinctures.ts';
@@ -75,10 +75,10 @@ function statsOf(cre: BeastId, capo: ChiefId | null = null, tint: Tincture | nul
     K: Partial<ChiefSpec> = capo ? CAPI[capo] : {},
     M: TinctureEffect = tintFor(cre, tint) || {};
   const cuori = Math.max(
-    1,
-    Math.max(1, D.cuori + (M.salute || 0)) + RULES_FORMS[state.form].bonus - (capo ? CAPO_COSTO : 0)
+    MINIMO,
+    Math.max(MINIMO, D.cuori + (M.salute || 0)) + RULES_FORMS[state.form].bonus - (capo ? CAPO_COSTO : 0)
   );
-  const base = Math.max(1, D.danno + (M.danno || 0));
+  const base = Math.max(MINIMO, D.danno + (M.danno || 0));
   const danno = D.range ? base + (K.mira || 0) : base + (K.lama || 0) + (M.lama || 0);
   const vel = D.vel + (D.vel ? (M.vel || 0) + (D.fermo && K.passiLento != null ? K.passiLento : K.passi || 0) : 0);
   return { danno, cuori, vel, range: D.range || 0 };

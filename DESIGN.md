@@ -19,7 +19,7 @@ Prima di aggiungere una regola: si riesce a leggerla sullo scudo? Se no, non ent
 
 | Forma | Pedine | Magie | Salute |
 |---|---|---|---|
-| Semplice | 3 figure uguali: 6 pedine | 1, di forza 3 | +2 a pedina |
+| Semplice | 3 figure uguali: 6 pedine | 1, di forza 3 | +20 a pedina |
 | Bipartito | 2 + 2 figure: 8 pedine | 2, di forza 2 | – |
 | Quadripartito | 4 figure diverse: 8 pedine | 4, di forza 1 | – |
 
@@ -30,39 +30,39 @@ Prima di aggiungere una regola: si riesce a leggerla sullo scudo? Se no, non ent
 
 ### Il colore della figura
 
-Numeri interi pensati per le pedine; danno e salute non scendono mai sotto 1. Sul **gigante** azzurro e argento danno metà dei passi (+1 invece di +2), nero e oro non hanno effetto.
+Salute e danno vanno di 10 in 10 e non scendono mai sotto 10. Sul **gigante** azzurro e argento danno metà dei passi (+1 invece di +2), nero e oro non hanno effetto.
 
 | Colore | Vantaggio | Svantaggio |
 |---|---|---|
-| Rosso | +1 danno da vicino (non in risposta) | −1 salute |
-| Verde | +1 salute | −1 danno |
-| Nero | +1 danno | −1 passo, −1 salute |
-| Oro | +1 salute | −2 passi |
-| Azzurro | +2 passi | −1 danno |
-| Argento | +2 passi | −1 salute |
+| Rosso | +10 danni da vicino (non in risposta) | −10 salute |
+| Verde | +10 salute | −10 danni |
+| Nero | +10 danni | −1 passo, −10 salute |
+| Oro | +10 salute | −2 passi |
+| Azzurro | +2 passi | −10 danni |
+| Argento | +2 passi | −10 salute |
 | Al naturale | – | – |
 
 Il vantaggio non dipende dal nemico: non ci sono confronti tra colori, né per gli attacchi né per le magie.
 
 ### Il capo
 
-La fascia in cima allo scudo, facoltativa e una sola per casata. Costa sempre **1 di salute a ogni pedina** (mai alla torre) e vale per tutte le pedine, reclute comprese.
+La fascia in cima allo scudo, facoltativa e una sola per casata. Costa sempre **10 di salute a ogni pedina** (mai alla torre) e vale per tutte le pedine, reclute comprese.
 
 | Capo | Vantaggio |
 |---|---|
-| Spada | +1 danno a chi colpisce da vicino (non quando risponde), aquile comprese |
+| Spada | +10 danni a chi colpisce da vicino (non quando risponde), aquile comprese |
 | Aquila | +4 passi a tutti; ai giganti +2 |
-| Malta | a inizio round ogni pedina ferita recupera 2 di salute |
-| Cannone | chi attacca fa 1 danno anche ai nemici accanto al bersaglio |
-| Api | una recluta ogni 2 round invece di 3, con 1 di salute in più |
-| Corona | a ogni recluta tutte le pedine guadagnano +2 di salute massima |
-| Arco | +1 danno a chi tira |
+| Malta | a inizio round ogni pedina ferita recupera 20 di salute |
+| Cannone | chi attacca fa 10 danni anche ai nemici accanto al bersaglio |
+| Api | una recluta ogni 2 round invece di 3, con 10 di salute in più |
+| Corona | a ogni recluta tutte le pedine guadagnano +20 di salute massima |
+| Arco | +10 danni a chi tira |
 | Giglio | +1 mana a round |
-| Leone | Impeto: +1 danno a chi colpisce dopo almeno 2 passi (non in risposta) |
-| Cinghiale | Zanne: +1 danno a chi risponde a un attacco |
+| Leone | Impeto: +10 danni a chi colpisce dopo almeno 2 passi (non in risposta) |
+| Cinghiale | Zanne: +10 danni a chi risponde a un attacco |
 | Gigante | Sfondamento: le spinte dei tuoi attacchi arrivano 1 esagono più in là |
-| Lupo | Preda: chi abbatte un nemico attaccandolo recupera 1 di salute |
-| Viverna | Scaglie: i tiri da 3 esagoni o più fanno 1 danno in meno |
+| Lupo | Preda: chi abbatte un nemico attaccandolo recupera 10 di salute |
+| Viverna | Scaglie: i tiri da 3 esagoni o più fanno 10 danni in meno |
 
 - Negli scudi a caso l'arco arriva solo a chi ha un tiratore, lo sfondamento solo a chi ha una figura che spinge.
 - Leone, Cinghiale, Gigante, Lupo e Viverna usano il token del bestiario come insegna; gli altri hanno un'insegna propria.
@@ -73,21 +73,21 @@ Ogni scudo a caso nasce da un seme di 6 lettere e cifre, scritto nell'editor e n
 
 ## 3. Le pedine
 
-Ogni pedina ha poca salute e colpisce sempre a piena forza: i conti si fanno a mente.
+Ogni pedina colpisce sempre a piena forza, anche ferita. Salute e danno sono multipli di 10: i conti si fanno a mente.
 
 | Creatura | Ruolo | Salute | Danno | Passi | Tiro | Abilità |
 |---|---|---:|---:|---:|---:|---|
-| **Leone** | Terra | 4 | 2 | 4 | – | Assalto: +1 danno se prima fa almeno 2 passi. |
-| **Cinghiale** | Terra | 6 | 1 | 5 | – | Spinta: sposta di 1 chi colpisce. |
-| **Cavallo** | Terra | 4 | 2 | 4 | – | Carica: se prima fa almeno 2 passi, spinge di 1. |
-| **Gigante** | Terra | 5 | 3 | 2 | – | Spinge di 2 chi colpisce, nessuno può spostarlo. Terremoto: quando si muove, i nemici accanto all'arrivo perdono 1 e gli alberi lì accanto sono sradicati. |
-| **Aquila** | Volo | 4 | 1 | 6 | – | Mordi e fuggi: chi è colpito non risponde più a nessuno per il round; dopo il colpo ha almeno 3 passi per scappare. Danno doppio alle torri. |
-| **Grifone** | Volo | 3 | 2 | 4 | – | Artigli: spinge di 1 chi colpisce. |
-| **Angelo** | Volo | 7 | 1 | 4 | – | Benedizione: a fine mossa ridà 1 di salute al vicino più ferito. |
-| **Viverna** | Volo | 4 | 1 | 6 | 2 | Sguardo di pietra: chi è colpito diventa pietra, non risponde e perde la prossima mossa, mai due di fila. |
-| **Arciere** | Tiro | 3 | 2 | 2 | 4 | Tira senza risposta. Da vicino fa 1 danno. |
-| **Centauro** | Tiro | 6 | 1 | 5 | 3 | Tira senza risposta, e corre. |
-| **Fuciliere** | Tiro | 3 | 3 | 2 | 3 | Dopo ogni attacco salta un round per ricaricare. Da vicino fa 1 danno. |
+| **Leone** | Terra | 40 | 20 | 4 | – | Assalto: +10 danni se prima fa almeno 2 passi. |
+| **Cinghiale** | Terra | 60 | 10 | 5 | – | Spinta: sposta di 1 chi colpisce. |
+| **Cavallo** | Terra | 40 | 20 | 4 | – | Carica: se prima fa almeno 2 passi, spinge di 1. |
+| **Gigante** | Terra | 50 | 30 | 2 | – | Spinge di 2 chi colpisce, nessuno può spostarlo. Terremoto: quando si muove, i nemici accanto all'arrivo perdono 10 e gli alberi lì accanto sono sradicati. |
+| **Aquila** | Volo | 40 | 10 | 6 | – | Mordi e fuggi: chi è colpito non risponde più a nessuno per il round; dopo il colpo ha almeno 3 passi per scappare. Danno doppio alle torri. |
+| **Grifone** | Volo | 30 | 20 | 4 | – | Artigli: spinge di 1 chi colpisce. |
+| **Angelo** | Volo | 70 | 10 | 4 | – | Benedizione: a fine mossa ridà 10 di salute al vicino più ferito. |
+| **Viverna** | Volo | 40 | 10 | 6 | 2 | Sguardo di pietra: chi è colpito diventa pietra, non risponde e perde la prossima mossa, mai due di fila. |
+| **Arciere** | Tiro | 30 | 20 | 2 | 4 | Tira senza risposta. Da vicino fa 10 danni. |
+| **Centauro** | Tiro | 60 | 10 | 5 | 3 | Tira senza risposta, e corre. |
+| **Fuciliere** | Tiro | 30 | 30 | 2 | 3 | Dopo ogni attacco salta un round per ricaricare. Da vicino fa 10 danni. |
 
 - Ogni creatura ha un mestiere diverso, scelto dall'autore del gioco: si ritoccano i numeri, non il mestiere. Non ci sono bonus tra ruoli.
 - **Disegni fuori dal gioco**: fante e cavaliere sono pronti per diventare aspetti alternativi di cinghiale e cavallo. Lupo, serpente e albero sono da parte. Gli scudi salvati con le creature di prima si aprono lo stesso.
@@ -98,9 +98,9 @@ Ogni pedina ha poca salute e colpisce sempre a piena forza: i conti si fanno a m
 - **Turni**: le squadre si alternano muovendo **una pedina alla volta**, a scelta di chi ha il turno. Il round finisce quando tutte hanno mosso. Chi inizia lo decide il seed, ed è lo stesso a ogni round.
 - **Mossa**: la pedina si muove e poi attacca, oppure lancia una magia, oppure chiude con *Fine mossa*. A terra non si attraversa nessuno; chi vola scavalca pedine, rocce e acqua. Finché non ha colpito si può tornare indietro (non dopo un terremoto).
 - **Risposta**: chi è attaccato da vicino, sopravvive e resta accanto risponde, una volta a round.
-- **Spinte e urti**: la spinta va nella direzione del colpo. Contro una roccia, un muro o un'altra pedina è un urto: 1 danno (anche alla pedina urtata). In acqua, in una voragine o fuori dalle mappe senza muro la pedina è fuori gioco. Chi vola non annega: si ferma sulla riva.
+- **Spinte e urti**: la spinta va nella direzione del colpo. Contro una roccia, un muro o un'altra pedina è un urto: 10 danni (anche alla pedina urtata). In acqua, in una voragine o fuori dalle mappe senza muro la pedina è fuori gioco. Chi vola non annega: si ferma sulla riva.
 - **Tiro**: senza risposta; le rocce lo fermano, l'acqua no.
-- **Torre**: una per squadra, a metà del lato corto, con lo scudo della casata. 12 di salute, immobile, non risponde. A inizio round fa 1 danno al nemico più vicino entro 3 esagoni e ridà 1 di salute agli amici accanto.
+- **Torre**: una per squadra, a metà del lato corto, con lo scudo della casata. 120 di salute, immobile, non risponde. A inizio round fa 10 danni al nemico più vicino entro 3 esagoni e ridà 10 di salute agli amici accanto.
 - **Reclute**: ogni tre round da ogni torre esce una pedina, presa a turno dai campi dello scudo. Agisce subito ed è al riparo dagli attacchi fino al round dopo. Se gli esagoni attorno alla torre sono occupati, non esce.
 - **Fine**: vince chi abbatte la torre o elimina tutte le pedine. Dopo 20 round vince la torre messa meglio; a parità, chi ha più salute in campo.
 
@@ -119,7 +119,7 @@ Ogni seed ha la sua mappa (`makeMap`). Si disegna metà plancia e l'altra è la 
 | Piana di Neve | bianco | 6-8 | – | si cade |
 
 - **Coerenza**: il sentiero unisce sempre le due torri e passa il fiume sul ponte; le rocce non si toccano tra loro. Ogni esagono libero si raggiunge a piedi.
-- **Caselle speciali**, una coppia di ciascuna: il **tempio** ridà 2 di salute a chi ci sta a inizio round; dalla **torre di guardia** chi tira fa +1 danno.
+- **Caselle speciali**, una coppia di ciascuna: il **tempio** ridà 20 di salute a chi ci sta a inizio round; dalla **torre di guardia** chi tira fa +10 danni.
 - Il tipo di terreno è solo estetico. Il seed `classico` è sempre il Passo delle Rocche con le stesse rocce.
 
 ### Magie
@@ -129,11 +129,11 @@ Lo sfondo di ogni campo dà la magia del suo colore. Una magia di forza N costa 
 | Sfondo | Magia | Effetto a forza 1 / 2 / 3 |
 |---|---|---|
 | Or | Cupola d'Aurora | cupola su 1 / 7 / 19 esagoni: chi è dentro non subisce danni, spinte o urti (forza 2 e 3 anche nel round dopo) |
-| Argent | Rugiada Lunare | cura 3 / 5 / piena a una pedina e 0 / 2 / 3 alle vicine; la forza 3 toglie la pietra |
-| Gueules | Rogo | 1 / 2 / 3 danni ai nemici su 1 / 7 / 7 esagoni; il fuoco resta 1 / 2 / 2 round e brucia 1 a chi ci finisce |
-| Azur | Maremoto | un'onda su una riga di 3 / 5 / 9 esagoni spinge i nemici di 1 / 2 / 3 e fa 0 / 1 / 3 danni |
-| Sable | Abisso | 2 / 4 danni a un nemico; a forza 3 muore (il gigante perde 4) e si apre una voragine per 2 round |
-| Sinople | Bosco Vivo | 1 / 2 / 3 alberi accanto al bersaglio: i nemici vicini restano radicati e perdono 1 / 2 / 3 |
+| Argent | Rugiada Lunare | cura 30 / 50 / piena a una pedina e 0 / 20 / 30 alle vicine; la forza 3 toglie la pietra |
+| Gueules | Rogo | 10 / 20 / 30 danni ai nemici su 1 / 7 / 7 esagoni; il fuoco resta 1 / 2 / 2 round e brucia 10 a chi ci finisce |
+| Azur | Maremoto | un'onda su una riga di 3 / 5 / 9 esagoni spinge i nemici di 1 / 2 / 3 e fa 0 / 10 / 30 danni |
+| Sable | Abisso | 20 / 40 danni a un nemico; a forza 3 muore (il gigante perde 40) e si apre una voragine per 2 round |
+| Sinople | Bosco Vivo | 1 / 2 / 3 alberi accanto al bersaglio: i nemici vicini restano radicati e perdono 10 / 20 / 30 |
 
 - Gli alberi del Bosco Vivo sono ostacoli come rocce, ma si tolgono: il Rogo li brucia, il Terremoto del gigante li sradica.
 - Una pedina radicata non si muove alla sua prossima mossa, ma può attaccare. Chi non può muoversi, attaccare né lanciare perde il turno.

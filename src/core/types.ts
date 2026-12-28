@@ -123,6 +123,9 @@ export interface SpellSpec {
   cura?: number[];
   vicini?: number[];
   danno?: number[];
+  /** Damage to those who cannot be moved, when it would otherwise kill. */
+  fermi?: number;
+  /** Rounds the fire lasts. */
   brucia?: number[];
   lung?: number[];
   spinta?: number[];

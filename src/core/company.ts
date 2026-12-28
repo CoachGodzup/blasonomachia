@@ -6,11 +6,11 @@ import { SPELLS } from './spells.ts';
 import { TINTS } from './tinctures.ts';
 import type { ChiefId, ChiefSpec, Company, Field, FormId, KnownSpell, Side, Tincture } from './types.ts';
 
-/* bonus: lo scudo semplice schiera sei pedine invece di otto, con 1 di salute in più ciascuna.
+/* bonus: lo scudo semplice schiera sei pedine invece di otto, con 20 di salute in più ciascuna.
    Ogni figura disegnata sullo scudo mette in campo PER_FIGURA pedine */
 export const PER_FIGURA = 2;
 export const FORMS: Record<FormId, { fields: number; figures: number; bonus: number }> = {
-  semplice: { fields: 1, figures: 3, bonus: 2 },
+  semplice: { fields: 1, figures: 3, bonus: 20 },
   bipartito: { fields: 2, figures: 2, bonus: 0 },
   quadripartito: { fields: 4, figures: 1, bonus: 0 }
 };

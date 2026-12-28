@@ -1,11 +1,11 @@
 /* A game in progress: rounds, moves, attacks and spells. */
 import { CAPO_COSTO } from './chiefs.ts';
 import { COMP, FORMS, PER_FIGURA, capoOf, magie } from './company.ts';
-import { CREATURES } from './creatures.ts';
+import { CREATURES, MINIMO } from './creatures.ts';
 import { COLS, DIRS, ROWS, fromCube, hexDist, hexLabel, hexLine, inBoard, key, neighbors, toCube } from './hex.ts';
 import { SITE, makeMap, wallAt } from './map.ts';
 import { hashSeed } from './random.ts';
-import { MANA_MAX, SPELLS } from './spells.ts';
+import { FUOCO, MANA_MAX, SPELLS } from './spells.ts';
 import { tintFor } from './tinctures.ts';
 import type {
   Cube,
@@ -30,7 +30,9 @@ import type {
 export const MAX_ROUNDS = 20,
   RECRUIT_EVERY = 3;
 /** Damage of a collision. */
-export const URTO = 1;
+export const URTO = 10;
+/** Healing from the tower to the units next to it. */
+const CURA_TORRE = 10;
 const TOWER_AT: Pair = [0, 4];
 /* le due pedine della stessa figura partono vicine; davanti alla torre resta il posto per le reclute */
 const OTTO: Pair[] = [
@@ -82,8 +84,8 @@ function muster(side: Side, f: Recruit, at: Hex, recruit = false): Unit {
     K = tower ? {} : capoOf(side);
   const M = tower || f.nat ? NO_EFFECT : tintFor(f.cre, f.animal ?? null) || NO_EFFECT;
   const lama = D.range ? 0 : (K.lama || 0) + (M.lama || 0);
-  const cuori = Math.max(1, D.cuori + (M.salute || 0));
-  const full = Math.max(1, cuori + (tower ? 0 : FORMS[COMP[side].forma].bonus) - (K.text ? CAPO_COSTO : 0)),
+  const cuori = Math.max(MINIMO, D.cuori + (M.salute || 0));
+  const full = Math.max(MINIMO, cuori + (tower ? 0 : FORMS[COMP[side].forma].bonus) - (K.text ? CAPO_COSTO : 0)),
     hp = full + ((recruit && K.recluta) || 0); // le reclute escono sempre con tutta la salute
   const u: Unit = {
     id: S.units.length + 1,
@@ -96,8 +98,8 @@ function muster(side: Side, f: Recruit, at: Hex, recruit = false): Unit {
     hp,
     maxHp: hp,
     vel: D.vel + (D.vel ? (M.vel || 0) + (D.fermo && K.passiLento != null ? K.passiLento : K.passi || 0) : 0),
-    danno: Math.max(1, D.danno + (M.danno || 0)) + ((D.ruolo === 'tiro' && K.mira) || 0),
-    vicino: Math.max(1, (D.vicino || D.danno) + (M.danno || 0)),
+    danno: Math.max(MINIMO, D.danno + (M.danno || 0)) + ((D.ruolo === 'tiro' && K.mira) || 0),
+    vicino: Math.max(MINIMO, (D.vicino || D.danno) + (M.danno || 0)),
     lama,
     q: at.q,
     r: at.r,
@@ -183,7 +185,7 @@ export function startRound(n: number): void {
   for (const u of S.units)
     if (u.hp > 0 && burning(u)) {
       on.log(u.side, `Il fuoco brucia ${label(u)}.`);
-      hurt(u, 1, 100);
+      hurt(u, FUOCO, 100);
     }
   if (checkOver()) return;
   for (const u of S.units) {
@@ -192,7 +194,7 @@ export function startRound(n: number): void {
   }
   for (const side of ['A', 'B'] as const) {
     const t = towerOf(side);
-    for (const u of alive(side)) if (hexDist(u.q, u.r, t.q, t.r) === 1) heal(u, 1, 'La torre');
+    for (const u of alive(side)) if (hexDist(u.q, u.r, t.q, t.r) === 1) heal(u, CURA_TORRE, 'La torre');
     const { cura = 0, ogni = RECRUIT_EVERY } = capoOf(side);
     if (cura) for (const u of alive(side)) heal(u, cura, 'Il capo di Malta');
     if (n % ogni === 0) recruit(side, n / ogni - 1);
@@ -230,7 +232,7 @@ function recruit(side: Side, k: number): void {
     for (const a of alive(side)) {
       a.maxHp += rinforzo;
       a.hp += rinforzo;
-      on.float(a, '+1', 'heal');
+      on.float(a, `+${rinforzo}`, 'heal');
     }
 }
 const label = (u: Unit) => `<b>${u.tower ? 'Torre' : CREATURES[u.cre].name} (squadra ${u.side === 'A' ? 1 : 2})</b>`;
@@ -373,7 +375,7 @@ export function outcome(att: Unit, def: Unit): Outcome {
     ((far ? att.danno + post : closeHit(att) + att.lama + (A.assalto && ran ? A.assalto : 0)) +
       (Kc.impeto && ran ? Kc.impeto : 0)) *
     ((def.tower && A.torri) || 1);
-  if (Kd.scaglie && !def.tower && dist >= 3) dmg = Math.max(1, dmg - Kd.scaglie);
+  if (Kd.scaglie && !def.tower && dist >= 3) dmg = Math.max(MINIMO, dmg - Kd.scaglie);
   const o: Outcome = {
     dmg,
     far,
@@ -627,7 +629,7 @@ export function cast(u: Unit, bg: Tincture, tgt: SpellTarget) {
         .sort((a, b) => hexDist(tgt.q, tgt.r, b.q, b.r) - hexDist(tgt.q, tgt.r, a.q, a.r));
     for (const e of hit) {
       if (warded(e)) {
-        hurt(e, 1);
+        hurt(e, URTO);
         continue;
       }
       settle(e, shove(e, DIRS[tgt.dir!], spinta[i]));
@@ -636,7 +638,7 @@ export function cast(u: Unit, bg: Tincture, tgt: SpellTarget) {
   } else if (bg === 'nero') {
     const { danno, voragine } = SPELLS.nero,
       foe = other!;
-    hurt(foe, danno[i] >= 99 ? (C(foe).fermo ? 4 : foe.hp) : danno[i], 300);
+    hurt(foe, danno[i] === Infinity ? (C(foe).fermo ? SPELLS.nero.fermi : foe.hp) : danno[i], 300);
     if (foe.hp <= 0 && voragine[i]) {
       const c = S.map.cells.get(key(foe.q, foe.r))!;
       c.wall = 'voragine';
@@ -676,7 +678,7 @@ export function endMove(u: Unit): void {
   }
   if (u.hp > 0 && !u.tower && burning(u)) {
     on.log(u.side, `Il fuoco brucia ${label(u)}.`);
-    hurt(u, 1, 100);
+    hurt(u, FUOCO, 100);
     if (checkOver()) return;
   }
   Object.assign(u, { done: true, awake: false, rooted: false, rootedRound: 0 });

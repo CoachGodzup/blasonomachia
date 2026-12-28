@@ -28,13 +28,14 @@ import { wallAt } from './map.ts';
 import { SPELLS } from './spells.ts';
 import type { Hex, KnownSpell, Outcome, Pair, Plan, Side, SpellTarget, Step, Unit } from './types.ts';
 
+/* I pesi in questo file sono nella scala di salute e danni: 10 punti = un colpo leggero. */
 interface SpellChoice {
   m: KnownSpell;
   tgt: SpellTarget;
   score: number;
 }
 
-const worth = (u: Unit) => (u.tower ? 0 : 2 + u.danno + (u.done ? 0 : 1)); // togliere di mezzo chi deve ancora muovere vale di più
+const worth = (u: Unit) => (u.tower ? 0 : 20 + u.danno + (u.done ? 0 : 10)); // togliere di mezzo chi deve ancora muovere vale di più
 function stepsTo(goals: Hex[], fly = false) {
   const dist = new Map(goals.map(g => [key(g.q, g.r), 0]));
   let edge = goals.map((g): Pair => [g.q, g.r]);
@@ -59,26 +60,26 @@ function danger(u: Unit, q: number, r: number): number {
     neighbors(q, r).some(([a, b]) =>
       !inBoard(a, b) ? S.map.edge === 'vuoto' : !C(u).fly && wallAt(S.map, a, b) === 'acqua'
     );
-  return hit.reduce((n, e) => n + e.danno * (e.done ? 0.5 : 1), 0) + (wet ? 3 : 0);
+  return hit.reduce((n, e) => n + e.danno * (e.done ? 0.5 : 1), 0) + (wet ? 30 : 0);
 }
 function rate(u: Unit, e: Unit, o: Outcome, w: number): number {
   let s =
     o.lost * (e.tower ? 1.4 * w : 1) +
-    (o.kill ? (e.tower ? 1000 : worth(e)) : 0) -
+    (o.kill ? (e.tower ? 10000 : worth(e)) : 0) -
     o.ret -
     (o.ret >= u.hp ? worth(u) : 0) +
     (o.stun ? e.danno * (e.done ? 0.8 : 1.2) : 0);
   if (o.crash)
     s +=
       (o.crash.side === u.side ? -1.2 : 1) *
-      (URTO * (o.crash.tower ? 1.4 : 1) + (o.crash.hp <= URTO ? worth(o.crash) + (o.crash.tower ? 1000 : 0) : 0));
+      (URTO * (o.crash.tower ? 1.4 : 1) + (o.crash.hp <= URTO ? worth(o.crash) + (o.crash.tower ? 10000 : 0) : 0));
   for (const v of o.near) s += Math.min(o.blast, v.hp) + (v.hp <= o.blast ? worth(v) : 0);
-  if (o.mute) s += 0.5 * Math.min(2, alive(u.side).filter(a => !a.done).length - 1) * Math.min(1, closeHit(e) / 2);
+  if (o.mute) s += 5 * Math.min(2, alive(u.side).filter(a => !a.done).length - 1) * Math.min(1, closeHit(e) / 20);
   if (o.land && !o.kill) {
     const t = towerOf(u.side);
     s +=
-      0.15 * (hexDist(o.land.q, o.land.r, t.q, t.r) - hexDist(e.q, e.r, t.q, t.r)) +
-      0.3 *
+      1.5 * (hexDist(o.land.q, o.land.r, t.q, t.r) - hexDist(e.q, e.r, t.q, t.r)) +
+      3 *
         alive(u.side).filter(a => a !== u && !a.done && hexDist(a.q, a.r, o.land!.q, o.land!.r) <= (C(a).range || 1))
           .length;
   }
@@ -87,10 +88,10 @@ function rate(u: Unit, e: Unit, o: Outcome, w: number): number {
   return s;
 }
 export const FOCUS: Record<Side, number> = { A: 1, B: 1 };
-const MANA_VALE = 1.4; // quanto vale per l'IA un punto di mana: lancia solo se la magia rende più di così
+const MANA_VALE = 14; // quanto vale per l'IA un punto di mana: lancia solo se la magia rende più di così
 const hitGain = (e: Unit, d: number, w: number) => {
   const lost = Math.min(d, e.hp);
-  return lost * (e.tower ? 1.4 * w : 1) + (lost >= e.hp ? (e.tower ? 1000 : worth(e)) : 0);
+  return lost * (e.tower ? 1.4 * w : 1) + (lost >= e.hp ? (e.tower ? 10000 : worth(e)) : 0);
 };
 /* La magia che rende di più in questo momento, con il bersaglio, oppure null */
 function bestSpell(side: Side): SpellChoice | null {
@@ -139,7 +140,7 @@ function bestSpell(side: Side): SpellChoice | null {
           m,
           { q: c[0], r: c[1] },
           inside(cells, foes).reduce(
-            (n, e) => n + hitGain(e, SPELLS.rosso.danno[i], w) + (e.tower ? 0 : 0.35 * SPELLS.rosso.brucia[i]),
+            (n, e) => n + hitGain(e, SPELLS.rosso.danno[i], w) + (e.tower ? 0 : 3.5 * SPELLS.rosso.brucia[i]),
             0
           )
         );
@@ -150,7 +151,11 @@ function bestSpell(side: Side): SpellChoice | null {
           keep(
             m,
             { q: e.q, r: e.r },
-            hitGain(e, SPELLS.nero.danno[i] >= 99 ? (C(e).fermo ? 4 : e.hp) : SPELLS.nero.danno[i], w)
+            hitGain(
+              e,
+              SPELLS.nero.danno[i] === Infinity ? (C(e).fermo ? SPELLS.nero.fermi : e.hp) : SPELLS.nero.danno[i],
+              w
+            )
           );
       }
     else if (m.bg === 'verde')
@@ -198,7 +203,7 @@ function bestSpell(side: Side): SpellChoice | null {
                     : bump +
                       (bump >= v.hp ? worth(v) : 0) +
                       (o.crash ? (o.crash.side === side ? -1.2 : 1) * URTO : 0)) +
-                  0.12 * SPELLS.azzurro.spinta[i]
+                  1.2 * SPELLS.azzurro.spinta[i]
                 );
               }, 0)
             );
@@ -224,10 +229,10 @@ function randomPlan(side: Side): Plan | null {
 export function plan(side: Side): Plan | null {
   const d = DIFFICULTY[side] ?? 1;
   const foes = [...alive(sideOf(side)), towerOf(sideOf(side))],
-    bold = S.round > 3 ? 0.3 : 1;
+    bold = S.round > 3 ? 3 : 10;
   if (d < 1 && Math.random() < (1 - d) * 0.35) return randomPlan(side); // a difficoltà basse ogni tanto una mossa a caso
   let best = null as Plan | null;
-  const noise = () => (Math.random() * 2 - 1) * (1 - d) * 3; // rumore sul punteggio: una mossa buona, non sempre la migliore
+  const noise = () => (Math.random() * 2 - 1) * (1 - d) * 30; // rumore sul punteggio: una mossa buona, non sempre la migliore
   const by = new Map<Unit, number>(),
     keep = (p: Plan) => {
       p.score += noise();
@@ -253,15 +258,15 @@ export function plan(side: Side): Plan | null {
         if (shaken) e.hp -= tremor;
         const o = outcome(u, e);
         e.hp = hp;
-        keep({ u, dest: i, target: e, score: rate(u, e, o, FOCUS[side]) + stompGain - risk * 0.5 });
+        keep({ u, dest: i, target: e, score: rate(u, e, o, FOCUS[side]) + stompGain - risk * 5 });
       }
       const st = siteAt(i.q, i.r),
-        gain = st ? (st.cura ? Math.min(st.cura, u.maxHp - u.hp) * 0.6 : C(u).range ? 0.6 : 0) : 0;
+        gain = st ? (st.cura ? Math.min(st.cura, u.maxHp - u.hp) * 0.6 : C(u).range ? 6 : 0) : 0;
       keep({
         u,
         dest: i,
         target: null,
-        score: gain - 2 + (d0 - steps(i.q, i.r)) * 0.35 + stompGain - risk * bold - i.d * 0.01
+        score: gain - 20 + (d0 - steps(i.q, i.r)) * 3.5 + stompGain - risk * bold - i.d * 0.1
       });
       Object.assign(u, was);
     }
