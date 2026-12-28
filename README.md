@@ -28,6 +28,8 @@ npm install
 npm run dev        # gioco in locale, si aggiorna a ogni modifica
 npm run build      # controllo dei tipi e sito in dist/
 npm test           # costruisce il sito ed esegue tutti i test
+npm run check      # lint, Prettier e test unitari: parte da solo prima di ogni push
+npm run pr         # tutti i test, poi apre la PR verso develop
 npm run lint
 npm run balance    # simulatore del bilanciamento
 ```
@@ -75,12 +77,16 @@ tests/                           # test automatici (Node + Chrome)
 |---|---|
 | `tests/editor.test.mjs` | scelte nel popup, vantaggi dei colori, tutorial, regole dello scudo, scudi salvati in passato, tastiera, passaggio alla battaglia e ritorno |
 | `tests/golden.test.mjs` | 200 partite campione: ogni mossa, danno e riga del registro come prima |
-| `tests/rules.test.mjs` | le regole sul motore: spinte, acqua, magie, capi, torri, mappe, vittoria; partite intere nella pagina |
+| `tests/unit/*.test.mjs` | geometria della plancia, semi, colori delle figure, compagnie e avversari, tabelle di creature, magie e capi, scudi salvati o nei link |
+| `tests/rules.test.mjs` | le regole sul motore: spinte, acqua, magie, capi, torri, mappe, vittoria |
+| `tests/rules-page.test.mjs` | le regole viste dalla pagina: anteprime, fine mossa, una partita intera contro il computer |
 | `tests/battle.test.mjs` | la pagina della battaglia: movimento, scheda, due giocatori, magie, menu, impaginazione a 4 dimensioni, zoom, suoni, fine partita |
 | `tests/duo.test.mjs` | partite in due da capo a fondo, col mouse e col tocco: dall'editor allo scudo della squadra 2, alla vittoria, rivincita e ritorno |
 | `tests/mobile.test.mjs` | telefoni col tocco: bottoni e magie tutti raggiungibili, niente sopra la plancia, nessun popup di testo |
 | `tests/random.test.mjs` | centinaia di clic a caso su plancia, fuori, bottoni e tasti: nessun errore e partita sempre in uno stato possibile |
 | `tests/assets.test.mjs` | token, ricoloro, terreno, effetti, suoni, licenze e crediti |
+
+`npm run test:unit` esegue solo i test senza browser (unitari, regole, partite campione, asset): sono quelli che girano prima di ogni push.
 
 Il controllo statico è `npm run lint` (ESLint).
 
