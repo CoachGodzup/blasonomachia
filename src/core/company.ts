@@ -74,9 +74,7 @@ export function opponentFromSeed(seed: string): Company {
     return { bg, animal: take(TINTS.filter(t => t !== bg)), cre: take(beasts) };
   });
   const chiefs = (Object.keys(CAPI) as ChiefId[]).filter(
-    k =>
-      (!CAPI[k].mira || fields.some(f => CREATURES[f.cre].ruolo === 'tiro')) &&
-      (!CAPI[k].sfondamento || fields.some(f => CREATURES[f.cre].spinge))
+    k => !CAPI[k].mira || fields.some(f => CREATURES[f.cre].ruolo === 'tiro')
   );
   const d = DIFFICULTY.B ?? 1;
   const capo = d < 0.5 ? null : d >= 1 ? take(chiefs) : rnd() < 0.5 ? take(chiefs) : null; // il capo segue la difficoltà: mai a Facile, la metà a Normale, sempre a Difficile

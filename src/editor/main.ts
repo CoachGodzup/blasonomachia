@@ -17,7 +17,7 @@ import { $, closest } from '../shared/dom.ts';
 import { LOOKS, OLD_CREATURES, SHIELD_PATH, drawingOf } from '../shared/heraldry.ts';
 import { drawIcons, icon, type IconName } from '../shared/icons.ts';
 import { layoutOf } from '../shared/shield.ts';
-import { isBeast, isChief, isForm, isTincture } from '../shared/guards.ts';
+import { chiefFrom, isBeast, isChief, isForm, isTincture } from '../shared/guards.ts';
 import {
   SHIELD_2_KEY,
   SHIELD_KEY,
@@ -65,7 +65,6 @@ const chiefList = () => Object.keys(CAPI) as ChiefId[];
 const chiefFits = (k: ChiefId, fields: EditorField[]) => {
   const K = CAPI[k];
   if (K.mira) return fields.some(f => CREATURES[f.creature].ruolo === 'tiro');
-  if (K.sfondamento) return fields.some(f => CREATURES[f.creature].spinge);
   return true;
 };
 const chiefText = (k: ChiefId) => CAPI[k].text;
@@ -80,7 +79,7 @@ function statsOf(cre: BeastId, capo: ChiefId | null = null, tint: Tincture | nul
   );
   const base = Math.max(MINIMO, D.danno + (M.danno || 0));
   const danno = D.range ? base + (K.mira || 0) : base + (K.lama || 0) + (M.lama || 0);
-  const vel = D.vel + (D.vel ? (M.vel || 0) + (D.fermo && K.passiLento != null ? K.passiLento : K.passi || 0) : 0);
+  const vel = D.vel + (D.vel ? (M.vel || 0) + (K.passi || 0) : 0);
   return { danno, cuori, vel, range: D.range || 0 };
 }
 const colorText = (tint: Tincture | null, cre: BeastId) =>
@@ -553,7 +552,7 @@ function compactState(): SavedShield {
 function applyCompact(o: SavedShield | null): void {
   if (!o || !isForm(o.forma) || !Array.isArray(o.campi)) return;
   state.form = o.forma;
-  state.capo = isChief(o.capo) ? o.capo : null;
+  state.capo = chiefFrom(o.capo);
   state.seed = cleanSeed(o.seme) || null;
   state.house = typeof o.nome === 'string' ? o.nome.slice(0, 24) : '';
   active().forEach((f, i) => {

@@ -56,7 +56,7 @@ function danger(u: Unit, q: number, r: number): number {
     hit = foes.filter(e => hexDist(q, r, e.q, e.r) <= e.vel + (C(e).range || 1)); // chi è in un tempio, per l'IA, rischia un po' meno
   const wet =
     !C(u).fermo &&
-    hit.some(e => C(e).spinge) &&
+    hit.some(e => C(e).spinge || capoOf(e.side).spinta) &&
     neighbors(q, r).some(([a, b]) =>
       !inBoard(a, b) ? S.map.edge === 'vuoto' : !C(u).fly && wallAt(S.map, a, b) === 'acqua'
     );

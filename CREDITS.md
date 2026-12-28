@@ -95,11 +95,11 @@ In `assets/insegne/`, estratte con `tools/build-insegne.py` e convertite in PNG.
 | `api.png` | [Stemma di Genova I Impero Francese](https://commons.wikimedia.org/wiki/File:Stemma_di_Genova_I_Impero_Francese.svg) | Facquis | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | Estratta un'ape; contorno e tre toni nuovi |
 | `giglio.png` | [Stemma esempio 26-26](https://commons.wikimedia.org/wiki/File:Stemma_esempio_26-26.svg) | ashoppio | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | Estratto un giglio |
 | `spada.png` | [Vado Ligure-Stemma](https://commons.wikimedia.org/wiki/File:Vado_Ligure-Stemma.svg) | Ashoppio | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | Estratte le due spade decussate del capo |
-| `corona.png` | [Vespolate-Stemma](https://commons.wikimedia.org/wiki/File:Vespolate-Stemma.svg) | CoachGodzup | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | Estratta la corona muraria |
 | `cannone.png` | [Coat of Arms of the 1st-30 Field Artillery Battalion](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_the_1st-30_Field_Artillery_Battalion.svg) | Heralder | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | Estratto il cannone |
 | `arco.png` | [Stemma esempio 26-50](https://commons.wikimedia.org/wiki/File:Stemma_esempio_26-50.svg) | ashoppio | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | Estratto l'arco del capo; contorno e due toni d'oro del gioco |
+| `ariete.png` | [Shield of the Royal Veterinary College, University of London](https://commons.wikimedia.org/wiki/File:Shield_of_the_Royal_Veterinary_College,_University_of_London.svg) | ET72 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | Estratta la sola testa d'ariete; vello ricolorato d'oro, corna e occhi al naturale |
 
-La croce di Malta è disegnata per il gioco; l'aquila è quella del bestiario.
+La croce di Malta e la luna d'argento del capo di luna (`luna.png`) sono disegnati per il gioco; l'idea dei tre dischi viene dal [blasone Berlier de Vauplane](https://commons.wikimedia.org/wiki/File:Blason_famille_fr_Berlier_de_Vauplane.svg) di Jpgibert (CC BY 4.0); l'aquila è quella del bestiario.
 
 ## Cornici, pulsanti e icone — Kenney
 

@@ -102,22 +102,14 @@ test('bordo: nel vuoto si cade, contro il muro si perde 10', () => {
   }
 });
 
-test('reclute a salute piena; con la corona tutte le pedine guadagnano più salute massima a ogni recluta', () => {
-  g.COMP.A = g.company('a', 'bipartito', ['leone', 'leone'].map(f), 'corona');
+test('le reclute escono a salute piena', () => {
+  g.COMP.A = g.company('a', 'bipartito', ['leone', 'leone'].map(f));
   g.COMP.B = g.company('b', 'bipartito', ['leone', 'leone'].map(f));
   g.newGame('classico');
   g.startRound(1);
-  const before = g.alive('A').map(u => u.maxHp);
   g.startRound(3);
   const r = g.alive('A').at(-1);
   assert.ok(r.recruit && r.hp === r.maxHp);
-  assert.deepEqual(
-    g
-      .alive('A')
-      .slice(0, before.length)
-      .map(u => [u.maxHp, u.hp]),
-    before.map(h => [h + g.CAPI.corona.rinforzo, h + g.CAPI.corona.rinforzo])
-  );
 });
 
 test('tempio: chi ci sta a inizio round recupera 20; torre di guardia: +10 danni a chi tira da lì', () => {
@@ -185,43 +177,30 @@ test("capo d'aquila: più passi a tutti, giganti compresi, mai alla torre", () =
   const vel = cre => g.alive('A').find(u => u.cre === cre).vel;
   assert.equal(vel('leone'), g.CREATURES.leone.vel + g.CAPI.aquila.passi);
   assert.equal(g.CREATURES.gigante.vel, 2);
-  assert.equal(g.CAPI.aquila.passiLento, 2);
-  assert.equal(vel('gigante'), g.CREATURES.gigante.vel + g.CAPI.aquila.passiLento);
+  assert.equal(vel('gigante'), g.CREATURES.gigante.vel + g.CAPI.aquila.passi);
   assert.equal(g.towerOf('A').vel, 0, 'la torre non si muove');
   const d = duel('cinghiale', [2, 4], 'gigante', [3, 4]);
   g.COMP.A.capo = 'aquila';
   assert.equal(g.outcome(d.u, d.e).land, null, 'il gigante resta fermo: il capo non lo fa spostare');
 });
 
-test('nuovi capi: impeto, zanne, sfondamento, preda e scaglie', () => {
-  let d = duel('angelo', [3, 4], 'leone', [4, 4]);
-  g.COMP.A.capo = 'leone';
-  d.u.moved = 1;
-  assert.equal(g.outcome(d.u, d.e).dmg, 10);
-  d.u.moved = 2;
-  assert.equal(g.outcome(d.u, d.e).dmg, 20, 'Impeto: +10 dopo almeno 2 passi');
-  assert.equal(g.outcome(d.u, d.e).ret, 20, 'Impeto non vale in risposta');
-
-  d = duel('leone', [3, 4], 'cinghiale', [4, 4]);
-  g.COMP.B.capo = 'cinghiale';
-  assert.equal(g.outcome(d.u, d.e).ret, 20, 'Zanne: la risposta del cinghiale fa +10');
-
-  d = duel('cinghiale', [2, 4], 'leone', [3, 4]);
-  g.COMP.A.capo = 'gigante';
-  assert.deepEqual(g.outcome(d.u, d.e).land, { q: 5, r: 4 }, 'Sfondamento: spinta di 2 invece di 1');
+test('capi: spinta e preda', () => {
+  let d = duel('cinghiale', [2, 4], 'leone', [3, 4]);
+  g.COMP.A.capo = 'spinta';
+  assert.deepEqual(g.outcome(d.u, d.e).land, { q: 5, r: 4 }, 'chi spinge già spinge di 2');
+  d = duel('leone', [2, 4], 'leone', [3, 4]);
+  g.COMP.A.capo = 'spinta';
+  assert.deepEqual(g.outcome(d.u, d.e).land, { q: 4, r: 4 }, 'chi non spinge ora spinge di 1');
+  d = duel('leone', [2, 4], 'gigante', [3, 4]);
+  g.COMP.A.capo = 'spinta';
+  assert.equal(g.outcome(d.u, d.e).land, null, 'il gigante non si sposta comunque');
 
   d = duel('leone', [3, 4], 'leone', [4, 4]);
-  g.COMP.A.capo = 'lupo';
+  g.COMP.A.capo = 'luna';
   d.u.hp = 20;
   d.e.hp = 20;
   g.attack(d.u, d.e);
-  assert.deepEqual([d.e.hp, d.u.hp], [0, 30], 'Preda: chi abbatte recupera 10 di salute');
-
-  d = duel('arciere', [2, 4], 'leone', [6, 4]);
-  g.COMP.B.capo = 'viverna';
-  assert.equal(g.outcome(d.u, d.e).dmg, 10, 'Scaglie: da 4 esagoni −10 danni');
-  Object.assign(d.e, { q: 4, r: 4 });
-  assert.equal(g.outcome(d.u, d.e).dmg, 20, 'da 2 esagoni nessun malus');
+  assert.deepEqual([d.e.hp, d.u.hp], [0, 30], 'Luna: chi abbatte recupera 10 di salute');
 });
 
 test('gigante: terremoto quando si muove, una volta per turno, e non si torna indietro', () => {

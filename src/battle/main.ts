@@ -64,7 +64,7 @@ import { play as sound } from '../shared/audio.ts';
 import { CHIEF_LOOKS, badge } from '../shared/chief.ts';
 import { $, closest, esc } from '../shared/dom.ts';
 import { LOOKS, OLD_CREATURES, SHIELD_PATH, drawingOf } from '../shared/heraldry.ts';
-import { isBeast, isChief, isForm, isTincture } from '../shared/guards.ts';
+import { chiefFrom, isBeast, isForm, isTincture } from '../shared/guards.ts';
 import { drawIcons, icon, type IconName } from '../shared/icons.ts';
 import {
   SHIELD_2_KEY,
@@ -220,7 +220,7 @@ function applyShield(o: SavedShield | null, side: Side = 'A'): boolean {
         : 'Casa ' + raw,
     o.forma,
     fields,
-    isChief(o.capo) ? o.capo : null
+    chiefFrom(o.capo)
   );
   seeds[side] =
     String(o.seme || '')

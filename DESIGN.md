@@ -50,22 +50,18 @@ La fascia in cima allo scudo, facoltativa e una sola per casata. Costa sempre **
 
 | Capo | Vantaggio |
 |---|---|
-| Spada | +10 danni a chi colpisce da vicino (non quando risponde), aquile comprese |
-| Aquila | +4 passi a tutti; ai giganti +2 |
-| Malta | a inizio round ogni pedina ferita recupera 20 di salute |
+| Spada | +10 danni a chi colpisce da vicino (non quando risponde) |
+| Aquila | +3 passi a tutti |
+| Ospedaliere | a inizio round ogni pedina ferita recupera 20 di salute |
 | Cannone | chi attacca fa 10 danni anche ai nemici accanto al bersaglio |
 | Api | una recluta ogni 2 round invece di 3, con 10 di salute in più |
-| Corona | a ogni recluta tutte le pedine guadagnano +20 di salute massima |
 | Arco | +10 danni a chi tira |
 | Giglio | +1 mana a round |
-| Leone | Impeto: +10 danni a chi colpisce dopo almeno 2 passi (non in risposta) |
-| Cinghiale | Zanne: +10 danni a chi risponde a un attacco |
-| Gigante | Sfondamento: le spinte dei tuoi attacchi arrivano 1 esagono più in là |
-| Lupo | Preda: chi abbatte un nemico attaccandolo recupera 10 di salute |
-| Viverna | Scaglie: i tiri da 3 esagoni o più fanno 10 danni in meno |
+| Spinta | chi colpisce da vicino spinge di 1 esagono in più |
+| Luna | chi abbatte un nemico attaccandolo recupera 10 di salute |
 
-- Negli scudi a caso l'arco arriva solo a chi ha un tiratore, lo sfondamento solo a chi ha una figura che spinge.
-- Leone, Cinghiale, Gigante, Lupo e Viverna usano il token del bestiario come insegna; gli altri hanno un'insegna propria.
+- Negli scudi a caso l'arco arriva solo a chi ha un tiratore.
+- L'Aquila usa il token del bestiario come insegna; gli altri hanno un'insegna propria.
 
 ### Il seme dello scudo
 

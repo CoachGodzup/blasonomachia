@@ -97,7 +97,7 @@ function muster(side: Side, f: Recruit, at: Hex, recruit = false): Unit {
     recruit,
     hp,
     maxHp: hp,
-    vel: D.vel + (D.vel ? (M.vel || 0) + (D.fermo && K.passiLento != null ? K.passiLento : K.passi || 0) : 0),
+    vel: D.vel + (D.vel ? (M.vel || 0) + (K.passi || 0) : 0),
     danno: Math.max(MINIMO, D.danno + (M.danno || 0)) + ((D.ruolo === 'tiro' && K.mira) || 0),
     vicino: Math.max(MINIMO, (D.vicino || D.danno) + (M.danno || 0)),
     lama,
@@ -196,7 +196,7 @@ export function startRound(n: number): void {
     const t = towerOf(side);
     for (const u of alive(side)) if (hexDist(u.q, u.r, t.q, t.r) === 1) heal(u, CURA_TORRE, 'La torre');
     const { cura = 0, ogni = RECRUIT_EVERY } = capoOf(side);
-    if (cura) for (const u of alive(side)) heal(u, cura, 'Il capo di Malta');
+    if (cura) for (const u of alive(side)) heal(u, cura, 'Il capo di ospedaliere');
     if (n % ogni === 0) recruit(side, n / ogni - 1);
   }
   for (const side of [S.first, sideOf(S.first)]) {
@@ -227,13 +227,6 @@ function recruit(side: Side, k: number): void {
   u.novice = true;
   on.fx(u, 'cura');
   on.log(side, `Dalla torre esce una recluta: ${label(u)}, ${hearts(u.hp)}. Per questo round è al riparo.`);
-  const { rinforzo } = capoOf(side);
-  if (rinforzo)
-    for (const a of alive(side)) {
-      a.maxHp += rinforzo;
-      a.hp += rinforzo;
-      on.float(a, `+${rinforzo}`, 'heal');
-    }
 }
 const label = (u: Unit) => `<b>${u.tower ? 'Torre' : CREATURES[u.cre].name} (squadra ${u.side === 'A' ? 1 : 2})</b>`;
 
@@ -368,14 +361,11 @@ export function outcome(att: Unit, def: Unit): Outcome {
     dist = hexDist(att.q, att.r, def.q, def.r),
     far = dist > 1,
     ran = att.moved >= 2;
-  const Kc = capoOf(att.side),
-    Kd = capoOf(def.side);
+  const Kc = capoOf(att.side);
   const post = (far && siteAt(att.q, att.r)?.mira) || 0;
-  let dmg =
-    ((far ? att.danno + post : closeHit(att) + att.lama + (A.assalto && ran ? A.assalto : 0)) +
-      (Kc.impeto && ran ? Kc.impeto : 0)) *
+  const dmg =
+    (far ? att.danno + post : closeHit(att) + att.lama + (A.assalto && ran ? A.assalto : 0)) *
     ((def.tower && A.torri) || 1);
-  if (Kd.scaglie && !def.tower && dist >= 3) dmg = Math.max(MINIMO, dmg - Kd.scaglie);
   const o: Outcome = {
     dmg,
     far,
@@ -402,10 +392,11 @@ export function outcome(att: Unit, def: Unit): Outcome {
   } // sotto la cupola non succede niente
   let hp = def.hp - dmg;
   if (hp > 0 && !far && !C(def).fermo) {
-    if (A.spinge && (!A.rincorsa || ran)) {
+    const push = (A.spinge && (!A.rincorsa || ran) ? A.spinge : 0) + (Kc.spinta || 0);
+    if (push) {
       const a = toCube(att.q, att.r),
         d = toCube(def.q, def.r);
-      Object.assign(o, shove(def, { x: d.x - a.x, y: d.y - a.y, z: d.z - a.z }, A.spinge + (Kc.sfondamento || 0)));
+      Object.assign(o, shove(def, { x: d.x - a.x, y: d.y - a.y, z: d.z - a.z }, push));
       if (o.rock || o.crash) hp -= URTO;
     }
   }
@@ -427,7 +418,7 @@ export function outcome(att: Unit, def: Unit): Outcome {
     !def.answered &&
     hexDist(att.q, att.r, at.q, at.r) === 1
   )
-    o.ret = closeHit(def) + (Kd.zanne || 0);
+    o.ret = closeHit(def);
   return o;
 }
 
@@ -509,7 +500,7 @@ export function attack(att: Unit, def: Unit): Outcome {
   settle(def, o);
   const { preda } = capoOf(att.side),
     { fugge } = C(att);
-  if (o.kill && att.hp > 0 && preda) heal(att, preda, 'Il capo del lupo');
+  if (o.kill && att.hp > 0 && preda) heal(att, preda, 'Il capo di luna');
   if (o.near.length) {
     on.log(att.side, '&nbsp;&nbsp;↳ <b>Scoppio</b>');
     for (const e of o.near) if (e.hp > 0) hurt(e, o.blast, 320);
