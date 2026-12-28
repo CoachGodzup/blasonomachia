@@ -111,7 +111,7 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
   fuciliere: {
     name: 'Fuciliere',
     ruolo: 'tiro',
-    cuori: 30,
+    cuori: 40,
     danno: 40,
     vicino: 10,
     vel: 2,

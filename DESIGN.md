@@ -85,7 +85,7 @@ Every unit always strikes at full strength, even when wounded. Health and damage
 | **Wyvern** (*viverna*) | Flying | 40 | 10 | 6 | 2 | Stone gaze: whoever is hit turns to stone, does not answer and loses the next move, never two in a row. |
 | **Archer** (*arciere*) | Shooter | 30 | 30 | 2 | 4 | Shoots without an answer. Up close it deals 10 damage. |
 | **Centaur** (*centauro*) | Shooter | 60 | 10 | 5 | 3 | Shoots without an answer, and runs. |
-| **Fusilier** (*fuciliere*) | Shooter | 30 | 40 | 2 | 3 | After every attack it skips a round to reload. Up close it deals 10 damage. |
+| **Fusilier** (*fuciliere*) | Shooter | 40 | 40 | 2 | 3 | After every attack it skips a round to reload. Up close it deals 10 damage. |
 
 - Every creature has a different job, chosen by the author of the game: the numbers can be adjusted, the job cannot. There are no bonuses between roles.
 - **Drawings outside the game**: footman and knight are ready to become alternative looks for boar and horse. Wolf, serpent and tree are set aside. Shields saved with the earlier creatures still open.
