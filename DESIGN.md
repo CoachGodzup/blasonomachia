@@ -21,7 +21,7 @@ Before adding a rule: can you read it on the shield? If not, it does not go in.
 
 | Form | Units | Spells | Health |
 |---|---|---|---|
-| Plain (*semplice*) | 3 identical figures: 6 units | 1, of strength 3 | +20 per unit |
+| Plain (*semplice*) | one large figure, worth 3 identical ones: 6 units | 1, of strength 3 | +20 per unit |
 | Parted in two (*bipartito*) | 2 + 2 figures: 8 units | 2, of strength 2 | – |
 | Quartered (*quadripartito*) | 4 different figures: 8 units | 4, of strength 1 | – |
 

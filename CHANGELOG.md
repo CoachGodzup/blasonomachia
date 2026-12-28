@@ -4,6 +4,10 @@ What went into each version, newest first. The game text is in Italian for now, 
 
 ## Unreleased
 
+### Changed
+
+- **Plain shield**: a single large figure instead of three. It still fields 6 units.
+
 ### Fixed
 
 - The button back to the entrance page, in the shield editor, was too narrow for its text.

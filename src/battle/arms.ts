@@ -26,7 +26,9 @@ export function armsSvg(side: Side, id: string): string {
     ${beasts
       .map(([x, y, z], k) => {
         const f = fields[Math.floor(k / per)];
-        return `<image href="${tokenUrl(drawingOf(f.cre, f.donna), f.animal)}" x="${x - z / 2}" y="${y - z / 2}" width="${z}" height="${z}"/>`;
+        // the single large figure of the plain shield is the vector drawing
+        const href = (beasts.length === 1 ? tokenSvgUrl : tokenUrl)(drawingOf(f.cre, f.donna), f.animal);
+        return `<image preserveAspectRatio="none" href="${href}" x="${x - z / 2}" y="${y - z / 2}" width="${z}" height="${z}"/>`;
       })
       .join('')}<path d="${layout.cut}" stroke="#3a2a12" stroke-width="5"/>${K ? band(K) : ''}</g>
     <path d="${SHIELD_PATH}" fill="none" stroke="#3a2a12" stroke-width="22"/><path d="${SHIELD_PATH}" fill="none" stroke="#e9b93c" stroke-width="12"/>`;
@@ -45,11 +47,7 @@ export function achievementSvg(side: Side): string {
   const shield = 'M230 556 H734 V800 C734 965 610 1085 482 1138 C354 1085 230 965 230 800 Z';
   const spots = (
     {
-      1: [
-        [362, 695, 200],
-        [602, 695, 200],
-        [482, 915, 240]
-      ],
+      1: [[482, 805, 410]],
       2: [
         [362, 695, 190],
         [372, 905, 170],

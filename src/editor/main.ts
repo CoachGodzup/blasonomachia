@@ -98,7 +98,7 @@ const swayOf = (tint: TokenTint): Sway[] => {
 };
 
 const FORMS = {
-  semplice: { ...RULES_FORMS.semplice, label: 'Un campo, 3 figure uguali (6 pedine) e una magia forte' },
+  semplice: { ...RULES_FORMS.semplice, label: 'Un campo, una figura (6 pedine) e una magia forte' },
   bipartito: { ...RULES_FORMS.bipartito, label: 'Due campi, 2 figure ciascuno (4 pedine) e due magie' },
   quadripartito: { ...RULES_FORMS.quadripartito, label: 'Quattro campi, 1 figura ciascuno (2 pedine) e quattro magie' }
 };
@@ -196,7 +196,7 @@ function renderShield(stamp: number | 'all' = -1): void {
     const inner = beasts
       .map(
         ([bx, by, size]) =>
-          `<image class="beast" preserveAspectRatio="none" data-hd="${tokenSvgUrl(drawn(fl), tint)}" href="${tokenHref(drawn(fl), tint)}" x="${bx - size / 2}" y="${by - size / 2}" width="${size}" height="${size}"/>`
+          `<image class="beast" preserveAspectRatio="none" data-hd="${tokenSvgUrl(drawn(fl), tint)}" href="${(beasts.length === 1 ? tokenSvgUrl : tokenHref)(drawn(fl), tint)}" x="${bx - size / 2}" y="${by - size / 2}" width="${size}" height="${size}"/>`
       )
       .join('');
     fields += `<g class="field${stamp === i || stamp === 'all' ? ' stamp' : ''}" data-i="${i}" style="--n:${i}" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="${open === i}"

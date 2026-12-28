@@ -64,11 +64,11 @@ test('sfondo e animale non hanno mai lo stesso colore', async () => {
   await done(p);
 });
 
-test("sullo scudo c'è una figura per ogni truppa", async () => {
+test("sullo scudo c'è una figura per ogni truppa, una sola grande se lo scudo è semplice", async () => {
   const p = await editor();
   await p.key('Escape');
   for (const [form, n] of [
-    ['semplice', 3],
+    ['semplice', 1],
     ['bipartito', 4],
     ['quadripartito', 4]
   ]) {
