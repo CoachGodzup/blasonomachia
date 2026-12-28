@@ -17,7 +17,7 @@ Vale per l'IA, non per le persone: l'IA sfrutta poco le difese, quindi i valori 
 | Leone | 48,3 | 43,5 |
 | Cinghiale | 56,8 | 50,8 |
 | Cavallo | 45,8 | 39,3 |
-| Gigante | 71,4 | 77,4 |
+| Gigante | 62,1 | 75,3 |
 | Aquila | 54,3 | 64,8 |
 | Grifone | 33,8 | 28 |
 | Angelo | 50 | 35,3 |
@@ -91,7 +91,7 @@ Dalla prova sulle creature (4400 partite):
 
 ## Cosa resta fuori obiettivo
 
-- **Gigante** più forte di tutti (71,4 in squadra, 77,4 in tre; misure del 28 dicembre 2026, 1000 partite, senza più eccezioni su colori e Abisso). Va bene così: qualche combinazione più forte delle altre è voluta.
+- **Gigante** ancora molto forte (62,1 in squadra, 75,3 in tre, 85 in tre col capo d'aquila; misure del 28 dicembre 2026, con 40 di salute e senza più eccezioni su colori e Abisso). Tre giganti contro uno scudo intero di un colore: 76 contro il Bosco Vivo, 80 contro l'Abisso, da 72 a 85 contro gli altri. Giocate dal computer, le due magie non bastano a fermarli. Va bene così: qualche combinazione più forte delle altre è voluta.
 - **Grifone** (33,8), **Fuciliere** (32,4) e **Arciere** (37,8) deboli. Sullo scudo semplice l'Aquila sale a 64,8.
 - **Capi**: la Luna è la più debole in media (34); Cannone (39,8) e Api (40,3) al limite.
 - **Colori**: Nero sopra (56,6).

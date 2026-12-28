@@ -244,12 +244,12 @@ test('colori della figura: ±10 su danno e salute, più o meno passi, minimo 10 
   assert.deepEqual(stat(one('leone', 'azzurro')), [40, 10, 10, 6, 0]);
   assert.deepEqual(stat(one('leone', 'argento')), [30, 20, 20, 6, 0]);
   assert.deepEqual(stat(one('cinghiale', 'verde')), [70, 10, 10, 5, 0], 'il danno non scende sotto 10');
-  assert.deepEqual(stat(one('gigante', 'oro')), [60, 30, 30, 1, 0], 'almeno un passo');
-  assert.deepEqual(stat(one('gigante', 'nero')), [40, 40, 40, 1, 0]);
-  assert.deepEqual(stat(one('gigante', 'rosso')), [40, 30, 30, 2, 10]);
-  assert.deepEqual(stat(one('gigante', 'verde')), [60, 20, 20, 2, 0]);
-  assert.deepEqual(stat(one('gigante', 'azzurro')), [50, 20, 20, 4, 0]);
-  assert.deepEqual(stat(one('gigante', 'argento')), [40, 30, 30, 4, 0]);
+  assert.deepEqual(stat(one('gigante', 'oro')), [50, 30, 30, 1, 0], 'almeno un passo');
+  assert.deepEqual(stat(one('gigante', 'nero')), [30, 40, 40, 1, 0]);
+  assert.deepEqual(stat(one('gigante', 'rosso')), [30, 30, 30, 2, 10]);
+  assert.deepEqual(stat(one('gigante', 'verde')), [50, 20, 20, 2, 0]);
+  assert.deepEqual(stat(one('gigante', 'azzurro')), [40, 20, 20, 4, 0]);
+  assert.deepEqual(stat(one('gigante', 'argento')), [30, 30, 30, 4, 0]);
 });
 
 test('ogni figura mette in campo due pedine: otto a testa, sei con lo scudo semplice', () => {

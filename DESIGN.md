@@ -76,7 +76,7 @@ Ogni pedina colpisce sempre a piena forza, anche ferita. Salute e danno sono mul
 | **Leone** | Terra | 40 | 20 | 4 | – | Assalto: +10 danni se prima fa almeno 2 passi. |
 | **Cinghiale** | Terra | 60 | 10 | 5 | – | Spinta: sposta di 1 chi colpisce. |
 | **Cavallo** | Terra | 40 | 20 | 4 | – | Carica: se prima fa almeno 2 passi, spinge di 1. |
-| **Gigante** | Terra | 50 | 30 | 2 | – | Spinge di 2 chi colpisce, nessuno può spostarlo. Terremoto: quando si muove, i nemici accanto all'arrivo perdono 10 e gli alberi lì accanto sono sradicati. |
+| **Gigante** | Terra | 40 | 30 | 2 | – | Spinge di 2 chi colpisce, nessuno può spostarlo. Terremoto: quando si muove, i nemici accanto all'arrivo perdono 10 e gli alberi lì accanto sono sradicati. |
 | **Aquila** | Volo | 40 | 10 | 6 | – | Mordi e fuggi: chi è colpito non risponde più a nessuno per il round; dopo il colpo ha almeno 3 passi per scappare. Danno doppio alle torri. |
 | **Grifone** | Volo | 30 | 20 | 4 | – | Artigli: spinge di 1 chi colpisce. |
 | **Angelo** | Volo | 70 | 10 | 4 | – | Benedizione: a fine mossa ridà 10 di salute al vicino più ferito. |
