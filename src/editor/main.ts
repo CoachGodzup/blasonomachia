@@ -11,7 +11,7 @@ import { hashSeed, mulberry32 } from '../core/random.ts';
 import { SPELLS } from '../core/spells.ts';
 import { stepsOf, tintFor } from '../core/tinctures.ts';
 import type { BeastId, ChiefId, ChiefSpec, CreatureId, FormId, Tincture, TinctureEffect } from '../core/types.ts';
-import { tokenHdUrl, tokenUrl, type Drawing, type TokenTint } from '../shared/assets.ts';
+import { tokenSvgUrl, tokenUrl, type Drawing, type TokenTint } from '../shared/assets.ts';
 import { initAudio } from '../shared/audio.ts';
 import { CHIEF_LOOKS, badge, band } from '../shared/chief.ts';
 import { $, closest } from '../shared/dom.ts';
@@ -148,11 +148,11 @@ function normalize() {
   });
 }
 
-/* ---------- Token grandi: si parte da quelli piccoli e si passa all'alta risoluzione quando è caricata ---------- */
+/* ---------- Token grandi: si parte dai PNG piccoli e si passa al disegno vettoriale quando è caricato ---------- */
 const hdReady = new Set<string>();
 const drawn = (f: EditorField, cre: BeastId = f.creature) => drawingOf(cre, f.donna);
 function tokenHref(creature: Drawing, tint: TokenTint): string {
-  const url = tokenHdUrl(creature, tint);
+  const url = tokenSvgUrl(creature, tint);
   if (hdReady.has(url)) return url;
   const img = new Image();
   img.onload = () => {
@@ -196,7 +196,7 @@ function renderShield(stamp: number | 'all' = -1): void {
     const inner = beasts
       .map(
         ([bx, by, size]) =>
-          `<image class="beast" data-hd="${tokenHdUrl(drawn(fl), tint)}" href="${tokenHref(drawn(fl), tint)}" x="${bx - size / 2}" y="${by - size / 2}" width="${size}" height="${size}"/>`
+          `<image class="beast" preserveAspectRatio="none" data-hd="${tokenSvgUrl(drawn(fl), tint)}" href="${tokenHref(drawn(fl), tint)}" x="${bx - size / 2}" y="${by - size / 2}" width="${size}" height="${size}"/>`
       )
       .join('');
     fields += `<g class="field${stamp === i || stamp === 'all' ? ' stamp' : ''}" data-i="${i}" style="--n:${i}" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="${open === i}"

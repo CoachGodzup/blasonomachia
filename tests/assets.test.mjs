@@ -36,6 +36,19 @@ test('126 token in entrambe le risoluzioni', () => {
     );
 });
 
+test('ogni token grande ha il suo vettoriale, che il browser sa aprire e scalare', () => {
+  const drawings = readdirSync(at('assets/tokens-hd'))
+    .filter(f => f.endsWith('.png'))
+    .map(f => f.replace('.png', '.svg'))
+    .sort();
+  assert.deepEqual(readdirSync(at('assets/tokens-svg')).sort(), drawings);
+  for (const file of drawings) {
+    const svg = read('assets/tokens-svg/' + file);
+    assert.match(svg.match(/<svg\b[^>]*>/)[0], /viewBox=/, file);
+    assert.doesNotMatch(svg, /\s(inkscape|sodipodi):/, `${file}: namespace di Inkscape`);
+  }
+});
+
 test("la scenografia ha tutte le rocce e i terreni che usa, e nient'altro", () => {
   const scenery = JSON.parse(read('assets/kenney/scenery.json'));
   assert.deepEqual(Object.keys(scenery).sort(), [
