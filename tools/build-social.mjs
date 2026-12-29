@@ -8,27 +8,63 @@ const path = p => fileURLToPath(new URL('../' + p, import.meta.url));
 const pack = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 const field = (cre, animale, sfondo) => ({ cre, animale, nat: false, sfondo });
 const shield = (nome, campi) => pack({ forma: campi.length === 2 ? 'bipartito' : 'quadripartito', nome, campi });
-const ours = shield('Uno', [field('leone', 'oro', 'rosso'), field('grifone', 'rosso', 'oro')]);
+const ours = shield('Uno', [field('cinghiale', 'oro', 'rosso'), field('grifone', 'rosso', 'oro')]);
 const theirs = shield('Due', [
   field('cavallo', 'argento', 'verde'),
   field('centauro', 'argento', 'azzurro'),
   field('fuciliere', 'nero', 'argento'),
   field('viverna', 'nero', 'oro')
 ]);
+/* La scena sul Lago dell'Isola (seme lago2): un cinghiale sta per spingere un cavallo in acqua, due grifoni si sono
+   ritirati sull'isola, gli altri tengono le rive e le torri di guardia. Una coppia [q, r] per pedina, nell'ordine dei campi. */
+const SCENE = {
+  A: [
+    [0, 3],
+    [3, 2],
+    [2, 6],
+    [0, 1],
+    [3, 4],
+    [4, 4],
+    [1, 6],
+    [3, 6]
+  ],
+  B: [
+    [1, 3],
+    [5, 2],
+    [6, 3],
+    [6, 5],
+    [6, 2],
+    [4, 6],
+    [6, 1],
+    [6, 6]
+  ]
+};
 const BOARD = path('dist/_social-board.png');
 
 const chrome = await launch();
 try {
   const battle = await chrome.newPage({ width: 1440, height: 900 });
-  await battle.goto(pageUrl('battle.html', `#stemma=${ours}&stemma2=${theirs}&seed=classico`));
+  // in due (due=1): il computer non muove mentre si prepara la scena
+  await battle.goto(pageUrl('battle.html', `#stemma=${ours}&stemma2=${theirs}&seed=lago2&due=1`));
   await battle.key('Escape');
-  await new Promise(r => setTimeout(r, 1500));
+  await new Promise(r => setTimeout(r, 800));
+  await battle.eval(scene => {
+    const G = window.blasonomachia.rules;
+    for (const side of ['A', 'B']) G.alive(side).forEach((u, i) => ([u.q, u.r] = scene[side][i]));
+    G.S.turn = 'A';
+  }, SCENE);
+  await battle.key('Escape'); // ridisegna
+  await new Promise(r => setTimeout(r, 500));
+  const hex = ([q, r]) => `.hex[data-q="${q}"][data-r="${r}"]`;
+  await battle.click(hex(SCENE.A[0]));
+  await battle.hover(hex(SCENE.B[0]));
+  await new Promise(r => setTimeout(r, 1000));
   await battle.screenshot(BOARD);
   const board = await battle.eval(() => {
     // il rettangolo che contiene gli esagoni, con un filo di margine: la plancia intera ha anche i bottoni dello zoom
     const hex = [...document.querySelectorAll('.hex')].map(h => h.getBoundingClientRect()),
       x = Math.min(...hex.map(r => r.left)) - 8,
-      y = Math.min(...hex.map(r => r.top)) - 12;
+      y = Math.min(...hex.map(r => r.top)) - 24;
     return { x, y, w: Math.max(...hex.map(r => r.right)) + 8 - x, h: Math.max(...hex.map(r => r.bottom)) + 8 - y };
   });
   await battle.close();

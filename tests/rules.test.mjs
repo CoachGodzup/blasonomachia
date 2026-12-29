@@ -137,7 +137,7 @@ test('aquila: contro le torri fa il suo danno, senza bonus', () => {
 
 test('gli oggetti in più della plancia (tools/build-scenery-campioni.py) ci sono tutti', () => {
   const scenery = JSON.parse(readFileSync(new URL('../assets/kenney/scenery-campioni.json', import.meta.url), 'utf8'));
-  assert.deepEqual(Object.keys(scenery).sort(), ['cactus', 'cipresso', 'cristallo', 'pino', 'tempio', 'vedetta']);
+  assert.deepEqual(Object.keys(scenery).sort(), ['cactus', 'cristallo']);
 });
 
 test('acqua: chi cammina è eliminato, chi vola si ferma sulla riva', () => {
@@ -389,10 +389,10 @@ test('mappe: giuste per le due squadre, tutte percorribili, uguali a parità di 
     types.add(m.type);
     for (const c of m.cells.values()) {
       const t = at(...twin(c.q, c.r));
-      assert.deepEqual([t.tile, t.wall, t.span, t.road], [c.tile, c.wall, c.span, c.road], where);
+      assert.deepEqual([t.tile, t.wall, t.road], [c.tile, c.wall, c.road], where);
       if (c.q < 2 || twin(c.q, c.r)[0] < 2) assert.equal(c.wall, null, where + ': schieramento occupato');
-      if (c.road || c.span) assert.equal(c.wall, null, where + ': sentiero interrotto');
-      if (c.tile === 'acqua') assert.ok(c.wall === 'acqua' || c.span, where);
+      if (c.road) assert.equal(c.wall, null, where + ': sentiero interrotto');
+      if (c.tile === 'acqua') assert.equal(c.wall, 'acqua', where);
     }
     const walk = (start, ok) => {
       const seen = new Set([start.join()]),
@@ -407,7 +407,7 @@ test('mappe: giuste per le due squadre, tutte percorribili, uguali a parità di 
     };
     assert.equal(
       walk([0, 4], c => !c.wall).size,
-      [...m.cells.values()].filter(c => !c.wall).length,
+      [...m.cells.values()].filter(c => !c.wall).length - (m.type === 'lago' ? 3 : 0),
       where + ': esagoni isolati'
     );
     assert.ok(walk([0, 4], c => c.road).has('8,4'), where + ': il sentiero unisce le torri');
@@ -672,7 +672,7 @@ test('bosco vivo: crescono alberi attorno al bersaglio e i nemici accanto restan
   const { S, me, foe } = arena(['verde'], 'semplice', [['leone', 2, 4]], [['leone', 6, 4]]);
   assert.ok(g.cast(me, 'verde', { q: 6, r: 4 }));
   const trees = [...S.map.cells.values()].filter(
-    c => c.wall === 'roccia' && c.prop && ['pino', 'cipresso'].includes(c.prop)
+    c => c.wall === 'roccia' && c.prop && c.prop === 'abete'
   );
   assert.ok(trees.length >= 3);
   assert.equal(foe.rooted, true);
@@ -705,7 +705,7 @@ test('contro il bosco: il Rogo brucia gli alberi e il Terremoto del gigante li s
 
   const d = duel('gigante', [2, 4], 'leone', [8, 8]),
     tree = d.S.map.cells.get('4,4');
-  Object.assign(tree, { wall: 'roccia', prop: 'pino', rock: 1, tree: true });
+  Object.assign(tree, { wall: 'roccia', prop: 'abete', rock: 1, tree: true });
   g.move(d.u, 3, 4, 1);
   assert.equal(tree.wall, undefined);
   assert.equal(tree.tree, undefined, "Terremoto sradica l'albero accanto");
@@ -770,4 +770,49 @@ test('argento: la pedina recupera 10 di salute a ogni inizio di round', () => {
   u.hp = 10;
   g.startRound(2);
   assert.equal(u.hp, 20);
+});
+
+test('lande rosse: la lava ferma come l’acqua, e chi ci viene spinto è fuori gioco', () => {
+  const lava = m => [...m.cells.values()].filter(c => c.tile === 'lava');
+  let seed = 0;
+  while (g.makeMap('lava' + seed).type !== 'lande') seed++;
+  const pools = lava(g.makeMap('lava' + seed));
+  assert.ok(pools.length >= 4, 'due pozze, una per metà');
+  for (const c of pools) assert.equal(c.wall, 'acqua');
+
+  const { S, u, e } = duel('cinghiale', [1, 4], 'leone', [2, 4]);
+  Object.assign(S.map.cells.get('3,4'), { tile: 'lava', wall: 'acqua' });
+  u.moved = 2; // la carica
+  const o = g.attack(u, e);
+  assert.equal(o.lava, true);
+  assert.equal(e.hp, 0);
+});
+
+test('lago dell’isola: a piedi ci si gira attorno, sull’isola si arriva solo volando', () => {
+  let seed = 0;
+  while (g.makeMap('lago' + seed).type !== 'lago') seed++;
+  const map = g.makeMap('lago' + seed),
+    isle = g.ISLE.map(String);
+  for (const [cre, lands] of [
+    ['cavallo', false],
+    ['grifone', true]
+  ]) {
+    const { S, u } = duel(cre, [2, 2], 'leone', [8, 6]);
+    S.map = map;
+    u.vel = 20;
+    const reached = [...g.reachable(u).values()].map(x => `${x.q},${x.r}`);
+    assert.equal(
+      isle.every(k => reached.includes(k)),
+      lands,
+      cre
+    );
+  }
+});
+
+test('mappe: tempio e torre di guardia stanno sempre negli stessi posti', () => {
+  for (let i = 0; i < 100; i++) {
+    const m = g.makeMap('siti' + i),
+      sites = [...m.cells.values()].filter(c => c.site).map(c => `${c.site} ${c.q},${c.r}`);
+    assert.deepEqual(sites.sort(), ['tempio 2,1', 'tempio 5,7', 'vedetta 4,2', 'vedetta 4,6'], m.name);
+  }
 });

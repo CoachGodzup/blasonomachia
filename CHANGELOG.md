@@ -18,6 +18,11 @@ What went into each version, newest first. The game text is in Italian for now, 
 - **Spells** can be cast weaker than the shield allows, for less mana.
 - **Colours**: gold takes away 1 step instead of 2; green gives 20 health instead of 10; black takes away 2 steps and no health; azure gives 1 step, with no penalty; silver gives back 10 health at every round, for 1 step less.
 - **Plain shield**: a single large figure, and 8 units like the other shields instead of 6 with 20 more health.
+- **Red Moors** (*Lande Rosse*): two pools of lava. They work like water: walkers stop, flyers cross, whoever is pushed in is out.
+- **Island Lake** (*Lago dell'Isola*) replaces the River Ford: a lake to walk round, with a narrow island where only flyers can take shelter.
+- **Temples and watchtowers** are always at the same places: a temple behind each side, the watchtowers in the middle.
+- **The castle of each house** takes the place of its tower: a turreted palace, shaded and coloured in the house tincture.
+- **Temples, watchtowers and trees** come from coats of arms: a classical temple, the tower of the Barbavara, and a fir.
 - **Link preview**: redrawn with the lettering of the entrance page.
 
 ### Fixed

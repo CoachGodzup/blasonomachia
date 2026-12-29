@@ -78,6 +78,7 @@ assets/audio/                    # music (Frank Schröter, CC BY 4.0) and sounds
 tests/                           # automated tests (Node + Chrome)
 .opencode/agents/sodacan.md      # recolouring agent
 .claude/agents/bilanciamento.md  # balancing agent (creatures and spells, with tools/balance.mjs)
+.claude/agents/level-designer.md  # map design agent (src/core/map.ts)
 ```
 
 ## Tests

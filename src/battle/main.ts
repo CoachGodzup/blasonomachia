@@ -82,7 +82,7 @@ import { achievementSvg, armsSvg } from './arms.ts';
 import { fitBoard, initZoom, zoomBy } from './camera.ts';
 import { FX_MS, VFX, calm, fxSvg, type Effect, type Shot } from './effects.ts';
 import { edgePath, hexVerts, pts, reachBorderSvg, type Vertex } from './hexes.ts';
-import { DECOR, SPAN, SPRITES, TREES, propSvg, shadeHex } from './scenery.ts';
+import { DECOR, SPRITES, TREES, propSvg, shadeHex } from './scenery.ts';
 
 type Battle = GameState & { fx: (Effect | Shot)[] };
 interface LogLine {
@@ -353,11 +353,15 @@ function buildBoard() {
     .filter(([k]) => !k.startsWith('tile-'))
     .map(([k, s]) => `<image id="sc-${k}" href="${s.src}" x="${-s.w / 2}" y="${-s.h}" width="${s.w}" height="${s.h}"/>`)
     .join('');
+  // la lava non ha una tessera nei pacchetti: croste scure e vene chiare disegnate qui
+  const lava = `<g id="tile-lava"><path d="M-40 -14 l18 -8 14 10 -10 9 -20 -2 Z M8 6 l20 -9 16 8 -8 12 -22 1 Z M-18 16 l12 -5 9 8 -13 6 Z" fill="#8c2a0c" opacity=".55"/><path d="M-34 6 q14 -8 26 0 t30 -8 M-4 -22 q10 8 24 4" fill="none" stroke="#ffb02e" stroke-width="4" stroke-linecap="round" opacity=".8"/></g>`;
   const tiles = Object.keys(TERRAIN)
+    .filter(t => t !== 'lava')
     .map(
       t =>
         `<image id="tile-${t}" href="${SPRITES['tile-' + t].src}" x="${-HW}" y="${-HH}" width="${2 * HW}" height="${2 * HH}" preserveAspectRatio="none"/>`
     )
+    .concat(lava)
     .join('');
   const looks = new Map(S.units.map(u => [tokenId(u), tokenHdUrl(drawingOf(u.cre, u.donna), u.tid)]));
   const tokens = [...looks]
@@ -375,7 +379,7 @@ function hexSvg(q: number, r: number, ctx: BoardContext): string {
   const c = hexCenter(q, r),
     k = key(q, r),
     g = S.map.cells.get(k)!,
-    low = g.tile === 'acqua' ? 6 : 0,
+    low = g.tile === 'acqua' || g.tile === 'lava' ? 6 : 0,
     v = hexVerts({ x: c.x, y: c.y + low }),
     top = pts(v),
     col = TERRAIN[g.tile];
@@ -386,7 +390,7 @@ function hexSvg(q: number, r: number, ctx: BoardContext): string {
     off = ctx.spellKind === 'offensiva';
   let ov = '';
   const site = g.site
-    ? `<g pointer-events="none"><ellipse cx="${c.x.toFixed(1)}" cy="${(c.y + 6).toFixed(1)}" rx="34" ry="16" fill="rgba(255,226,130,.28)" stroke="#ffe9a3" stroke-width="2" stroke-dasharray="5 4"/>${propSvg([g.site, c.x, c.y + (g.site === 'tempio' ? 20 : 22), g.site === 'tempio' ? 0.78 : 0.62])}</g>`
+    ? `<g pointer-events="none">${propSvg([g.site, c.x, c.y + (g.site === 'tempio' ? 20 : 22), g.site === 'tempio' ? 0.78 : 0.62])}</g>`
     : '';
   if (ctx.act && !S.over && ctx.act.q === q && ctx.act.r === r) ov = face('rgba(255,214,110,.3)', 'none', 0);
   if (rch && rch.d > 0) ov = face('rgba(190,222,255,.3)', 'rgba(226,237,255,.5)', 1.1);
@@ -398,7 +402,7 @@ function hexSvg(q: number, r: number, ctx: BoardContext): string {
     ov = off ? face('rgba(240,110,50,.24)', '#ffd9bd', 1.4, true) : face('rgba(60,190,150,.24)', '#c8f5e6', 1.4, true);
   return `<g class="hex" data-hex data-q="${q}" data-r="${r}">
     <polygon points="${pts([v[2], v[3], down(v[3]), down(v[2])])}" fill="${shadeHex(col, 0.6)}"/><polygon points="${pts([v[3], v[4], down(v[4]), down(v[3])])}" fill="${shadeHex(col, 0.72)}"/>
-    ${face(col, col, 1)}<use href="#tile-${g.tile}" transform="translate(${c.x.toFixed(1)} ${(c.y + low).toFixed(1)}) scale(${(q * 7 + r * 5) % 3 ? 1 : -1} ${(q * 3 + r * 11) % 4 > 1 ? 1 : -1})"/>${g.shade ? face(g.shade, 'none', 0) : ''}${face('none', 'rgba(255,255,255,.22)', 1)}${g.decor ? `<g transform="translate(${(c.x + g.x!).toFixed(1)} ${(c.y + g.y!).toFixed(1)})">${DECOR[g.decor](g.petal)}</g>` : ''}${g.span ? `<g transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})">${SPAN[g.span]}</g>` : ''}${site}${ov}<polygon class="lit" points="${top}" fill="#fff"/></g>`;
+    ${face(col, col, 1)}<use href="#tile-${g.tile}" transform="translate(${c.x.toFixed(1)} ${(c.y + low).toFixed(1)}) scale(${(q * 7 + r * 5) % 3 ? 1 : -1} ${(q * 3 + r * 11) % 4 > 1 ? 1 : -1})"/>${g.shade ? face(g.shade, 'none', 0) : ''}${face('none', 'rgba(255,255,255,.22)', 1)}${g.decor ? `<g transform="translate(${(c.x + g.x!).toFixed(1)} ${(c.y + g.y!).toFixed(1)})">${DECOR[g.decor](g.petal)}</g>` : ''}${site}${ov}<polygon class="lit" points="${top}" fill="#fff"/></g>`;
 }
 const at = (u: Unit) => {
   const c = hexCenter(u.q, u.r);
@@ -750,7 +754,7 @@ function spellPreview(): string {
       ? cells
           .map(([q, r]) => {
             const c = hexCenter(q, r);
-            return `<g transform="translate(${c.x.toFixed(1)} ${(c.y - 8).toFixed(1)})"><use href="#sc-pino" transform="scale(1.4)" opacity=".7"/></g>`;
+            return `<g transform="translate(${c.x.toFixed(1)} ${(c.y - 8).toFixed(1)})"><use href="#sc-abete" transform="scale(1.4)" opacity=".7"/></g>`;
           })
           .join('')
       : '';
@@ -805,7 +809,7 @@ function hintText(): string {
         o.fall
           ? '<b class="good">cade nel vuoto, fuori gioco</b>'
           : o.drown
-            ? '<b class="good">finisce in acqua, fuori gioco</b>'
+            ? `<b class="good">finisce ${o.lava ? 'nella lava' : 'in acqua'}, fuori gioco</b>`
             : o.kill
               ? `<b class="good">${foe.tower ? 'la torre cade' : 'fuori gioco'}</b>`
               : `perde <b>${hearts(o.lost)}</b>`
@@ -872,7 +876,8 @@ function renderUnitCard() {
   el.style.setProperty('--c', SIDE_COL[u.side]);
   el.innerHTML = `<span class="pic"><img src="${tokenUrl(drawingOf(u.cre, u.donna), u.tid)}" alt=""${artFlip(drawingOf(u.cre, u.donna), u.side) ? ' style="transform:scaleX(-1)"' : ''}></span><div><h2>${unitName(u)}${u.recruit ? ', recluta' : ''}</h2><div class="stats">${stat('salute', 'Salute', `${u.hp}/${u.maxHp}`)}${stat('attacco', 'Danno', u.danno + (C.range ? 0 : u.lama))}${u.tower ? '' : stat('velocita', 'Passi', u.vel)}${C.range ? stat('tiro', 'Gittata', C.range) : ''}</div><div class="state">${isStone(u) ? 'di pietra: perde la mossa' : u.reload || u.idle === 'ricarica' ? 'ricarica: perde la mossa' : u.tower ? '' : !u.done && !G.canAct(u) ? 'intrappolata: perde il turno' : u.done ? 'ha già mosso' : u.rooted ? 'immobile: può solo attaccare o lanciare' : 'deve ancora muovere'}</div></div>`;
   const mod = G.tintFor(u.tid);
-  ab.innerHTML = C.abil + (C.fly ? ' Vola sopra rocce, acqua e pedine.' : '') + (mod ? ` · Colore: ${mod.text}.` : '');
+  ab.innerHTML =
+    C.abil + (C.fly ? ' Vola sopra rocce, acqua, lava e pedine.' : '') + (mod ? ` · Colore: ${mod.text}.` : '');
 }
 /* ---------- Magie della squadra di turno ---------- */
 const SPELL_ICON: Record<Tincture, string> = {

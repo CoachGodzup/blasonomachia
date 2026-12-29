@@ -888,12 +888,12 @@
       "key": "torre",
       "name": "Torre",
       "file": "torre.svg",
-      "origin": "Tower, silver.svg",
-      "url": "https://commons.wikimedia.org/wiki/File:Tower,_silver.svg",
-      "author": "Heralder",
-      "license": "CC BY-SA 3.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
-      "note": "Geometria invariata; canvas reso quadrato con la figura al centro.",
+      "origin": "Palacio torreado01.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Palacio_torreado01.svg",
+      "author": "Xavigivax",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "note": "Sodacanizzato: tre toni per faccia, ombre, luci, vani scuri; geometria invariata; canvas quadrato; tolti i metadati. Di nero i vani sono d'oro.",
       "natural": {
         "tints": {
           "muri": {
@@ -906,21 +906,27 @@
       "parts": {
         "muri": {
           "chiaro": [
-            "#ececec",
-            "#ffeeaa",
             "#fee46e"
           ],
           "medio": [
-            "#e6e6e6",
             "#eac102"
           ],
           "scuro": [
-            "#cccccc"
+            "#c8a400"
           ],
           "bordo": [
-            "#a0a0a0",
-            "#ac8800"
+            "#6b5800"
           ]
+        },
+        "vani": {
+          "medio": [
+            "#2d2d2d"
+          ],
+          "tinta_per": {
+            "sable": {
+              "tincture": "or"
+            }
+          }
         }
       }
     },

@@ -96,7 +96,7 @@ Every unit always strikes at full strength, even when wounded. Health and damage
 - **Turns**: the teams alternate, moving **one unit at a time**, chosen by whoever has the turn. The round ends when all have moved. The seed decides who starts, and it is the same in every round.
 - **Move**: the unit moves and then attacks, or casts a spell, or ends with *Fine mossa* (end move). On the ground nobody can be crossed; flyers pass over units, rocks and water. Until it has struck, a unit can go back (not after an earthquake). The Giant's Earthquake goes off where it arrives, or where it stands if it ends its move without having moved; a spell takes its place. Its damage follows the colour of the figure and the Sword chief; the Cannon, Moon and Push chiefs do not apply to it.
 - **Answer**: whoever is attacked up close, survives and is still adjacent answers, once per round.
-- **Pushes and collisions**: the push goes in the direction of the blow. Against a rock, a wall or another unit it is a collision: 10 damage (to the unit that is bumped into as well). In water, in a chasm or off the edge of a map without a wall, the unit is out of the game. Flyers do not drown: they stop on the shore.
+- **Pushes and collisions**: the push goes in the direction of the blow. Against a rock, a wall or another unit it is a collision: 10 damage (to the unit that is bumped into as well). In water or lava, in a chasm or off the edge of a map without a wall, the unit is out of the game. Flyers do not drown: they stop on the shore.
 - **Shooting**: no answer; rocks stop it, water does not.
 - **Tower**: one per team, in the middle of the short side, with the shield of the house. 120 health, immobile, does not answer. At the start of the round it deals 10 damage to the closest enemy within 3 hexes and gives back 10 health to adjacent friends. In the first round both towers are safe: nothing damages them.
 - **Recruits**: every three rounds a unit comes out of each tower, taken in turn from the fields of the shield. It acts at once and is safe from attacks until the next round. If the hexes around the tower are taken, it does not come out.
@@ -110,14 +110,14 @@ Every seed has its map (`makeMap`). Half of the board is drawn and the other hal
 |---|---|---|---|---|
 | Rocky Pass (*Passo delle Rocche*) | green | 8-12 | – | you fall |
 | Stone Quarry (*Cava di Pietra*) | green with an outcrop of stone | 8-12, on the stone | – | wall |
-| Red Moors (*Lande Rosse*) | red with stone | 8-12, on the stone | – | wall |
+| Red Moors (*Lande Rosse*) | red with stone | 6-8, on the stone | two pools of lava | wall |
 | Twin Lakes (*Laghi Gemelli*) | green | 6-8 | two lakes | you fall |
-| River Ford (*Guado del Fiume*) | green | 4-6 | a river with a bridge and two fords | you fall |
+| Island Lake (*Lago dell'Isola*) | green | 4-6 | a lake in the middle, with an island of three hexes only flyers reach | you fall |
 | Obsidian Gorge (*Gola d'Ossidiana*) | black with stone | 8-12, on the stone | – | wall |
 | Snow Plain (*Piana di Neve*) | white | 6-8 | – | you fall |
 
-- **Consistency**: the path always joins the two towers and crosses the river on the bridge; rocks do not touch each other. Every free hex can be reached on foot.
-- **Special hexes**, a pair of each: the **temple** gives back 20 health to whoever is on it at the start of the round; from the **watchtower** shooters deal +10 damage.
+- **Consistency**: the path always joins the two towers and goes round the lake on both sides; rocks do not touch each other. Every free hex can be reached on foot, except the island of the lake.
+- **Special hexes**, a pair of each, at the same places on every map: the **temple**, behind each side, gives back 20 health to whoever is on it at the start of the round; from the **watchtower**, on the middle column, shooters deal +10 damage.
 - The type of terrain is only for looks. The seed `classico` is always the Rocky Pass with the same rocks.
 
 ### Spells
@@ -171,7 +171,7 @@ The bestiary assets are **Sodacan-style** SVGs from Wikimedia Commons, chosen fr
 | Serpent | [Arms of the House of Visconti (1395) - Carnation.svg](https://commons.wikimedia.org/wiki/File:Arms_of_the_House_of_Visconti_(1395)_-_Carnation.svg) (biscione only) | CoachGodzup | CC BY 4.0 |
 | Centaur | [Centaur with snake tail.svg](https://commons.wikimedia.org/wiki/File:Centaur_with_snake_tail.svg) | not stated on Commons | CC BY-SA 3.0 |
 | Archer | [Meuble héraldique Archer.svg](https://commons.wikimedia.org/wiki/File:Meuble_héraldique_Archer.svg), the figure in the [arms of Morsleben](https://commons.wikimedia.org/wiki/File:Wappen_Morsleben.png) | not stated on Commons | CC0 1.0 |
-| Tower | [Tower, silver.svg](https://commons.wikimedia.org/wiki/File:Tower,_silver.svg) | Heralder | CC BY-SA 3.0 |
+| Tower | [Palacio torreado01.svg](https://commons.wikimedia.org/wiki/File:Palacio_torreado01.svg) | Xavigivax | CC BY-SA 4.0 |
 | Fusilier | [Coat of arms of Hetmanate.svg](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Hetmanate.svg) | Wowthatsmeow (with elements by Sodacan, MihalyVG, Felipe Fidelis Tobias) | CC BY-SA 4.0 |
 | Footman | [Coat of Arms of Posen.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Posen.svg) | Glasshouse (with elements by Sodacan and Heralder) | CC BY-SA 3.0 |
 | Knight | [Emblem of the Royal Cavalry Armory of Seville.svg](https://commons.wikimedia.org/wiki/File:Emblem_of_the_Royal_Cavalry_Armory_of_Seville.svg) | Heralder (horse and rider by Sodacan) | CC BY-SA 4.0 |

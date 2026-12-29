@@ -92,6 +92,15 @@ test("ogni capo con un'insegna ha la sua immagine, citata nei crediti", () => {
   for (const f of used) assert.ok(credits.includes('`' + f + '`'), f);
 });
 
+test('edifici e alberi araldici: ci sono, sono puliti e hanno i crediti', () => {
+  for (const n of ['tempio', 'torre', 'abete']) {
+    const svg = read(`assets/araldica/${n}.svg`);
+    assert.match(svg, /<svg/);
+    assert.doesNotMatch(svg, /<script|<metadata|href="http/, n);
+    assert.ok(read('CREDITS.md').includes(`${n}.svg`), n + ' senza crediti');
+  }
+});
+
 test('ogni pacchetto Kenney ha licenza e voce nei crediti', () => {
   const credits = read('CREDITS.md');
   for (const d of readdirSync(at('assets/kenney'), { withFileTypes: true }).filter(d => d.isDirectory())) {
