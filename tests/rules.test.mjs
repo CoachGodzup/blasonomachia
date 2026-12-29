@@ -671,9 +671,7 @@ test('unità intrappolata: perde il turno, non è tra quelle da muovere, e la ra
 test('bosco vivo: crescono alberi attorno al bersaglio e i nemici accanto restano radicati', () => {
   const { S, me, foe } = arena(['verde'], 'semplice', [['leone', 2, 4]], [['leone', 6, 4]]);
   assert.ok(g.cast(me, 'verde', { q: 6, r: 4 }));
-  const trees = [...S.map.cells.values()].filter(
-    c => c.wall === 'roccia' && c.prop && c.prop === 'abete'
-  );
+  const trees = [...S.map.cells.values()].filter(c => c.wall === 'roccia' && c.prop && c.prop === 'abete');
   assert.ok(trees.length >= 3);
   assert.equal(foe.rooted, true);
   assert.equal(foe.hp, 30, 'forza 3: −30');
