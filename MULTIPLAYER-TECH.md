@@ -61,7 +61,8 @@ When the free plan is regularly not enough, that is the traffic asking to re-eva
 
 - The client stays static on GitHub Pages; the online game opens one `wss://` address.
 - The room logic lives in pure modules behind a thin transport adapter: the runtime is a detail, and changing it stays cheap.
-- **One repository, a `server/` folder**: the engine is shared by client and server and cannot drift. CI gains one deploy from `main`; branches and releases stay as they are.
+- **One repository, a `server/` folder**: the engine is shared by client and server and cannot drift. CI gains one deploy from `main`, on the paths that touch the server; branches and releases stay as they are.
+- **A repository of its own is not worth it yet.** Separate pipelines, secrets and people are what ask for two repositories, and here they are had for less: pipelines split by path in the actions, secrets live in the wrangler and CI settings, and the author is one. The day the server becomes a product of its own — other games, other clients — is the day to split; by then it will be cheap, because the engine is one folder and the adapter is thin: a move, not a rewrite.
 
 ## 3. The protocol
 
