@@ -70,6 +70,7 @@ tools/sodacan.py                 # recolours SVGs with the Sodacan palettes
 tools/build-bestiary-tokens.py   # generates the bestiary tokens
 tools/build-scenery.py           # extracts battle rocks and terrain from the Hexagon Pack
 tools/build-title.py             # builds the title of the entrance page
+tools/build-social.mjs            # draws the link preview (public/social.png) from the built site
 tools/build-ui.py                # prepares frames, buttons and icons from the Kenney packs
 tools/build-fx.py                # prepares spell animations and sounds from the original packs
 tools/balance.mjs                # measures the balance of creatures, forms, colours, chiefs and spells by simulating games
@@ -77,6 +78,7 @@ assets/audio/                    # music (Frank Schröter, CC BY 4.0) and sounds
 tests/                           # automated tests (Node + Chrome)
 .opencode/agents/sodacan.md      # recolouring agent
 .claude/agents/bilanciamento.md  # balancing agent (creatures and spells, with tools/balance.mjs)
+.claude/agents/level-designer.md  # map design agent (src/core/map.ts)
 ```
 
 ## Tests

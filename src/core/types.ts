@@ -145,7 +145,7 @@ export interface Company {
   capo: ChiefId | null;
 }
 
-export type Terrain = 'verde' | 'terra' | 'rosso' | 'pietra' | 'nero' | 'bianco' | 'acqua';
+export type Terrain = 'verde' | 'terra' | 'rosso' | 'pietra' | 'nero' | 'bianco' | 'acqua' | 'lava';
 export type Wall = 'roccia' | 'acqua' | 'voragine';
 export type SiteId = 'tempio' | 'vedetta';
 export type Edge = 'vuoto' | 'muro';
@@ -153,7 +153,6 @@ export interface MapCell extends Hex {
   tile: Terrain;
   wall?: Wall | null;
   road: boolean;
-  span: 'ponte' | 'guado' | null;
   site?: SiteId;
   /** Grown by Living Wood: fire and earthquakes fell it. */
   tree?: boolean;
@@ -239,6 +238,7 @@ export interface Shove {
   fall: boolean;
   drown: boolean;
   pit: boolean;
+  lava?: boolean;
   crash: Unit | null;
   /** Damage of the collision. */
   bump: number;

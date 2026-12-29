@@ -329,6 +329,7 @@ export function shove(def: Unit, dv: Cube, steps: number): Shove {
         o.land = { q, r };
         o.drown = true;
         o.pit = wall === 'voragine';
+        o.lava = S.map.cells.get(key(q, r))!.tile === 'lava';
       }
       break;
     } // chi vola si ferma sulla riva
@@ -510,10 +511,10 @@ function settle(def: Unit, o: Shove): void {
     on.log(def.side, `&nbsp;&nbsp;↳ ${label(def)} cade nel vuoto: <b>fuori gioco</b>.`);
   } else if (o.drown) {
     def.hp = 0;
-    on.fx(def, o.pit ? 'nero' : 'azzurro', 260);
+    on.fx(def, o.pit ? 'nero' : o.lava ? 'rosso' : 'azzurro', 260);
     on.log(
       def.side,
-      `&nbsp;&nbsp;↳ ${label(def)} ${o.pit ? 'cade nella voragine' : 'finisce in acqua'}: <b>fuori gioco</b>.`
+      `&nbsp;&nbsp;↳ ${label(def)} ${o.pit ? 'cade nella voragine' : o.lava ? 'finisce nella lava' : 'finisce in acqua'}: <b>fuori gioco</b>.`
     );
   } else if (o.rock || o.crash) {
     on.log(
@@ -678,7 +679,7 @@ export function cast(u: Unit, bg: Tincture, tgt: SpellTarget, forza = bestStreng
       const c = S.map.cells.get(key(q, r))!;
       Object.assign(c, {
         wall: 'roccia',
-        prop: (q + r) % 2 ? 'pino' : 'cipresso',
+        prop: 'abete',
         rock: 1 + ((q * 3 + r) % 4),
         tree: true
       });
