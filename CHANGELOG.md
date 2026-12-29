@@ -4,6 +4,8 @@ What went into each version, newest first. The game text is in Italian for now, 
 
 ## Unreleased
 
+## 0.10.0 — 2026-12-29
+
 ### Changed
 
 - **Giant**: 60 health. It no longer strikes or answers: its Earthquake deals 20 damage to every enemy next to it, at every move, even if it stays where it is.
@@ -16,6 +18,7 @@ What went into each version, newest first. The game text is in Italian for now, 
 - **Spells** can be cast weaker than the shield allows, for less mana.
 - **Colours**: gold takes away 1 step instead of 2; green gives 20 health instead of 10; black takes away 2 steps and no health; azure gives 1 step, with no penalty; silver gives back 10 health at every round, for 1 step less.
 - **Plain shield**: a single large figure, and 8 units like the other shields instead of 6 with 20 more health.
+- **Link preview**: redrawn with the lettering of the entrance page.
 
 ### Fixed
 
