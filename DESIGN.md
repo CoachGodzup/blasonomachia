@@ -40,8 +40,8 @@ Health and damage go in steps of 10 and never drop below 10; steps never drop be
 | Green | +20 health | −10 damage |
 | Black | +10 damage | −2 steps |
 | Gold | +10 health | −1 step |
-| Azure | +2 steps | – |
-| Silver | +10 health back at the start of every round | −10 health |
+| Azure | +1 step | – |
+| Silver | +10 health back at the start of every round | −1 step |
 | Natural | – | – |
 
 The bonus does not depend on the enemy: colours are never compared with each other, neither for attacks nor for spells.
@@ -129,7 +129,7 @@ The background of each field gives the spell of its colour. A spell of strength 
 | Or | Aurora Dome (*Cupola d'Aurora*) | a dome over 1 / 7 / 19 hexes: whoever is inside takes no damage, pushes or collisions (strength 2 and 3 for the next round too) |
 | Argent | Lunar Dew (*Rugiada Lunare*) | heals 30 / 50 / all of one unit and 0 / 20 / 30 of its neighbours; strength 3 removes stone |
 | Gules | Pyre (*Rogo*) | 10 / 20 / 30 damage to the enemies on 1 / 7 / 7 hexes; the fire stays 1 / 2 / 2 rounds and burns 10 to whoever ends up in it |
-| Azure | +2 steps | – |
+| Azure | +1 step | – |
 | Sable | Abyss (*Abisso*) | 20 / 40 damage to an enemy; at strength 3 it dies, giant included, and a chasm opens for 2 rounds |
 | Vert | Living Wood (*Bosco Vivo*) | 1 / 2 / 3 trees next to the target: the enemies nearby are rooted and lose 10 / 20 / 30 |
 
