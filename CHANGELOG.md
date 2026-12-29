@@ -4,6 +4,23 @@ What went into each version, newest first. The game text is in Italian for now, 
 
 ## Unreleased
 
+### Changed
+
+- **Giant**: 60 health. It no longer strikes or answers: its Earthquake deals 20 damage to every enemy next to it, at every move, even if it stays where it is.
+- **Lion**: new ability, the roar. If it moves and does not attack, the enemies next to it cannot move at their next move. It has its own sound.
+- **Towers**: nothing damages them in the first round.
+- **Eagle**: 40 health, and no more double damage to towers.
+- **Griffin**: 40 health and 5 steps.
+- **Horse**: 50 health. **Archer**: 30 damage. **Fusilier**: 40 health and 40 damage.
+- **Push chief** (*capo di spinta*): it moves giants too, and a collision with the edge wall costs 20.
+- **Spells** can be cast weaker than the shield allows, for less mana.
+- **Colours**: gold takes away 1 step instead of 2; green gives 20 health instead of 10; black takes away 2 steps and no health; azure gives 1 step, with no penalty; silver gives back 10 health at every round, for 1 step less.
+- **Plain shield**: a single large figure, and 8 units like the other shields instead of 6 with 20 more health.
+
+### Fixed
+
+- The button back to the entrance page, in the shield editor, was too narrow for its text.
+
 ## 0.9.0 — 2026-12-28
 
 ### Added

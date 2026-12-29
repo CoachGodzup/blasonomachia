@@ -27,8 +27,9 @@ test('the push chief adds one hex to every close hit, whoever strikes', () => {
   for (const cre of g.ROSTER) assert.equal(pushOf(cre, 'leone', 'spinta'), pushOf(cre, 'leone', null) + 1, cre);
 });
 
-test('the push chief does not move the giant', () => {
-  assert.equal(pushOf('leone', 'gigante', 'spinta'), 0);
+test('the push chief moves the giant too', () => {
+  assert.equal(pushOf('leone', 'gigante', 'spinta'), 1);
+  assert.equal(pushOf('cinghiale', 'gigante', null), 0);
 });
 
 test('the eagle chief gives the same steps to every creature', () => {

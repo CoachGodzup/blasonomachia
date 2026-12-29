@@ -64,11 +64,11 @@ test('sfondo e animale non hanno mai lo stesso colore', async () => {
   await done(p);
 });
 
-test("sullo scudo c'è una figura per ogni truppa", async () => {
+test("sullo scudo c'è una figura per ogni truppa, una sola grande se lo scudo è semplice", async () => {
   const p = await editor();
   await p.key('Escape');
   for (const [form, n] of [
-    ['semplice', 3],
+    ['semplice', 1],
     ['bipartito', 4],
     ['quadripartito', 4]
   ]) {
@@ -117,10 +117,10 @@ test('la scheda scudo mostra i valori della pedina, i capi e le magie', async ()
   );
   assert.deepEqual(
     s.stats.map(x => x.match(/\d+$/)[0]),
-    ['50', '20', '2'],
-    "leone d'oro: +10 salute, −2 passi"
+    ['50', '20', '3'],
+    "leone d'oro: +10 salute, −1 passo"
   );
-  assert.match(s.text, /oro, \+10 salute, −2 passi/);
+  assert.match(s.text, /oro, \+10 salute, −1 passo/);
   assert.doesNotMatch(s.text, /Pedine|Raggio|Cinghiale e gigante incassano/);
   assert.match(await p.eval(() => document.querySelector('.spell').textContent), /Rogo/);
   await p.click(opt('t:nat'));
@@ -142,7 +142,7 @@ test('la scheda scudo mostra i valori della pedina, i capi e le magie', async ()
   await p.click(opt('c:arciere'));
   assert.deepEqual(
     (await sheet()).stats.map(x => x.match(/\d+$/)[0]),
-    ['20', '30', '2', '4'],
+    ['20', '40', '2', '4'],
     'arciere rosso'
   );
   await p.click(opt('t:nat'));
@@ -166,7 +166,7 @@ test('la scheda scudo mostra i valori della pedina, i capi e le magie', async ()
   );
   assert.deepEqual(
     s.stats.map(x => x.match(/\d+$/)[0]),
-    ['20', '30', '2', '4'],
+    ['20', '40', '2', '4'],
     "arciere con capo d'arco"
   );
   assert.match(s.text, /Capo d'arco.*−10 salute/);
@@ -441,7 +441,7 @@ test('ogni colore mostra vantaggio e svantaggio, e i numeri della scheda cambian
   const red = await read();
   assert.ok(red.atk > nat.atk);
   assert.deepEqual([red.up, red.down], ['Danno', 'Salute']);
-  assert.equal(await p.eval(() => document.querySelectorAll('.tints .sway svg').length), 13); // il nero ne ha tre
+  assert.equal(await p.eval(() => document.querySelectorAll('.tints .sway svg').length), 11); // l'azzurro ne ha una sola
   await done(p);
 });
 

@@ -4,7 +4,7 @@
 
 The name means *battle of the blazons*, on the model of *gigantomachy*. The starting idea: sending the coats of arms of Wikimedia Commons, drawn in Sodacan style, onto the battlefield.
 
-You draw a **heraldic shield** and what you draw takes the field: every **figure** fields two units, its **colour** gives a small bonus and a small penalty, the **background** is the spell, and the **chief** (the optional band at the top) helps the whole army in exchange for 10 health per unit. You win by **bringing down the tower** of the other house or by eliminating its units.
+You draw a **heraldic shield** and what you draw takes the field: every **figure** fields its units (two for each quarter of the shield it fills), its **colour** gives a small bonus, often with a small penalty, the **background** is the spell, and the **chief** (the optional band at the top) helps the whole army in exchange for 10 health per unit. You win by **bringing down the tower** of the other house or by eliminating its units.
 
 **Status**: in development; the versions are in [`CHANGELOG.md`](CHANGELOG.md). TypeScript and Vite, no libraries in the game.
 

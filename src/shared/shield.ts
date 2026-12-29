@@ -1,4 +1,4 @@
-/* Where fields and figures sit on a 300×360 shield, one figure for each pair of units. */
+/* Where fields and figures sit on a 300×360 shield, one figure for each pair of units; the plain shield has a single large one. */
 import type { FormId } from '../core/types.ts';
 import { lowerArea, lowerCut, lowerSpot, type Area, type Spot } from './chief.ts';
 
@@ -12,11 +12,7 @@ const LAYOUTS: Record<FormId, Layout> = {
     fields: [
       {
         area: [0, 0, 300, 360],
-        beasts: [
-          [98, 100, 88],
-          [202, 100, 88],
-          [150, 210, 104]
-        ]
+        beasts: [[150, 164, 200]]
       }
     ],
     cut: ''

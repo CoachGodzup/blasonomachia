@@ -113,7 +113,7 @@ interface Interface {
   /** The blow the computer is about to give. */
   show: Aim | null;
   /** Chosen spell, waiting for its target. */
-  spell: { bg: Tincture; start: Hex | null } | null;
+  spell: { bg: Tincture; forza: number; start: Hex | null } | null;
   /** Spell that cannot be cast, explained in the hint. */
   note: Tincture | null;
 }
@@ -526,9 +526,8 @@ function boardCtx(): BoardContext {
     };
   if (!act || !mine()) return ctx;
   if (ui.spell) {
-    const { bg, start } = ui.spell,
+    const { bg, forza, start } = ui.spell,
       sp: SpellSpec = SPELLS[bg],
-      m = magie(act.side).find(x => x.bg === bg)!,
       tgt = spellAim();
     ctx.spellKind = sp.dif ? 'difesa' : 'offensiva';
     if (sp.kind === 'amico' || sp.kind === 'nemico')
@@ -539,7 +538,7 @@ function boardCtx(): BoardContext {
         if (c) ctx.pick.add(key(...c));
       }
     if (tgt) {
-      for (const [q, r] of spellCells(bg, m.forza, tgt)) ctx.splash.add(key(q, r));
+      for (const [q, r] of spellCells(bg, forza, tgt)) ctx.splash.add(key(q, r));
       ctx.primary.add(key(tgt.q, tgt.r));
     }
     return ctx;
@@ -712,10 +711,9 @@ function spellPreview(): string {
   const act = activeUnit(),
     tgt = spellAim();
   if (!act || !ui.spell || !tgt) return '';
-  const bg = ui.spell.bg,
-    m = magie(act.side).find(x => x.bg === bg)!,
-    i = m.forza - 1,
-    cells = spellCells(bg, m.forza, tgt);
+  const { bg, forza } = ui.spell,
+    i = forza - 1,
+    cells = spellCells(bg, forza, tgt);
   const inside = (list: Unit[]) => list.filter(u => u.hp > 0 && cells.some(([q, r]) => q === u.q && r === u.r)),
     foes = [...G.alive(sideOf(act.side)), towerOf(sideOf(act.side))],
     mates = [...G.alive(act.side), towerOf(act.side)];
@@ -769,7 +767,7 @@ function renderPreview() {
         .map(e => hitSvg(act, e, { ...outcome(act, e), ret: 0 }))
         .join('')
     );
-    const n = CREATURES[act.cre].terremoto;
+    const n = G.quake(act);
     if (n && step.d)
       for (const e of G.stompTargets(act, step.q, step.r).filter(e => !G.warded(e))) {
         const c = hexCenter(e.q, e.r);
@@ -784,9 +782,8 @@ function hintText(): string {
   const act = activeUnit(),
     a = ui.show || aim();
   if (ui.spell) {
-    const { bg, start: st } = ui.spell,
-      sp: SpellSpec = SPELLS[bg],
-      m = magie(S.turn).find(x => x.bg === bg)!;
+    const { bg, forza, start: st } = ui.spell,
+      sp: SpellSpec = SPELLS[bg];
     const ask =
       sp.kind === 'amico'
         ? 'tocca un alleato'
@@ -797,10 +794,10 @@ function hintText(): string {
               ? "tocca l'esagono accanto che dà la direzione dell'onda"
               : "tocca l'esagono da cui parte l'onda"
             : "tocca l'esagono centrale";
-    return `<b>${sp.name}</b> (forza ${m.forza}): ${sp.text(m.forza)}. ${ask[0].toUpperCase() + ask.slice(1)} (Esc annulla)`;
+    return `<b>${sp.name}</b> (forza ${forza}): ${sp.text(forza)}. ${ask[0].toUpperCase() + ask.slice(1)} (Esc annulla)`;
   }
   const note = ui.note && magie(seat()).find(x => x.bg === ui.note);
-  if (note) return `<b>${SPELLS[note.bg].name}</b>: ${SPELLS[note.bg].text(note.forza)}. ${spellWhy(note)}`;
+  if (note) return `<b>${SPELLS[note.bg].name}</b>: ${SPELLS[note.bg].text(note.forza)}. ${spellWhy()}`;
   if (!duo && S.turn === 'B' && !a.foe) return 'Tocca al nemico';
   if (a.act && a.foe && a.o) {
     const { o, foe } = a,
@@ -831,10 +828,16 @@ function hintText(): string {
   if (!act) return 'Scegli quale pedina muovere' + siteNote();
   if (a.step) {
     const n = fromThere(act, a.step, () => targetsOf(act).length),
-      tr = CREATURES[act.cre].terremoto,
+      tr = G.quake(act),
       shakes = tr && a.step.d ? G.stompTargets(act, a.step.q, a.step.r).filter(e => !G.warded(e)) : [];
     return `Muovi di ${a.step.d}${n ? `: da qui colpisci ${n === 1 ? 'un nemico' : n + ' nemici'}` : ''}${shakes.length ? `. Terremoto: −${tr} a ${shakes.length === 1 ? unitName(shakes[0]) : shakes.length + ' nemici'}` : ''}${siteNote()}`;
   }
+  const shaken = G.quake(act) && !act.stomped ? G.stompTargets(act, act.q, act.r).filter(e => !G.warded(e)) : [];
+  if (shaken.length)
+    return `Fine mossa: terremoto, −${G.quake(act)} a ${shaken.length === 1 ? unitName(shaken[0]) : shaken.length + ' nemici'}`;
+  const cowed = G.roarTargets(act).filter(e => !G.warded(e));
+  if (cowed.length && !targetsOf(act).length)
+    return `Fine mossa: ruggito, ${cowed.length === 1 ? unitName(cowed[0]) + ' resta immobile' : cowed.length + ' nemici restano immobili'}`;
   const n = targetsOf(act).length,
     go = [...reachable(act).values()].some(x => x.d);
   return (
@@ -867,7 +870,7 @@ function renderUnitCard() {
     stat = (i: IconName, label: string, v: string | number) =>
       `<span title="${label}"><i class="i-${i}">${icon(i, label)}</i>${v}</span>`;
   el.style.setProperty('--c', SIDE_COL[u.side]);
-  el.innerHTML = `<span class="pic"><img src="${tokenUrl(drawingOf(u.cre, u.donna), u.tid)}" alt=""${artFlip(drawingOf(u.cre, u.donna), u.side) ? ' style="transform:scaleX(-1)"' : ''}></span><div><h2>${unitName(u)}${u.recruit ? ', recluta' : ''}</h2><div class="stats">${stat('salute', 'Salute', `${u.hp}/${u.maxHp}`)}${stat('attacco', 'Danno', u.danno + (C.range ? 0 : u.lama))}${u.tower ? '' : stat('velocita', 'Passi', u.vel)}${C.range ? stat('tiro', 'Gittata', C.range) : ''}</div><div class="state">${isStone(u) ? 'di pietra: perde la mossa' : u.reload || u.idle === 'ricarica' ? 'ricarica: perde la mossa' : u.tower ? '' : !u.done && !G.canAct(u) ? 'intrappolata: perde il turno' : u.done ? 'ha già mosso' : 'deve ancora muovere'}</div></div>`;
+  el.innerHTML = `<span class="pic"><img src="${tokenUrl(drawingOf(u.cre, u.donna), u.tid)}" alt=""${artFlip(drawingOf(u.cre, u.donna), u.side) ? ' style="transform:scaleX(-1)"' : ''}></span><div><h2>${unitName(u)}${u.recruit ? ', recluta' : ''}</h2><div class="stats">${stat('salute', 'Salute', `${u.hp}/${u.maxHp}`)}${stat('attacco', 'Danno', u.danno + (C.range ? 0 : u.lama))}${u.tower ? '' : stat('velocita', 'Passi', u.vel)}${C.range ? stat('tiro', 'Gittata', C.range) : ''}</div><div class="state">${isStone(u) ? 'di pietra: perde la mossa' : u.reload || u.idle === 'ricarica' ? 'ricarica: perde la mossa' : u.tower ? '' : !u.done && !G.canAct(u) ? 'intrappolata: perde il turno' : u.done ? 'ha già mosso' : u.rooted ? 'immobile: può solo attaccare o lanciare' : 'deve ancora muovere'}</div></div>`;
   const mod = G.tintFor(u.tid);
   ab.innerHTML = C.abil + (C.fly ? ' Vola sopra rocce, acqua e pedine.' : '') + (mod ? ` · Colore: ${mod.text}.` : '');
 }
@@ -880,8 +883,18 @@ const SPELL_ICON: Record<Tincture, string> = {
   nero: 'ombra-vortice',
   verde: 'radice-viticcio'
 };
+/* Con una magia scelta: le forze tra cui scegliere, quelle che il mana non paga sono spente */
+function strengthPicker(): string {
+  if (!ui.spell) return '';
+  const { bg, forza } = ui.spell,
+    max = magie(seat()).find(x => x.bg === bg)!.forza;
+  if (max < 2) return '';
+  const button = (n: number) =>
+    `<button type="button" class="chunk" data-forza="${n}" aria-pressed="${n === forza}"${n > S.mana[seat()] ? ' disabled' : ''}>${n}</button>`;
+  return `<span class="forze" role="group" aria-label="Forza della magia">Forza${Array.from({ length: max }, (_, i) => button(i + 1)).join('')}</span>`;
+}
 /* Perché questa magia ora non si può lanciare ('' se si può) */
-function spellWhy(m: KnownSpell): string {
+function spellWhy(): string {
   const side = seat(),
     mana = S.mana[side],
     act = activeUnit()?.side === side ? activeUnit() : null;
@@ -889,8 +902,8 @@ function spellWhy(m: KnownSpell): string {
     ? 'La partita è finita'
     : !mine()
       ? 'Aspetta il tuo turno'
-      : mana < m.costo
-        ? `Servono ${m.costo} mana, ne hai ${mana}`
+      : mana < 1
+        ? 'Non hai mana'
         : !act
           ? 'Scegli prima una pedina: la magia prende il posto del suo attacco'
           : act.attacked
@@ -900,13 +913,14 @@ function spellWhy(m: KnownSpell): string {
 function spellButton(m: KnownSpell): string {
   const sp = SPELLS[m.bg],
     armed = !!ui.spell && ui.spell.bg === m.bg,
-    why = spellWhy(m);
+    forza = armed ? ui.spell!.forza : G.bestStrength(seat(), m.bg) || m.forza,
+    why = spellWhy();
   const ready = armed || !why,
     dark = m.bg === 'argento' || m.bg === 'oro';
   return `<button type="button" class="card spell${armed ? ' armed' : ''}${ready ? ' ready' : ''}" data-spell="${m.bg}" aria-pressed="${armed}" aria-disabled="${!ready}">
     <svg class="crest" viewBox="30 12 240 342" aria-hidden="true"><path d="${SHIELD_PATH}" fill="${LOOKS[m.bg].hex}" stroke="#8d6414" stroke-width="16" stroke-linejoin="round"/><image href="${vfxUrl(SPELL_ICON[m.bg])}" x="50" y="50" width="200" height="200"${dark ? ' style="filter:brightness(0) opacity(.6)"' : ''}/></svg>
-    <span class="spell-txt"><b>${sp.name}</b><span class="eff">forza ${m.forza} · ${m.costo} mana</span></span>
-    <span class="tip">${why ? `<em>${why}</em>` : ''}${sp.text(m.forza)}.</span></button>`;
+    <span class="spell-txt"><b>${sp.name}</b><span class="eff">forza ${forza} · ${forza} mana</span></span>
+    <span class="tip">${why ? `<em>${why}</em>` : ''}${sp.text(forza)}.</span></button>`;
 }
 function renderSpells() {
   const side = seat(),
@@ -919,7 +933,7 @@ function renderSpells() {
   const scrolled = box.querySelector('.spell-row')?.scrollLeft || 0; // sui telefoni le magie scorrono: ridisegnando si resta dov'eri
   paint(
     box,
-    `<span class="manabar" title="+1 mana a round, al massimo ${MANA_MAX}. Una magia costa tanto mana quanto la sua forza">Mana<span class="pips" role="img" aria-label="Mana ${mana} su ${MANA_MAX}">${Array.from({ length: MANA_MAX }, (_, i) => `<i${i < mana ? ' class="on"' : ''}></i>`).join('')}</span></span><div class="spell-row">${magie(side).map(spellButton).join('')}</div>`
+    `<span class="mana-row"><span class="manabar" title="+1 mana a round, al massimo ${MANA_MAX}. Una magia costa tanto mana quanto la sua forza">Mana<span class="pips" role="img" aria-label="Mana ${mana} su ${MANA_MAX}">${Array.from({ length: MANA_MAX }, (_, i) => `<i${i < mana ? ' class="on"' : ''}></i>`).join('')}</span></span>${strengthPicker()}</span><div class="spell-row">${magie(side).map(spellButton).join('')}</div>`
   );
   box.querySelector('.spell-row')!.scrollLeft = scrolled;
   if (focused) box.querySelector<HTMLElement>(`[data-spell="${focused}"]`)?.focus({ preventScroll: true });
@@ -928,16 +942,16 @@ function toggleSpell(bg: Tincture): void {
   const m = magie(seat()).find(x => x.bg === bg);
   if (!m) return;
   ui.note = null;
-  if (spellWhy(m))
+  if (spellWhy())
     ui.note = bg; // non si può lanciare: il suggerimento dice che cosa fa e perché
-  else ui.spell = ui.spell && ui.spell.bg === bg ? null : { bg, start: null };
+  else ui.spell = ui.spell && ui.spell.bg === bg ? null : { bg, forza: G.bestStrength(seat(), bg), start: null };
   render();
 }
 function spellClick(q: number, r: number): void {
   const act = activeUnit(),
     other = unitAt(q, r);
   if (!act || !ui.spell) return;
-  const { bg } = ui.spell,
+  const { bg, forza } = ui.spell,
     sp: SpellSpec = SPELLS[bg];
   let tgt: SpellTarget | null;
   if (sp.kind === 'zona') tgt = { q, r };
@@ -954,7 +968,7 @@ function spellClick(q: number, r: number): void {
   }
   if (!tgt) return;
   ui.spell = null;
-  G.cast(act, bg, tgt);
+  G.cast(act, bg, tgt, forza);
   render();
   if (!S.over) endMove(act);
 }
@@ -1058,7 +1072,7 @@ function aiTurn() {
   render();
   later(() => {
     if (p.spell) {
-      G.cast(p.u, p.spell.bg, p.spell.tgt);
+      G.cast(p.u, p.spell.bg, p.spell.tgt, p.spell.forza);
       render();
       return later(() => endMove(p.u), 500);
     }
@@ -1125,6 +1139,11 @@ function init() {
   });
   $('btnWait').addEventListener('click', pass);
   $('spells').addEventListener('click', e => {
+    const f = closest(e, '[data-forza]');
+    if (f && ui.spell) {
+      ui.spell.forza = Number(f.dataset.forza);
+      return render();
+    }
     const b = closest(e, '[data-spell]');
     if (b) toggleSpell(b.dataset.spell as Tincture);
   });

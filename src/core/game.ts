@@ -10,7 +10,6 @@ import { stepsOf, tintFor } from './tinctures.ts';
 import type {
   Cube,
   Field,
-  FormId,
   GameState,
   Hex,
   Hooks,
@@ -36,16 +35,15 @@ const CURA_TORRE = 10;
 const TOWER_AT: Pair = [0, 4];
 /* le due pedine della stessa figura partono vicine; davanti alla torre resta il posto per le reclute */
 const OTTO: Pair[] = [
-    [1, 0],
-    [1, 1],
-    [1, 2],
-    [1, 3],
-    [1, 5],
-    [1, 6],
-    [1, 7],
-    [1, 8]
-  ],
-  DEPLOY: Record<FormId, Pair[]> = { semplice: OTTO.slice(1, 7), bipartito: OTTO, quadripartito: OTTO };
+  [1, 0],
+  [1, 1],
+  [1, 2],
+  [1, 3],
+  [1, 5],
+  [1, 6],
+  [1, 7],
+  [1, 8]
+];
 const place = (side: Side, [q, r]: Pair): Hex => ({ q: side === 'A' ? q : COLS - 1 - (r & 1) - q, r });
 
 /* ---------- Partita ---------- */
@@ -69,7 +67,8 @@ export const canAct = (u: Unit | null): boolean => {
   if (!u || u.tower || u.hp <= 0 || u.done) return false;
   if ([...reachable(u).values()].some(x => x.d > 0)) return true;
   if (targetsOf(u).length) return true;
-  return magie(u.side).some(m => S.mana[u.side] >= m.costo && spellTargets(u.side, m.bg).length > 0);
+  if (quake(u) && !u.attacked && !u.stomped && stompTargets(u, u.q, u.r).length) return true;
+  return magie(u.side).some(m => S.mana[u.side] >= 1 && spellTargets(u.side, m.bg).length > 0);
 };
 export const ready = (side: Side) => alive(side).filter(canAct);
 export const activeUnit = () => (S.active == null ? null : unitById(S.active));
@@ -85,7 +84,7 @@ function muster(side: Side, f: Recruit, at: Hex, recruit = false): Unit {
   const M = tower || f.nat ? NO_EFFECT : tintFor(f.animal ?? null) || NO_EFFECT;
   const lama = D.range ? 0 : (K.lama || 0) + (M.lama || 0);
   const cuori = Math.max(MINIMO, D.cuori + (M.salute || 0));
-  const full = Math.max(MINIMO, cuori + (tower ? 0 : FORMS[COMP[side].forma].bonus) - (K.text ? CAPO_COSTO : 0)),
+  const full = Math.max(MINIMO, cuori - (K.text ? CAPO_COSTO : 0)),
     hp = full + ((recruit && K.recluta) || 0); // le reclute escono sempre con tutta la salute
   const u: Unit = {
     id: S.units.length + 1,
@@ -135,9 +134,7 @@ export function newGame(seed: string): GameState {
   };
   for (const side of ['A', 'B'] as const) {
     const { forma, fields } = COMP[side];
-    DEPLOY[forma].forEach((at, i) =>
-      muster(side, fields[Math.floor(i / FORMS[forma].figures / PER_FIGURA)], place(side, at))
-    );
+    OTTO.forEach((at, i) => muster(side, fields[Math.floor(i / FORMS[forma].figures / PER_FIGURA)], place(side, at)));
   }
   for (const side of ['A', 'B'] as const) muster(side, { cre: 'torre' }, place(side, TOWER_AT));
   return S;
@@ -182,7 +179,9 @@ export function startRound(n: number): void {
       reload: false,
       stomped: false
     });
+    if (u.tower) u.novice = n === 1; // al primo round le torri sono al riparo
   }
+  if (n === 1) on.log('sys', 'Nel primo round le torri sono al riparo.');
   for (const u of S.units)
     if (u.hp > 0 && burning(u)) {
       on.log(u.side, `Il fuoco brucia ${label(u)}.`);
@@ -192,6 +191,8 @@ export function startRound(n: number): void {
   for (const u of S.units) {
     const s = !u.tower && u.hp > 0 && siteAt(u.q, u.r);
     if (s && s.cura) heal(u, s.cura, 'Il tempio');
+    const regen = u.tid && u.hp > 0 && tintFor(u.tid)?.cura;
+    if (regen) heal(u, regen, "L'argento");
   }
   for (const side of ['A', 'B'] as const) {
     const t = towerOf(side);
@@ -240,6 +241,7 @@ function heal(u: Unit, n: number, who: string): void {
   on.log(u.side, `${who} ridà ${hearts(gain)} a ${label(u)}.`);
 }
 function hurt(u: Unit, n: number, wait = 0): void {
+  if (u.tower && u.novice) return; // né urti né magie
   if (n > 0 && warded(u)) {
     on.float(u, '0', 'ward');
     on.fx(u, 'scudo', wait);
@@ -279,7 +281,7 @@ export function reachable(u: Unit): Map<string, Step> {
   return res;
 }
 export function canHit(u: Unit, e: Unit, q = u.q, r = u.r): boolean {
-  if (e.novice) return false; // la recluta è al riparo fino al round dopo
+  if (e.novice) return false; // al riparo fino al round dopo: le reclute, e le torri al primo round
   const d = hexDist(q, r, e.q, e.r);
   if (d <= 1) return d === 1;
   return (
@@ -290,14 +292,23 @@ export function canHit(u: Unit, e: Unit, q = u.q, r = u.r): boolean {
   );
 }
 export const targetsOf = (u: Unit) =>
-  u.attacked ? [] : S.units.filter(e => e.side !== u.side && e.hp > 0 && canHit(u, e));
+  u.attacked || C(u).terremoto ? [] : S.units.filter(e => e.side !== u.side && e.hp > 0 && canHit(u, e));
 export const isStone = (u: Unit) => u.stunned || u.idle === 'pietra';
 export const closeHit = (u: Unit) => u.vicino;
 
 /* Tutto quello che succede con un attacco, senza farlo: lo usano anteprima, IA e attacco vero, così non possono dire cose diverse. */
 /* Dove finisce chi viene spinto di `steps` esagoni lungo il vettore dv (in coordinate cubiche), senza spostarlo */
 export function shove(def: Unit, dv: Cube, steps: number): Shove {
-  const o: Shove = { land: null, rock: false, edge: false, fall: false, drown: false, pit: false, crash: null },
+  const o: Shove = {
+      land: null,
+      rock: false,
+      edge: false,
+      fall: false,
+      drown: false,
+      pit: false,
+      crash: null,
+      bump: URTO
+    },
     d = toCube(def.q, def.r);
   for (let k = 1; k <= steps; k++) {
     const [q, r] = fromCube(d.x + dv.x * k, d.y + dv.y * k, d.z + dv.z * k),
@@ -343,6 +354,8 @@ export const burning = (u: Unit) =>
     z =>
       z.kind === 'rogo' && z.side !== u.side && z.until >= S.round && z.cells.some(([q, r]) => q === u.q && r === u.r)
   );
+/** Damage of the earthquake: the giant's own, with its colour and chief. 0 for everyone else. */
+export const quake = (u: Unit) => (C(u).terremoto ? u.danno + u.lama : 0);
 /* Nemici che il gigante scuote arrivando in (q, r): le reclute al riparo non contano */
 export const stompTargets = (u: Unit, q: number, r: number) =>
   C(u).terremoto
@@ -364,9 +377,7 @@ export function outcome(att: Unit, def: Unit): Outcome {
     ran = att.moved >= 2;
   const Kc = capoOf(att.side);
   const post = (far && siteAt(att.q, att.r)?.mira) || 0;
-  const dmg =
-    (far ? att.danno + post : closeHit(att) + att.lama + (A.assalto && ran ? A.assalto : 0)) *
-    ((def.tower && A.torri) || 1);
+  const dmg = far ? att.danno + post : closeHit(att) + att.lama + (A.assalto && ran ? A.assalto : 0);
   const o: Outcome = {
     dmg,
     far,
@@ -377,6 +388,7 @@ export function outcome(att: Unit, def: Unit): Outcome {
     fall: false,
     drown: false,
     pit: false,
+    bump: URTO,
     kill: false,
     ret: 0,
     heal: 0,
@@ -393,13 +405,15 @@ export function outcome(att: Unit, def: Unit): Outcome {
     return o;
   } // sotto la cupola non succede niente
   let hp = def.hp - dmg;
-  if (hp > 0 && !far && !C(def).fermo) {
+  // il capo di spinta smuove anche i giganti, mai le torri
+  if (hp > 0 && !far && !def.tower && (!C(def).fermo || Kc.spinta)) {
     const push = (A.spinge && (!A.rincorsa || ran) ? A.spinge : 0) + (Kc.spinta || 0);
     if (push) {
       const a = toCube(att.q, att.r),
         d = toCube(def.q, def.r);
       Object.assign(o, shove(def, { x: d.x - a.x, y: d.y - a.y, z: d.z - a.z }, push));
-      if (o.rock || o.crash) hp -= URTO;
+      if (o.edge) o.bump = Kc.bordo || URTO;
+      if (o.rock || o.crash) hp -= o.bump;
     }
   }
   o.lost = o.drown || o.fall ? def.hp : Math.min(def.hp, def.hp - hp);
@@ -418,6 +432,7 @@ export function outcome(att: Unit, def: Unit): Outcome {
     !isStone(def) &&
     !A.distrae &&
     !def.answered &&
+    !C(def).terremoto &&
     hexDist(att.q, att.r, at.q, at.r) === 1
   )
     o.ret = closeHit(def);
@@ -436,10 +451,14 @@ export function move(u: Unit, q: number, r: number, d: number): void {
   u.moved += d;
   on.step(u);
   on.log(u.side, `${label(u)} si sposta in <b>${hexLabel(q, r)}</b>.`);
-  const n = d > 0 && !u.stomped ? C(u).terremoto || 0 : 0;
+  if (d > 0) stomp(u);
+}
+/* Il terremoto: una volta per mossa, dove il gigante arriva o dove resta */
+function stomp(u: Unit): void {
+  const n = u.stomped ? 0 : quake(u);
   if (!n) return;
-  const foes = stompTargets(u, q, r).filter(e => !warded(e));
-  const trees = neighbors(q, r)
+  const foes = stompTargets(u, u.q, u.r).filter(e => !warded(e));
+  const trees = neighbors(u.q, u.r)
     .filter(([a, b]) => inBoard(a, b))
     .map(([a, b]) => S.map.cells.get(key(a, b)))
     .filter(c => c?.tree);
@@ -460,6 +479,17 @@ export function move(u: Unit, q: number, r: number, d: number): void {
   for (const e of foes) if (e.hp > 0) hurt(e, n, 160);
   checkOver();
 }
+/* Immobilizza: la prossima mossa si può solo attaccare o lanciare */
+function root(e: Unit): void {
+  e.rooted = true;
+  e.rootedRound = S.round + (e.done ? 1 : 0);
+  on.log(e.side, `&nbsp;&nbsp;↳ ${label(e)} <b>resta immobile</b>.`);
+}
+/* Chi viene intimorito dal ruggito, se la pedina chiude qui la mossa: deve essersi mossa e non aver colpito */
+export const roarTargets = (u: Unit) =>
+  C(u).ruggito && u.moved && !u.attacked
+    ? S.units.filter(e => e.side !== u.side && e.hp > 0 && !e.tower && !e.novice && hexDist(u.q, u.r, e.q, e.r) === 1)
+    : [];
 /* Finché non ha colpito, una pedina può tornare da dov'era partita; dopo il terremoto no */
 export function undo(u: Unit): boolean {
   if (u.attacked || !u.moved || u.stomped) return false;
@@ -490,7 +520,7 @@ function settle(def: Unit, o: Shove): void {
       def.side,
       `&nbsp;&nbsp;↳ <b>Urto</b> contro ${o.edge ? 'il muro' : o.rock ? 'una roccia' : label(o.crash!)}.`
     );
-    hurt(def, URTO, 320);
+    hurt(def, o.bump, 320);
     if (o.crash) hurt(o.crash, URTO, 320);
   }
 }
@@ -575,13 +605,18 @@ export function spellTargets(side: Side, bg: Tincture): Hex[] {
   if (kind === 'nemico') return alive(sideOf(side)).map(u => ({ q: u.q, r: u.r }));
   return around(0, 0, 99).map(([q, r]) => ({ q, r }));
 }
-export const canCast = (u: Unit, bg: Tincture) => {
-  const m = magie(u.side).find(x => x.bg === bg);
-  return !!m && !S.over && !u.done && !u.attacked && S.turn === u.side && S.mana[u.side] >= m.costo;
+/* Una magia si può lanciare anche più debole di quanto lo scudo permetta: la forza scelta è anche il suo costo */
+export const canCast = (u: Unit, bg: Tincture, forza?: number) => {
+  const m = magie(u.side).find(x => x.bg === bg),
+    n = forza ?? 1;
+  return !!m && !S.over && !u.done && !u.attacked && S.turn === u.side && n >= 1 && n <= m.forza && S.mana[u.side] >= n;
 };
-export function cast(u: Unit, bg: Tincture, tgt: SpellTarget) {
-  if (!SPELLS[bg] || !canCast(u, bg)) return null;
-  const m = magie(u.side).find(x => x.bg === bg)!,
+/** The strongest the side can cast now, 0 if none. */
+export const bestStrength = (side: Side, bg: Tincture) =>
+  Math.min(magie(side).find(x => x.bg === bg)?.forza ?? 0, S.mana[side]);
+export function cast(u: Unit, bg: Tincture, tgt: SpellTarget, forza = bestStrength(u.side, bg)) {
+  if (!SPELLS[bg] || !canCast(u, bg, forza)) return null;
+  const m = { bg, forza, costo: forza },
     sp = SPELLS[bg],
     i = m.forza - 1,
     side = u.side,
@@ -650,9 +685,7 @@ export function cast(u: Unit, bg: Tincture, tgt: SpellTarget) {
     }
     const near = foes.filter(e => e.hp > 0 && !e.tower && cells.some(([q, r]) => hexDist(q, r, e.q, e.r) === 1));
     for (const e of near) {
-      e.rooted = true;
-      e.rootedRound = S.round + (e.done ? 1 : 0);
-      on.log(e.side, `&nbsp;&nbsp;↳ ${label(e)} <b>resta radicato</b>.`);
+      root(e);
       if (SPELLS.verde.morso[i]) hurt(e, SPELLS.verde.morso[i], 300);
     }
   }
@@ -663,6 +696,14 @@ export function cast(u: Unit, bg: Tincture, tgt: SpellTarget) {
 /* Fine della mossa: tocca all'altra squadra, se ha ancora pedine da muovere */
 export function endMove(u: Unit): void {
   if (S.over) return;
+  if (!u.attacked) stomp(u); // chi è rimasto fermo scuote lo stesso; una magia prende il posto del colpo
+  if (S.over) return;
+  const cowed = u.hp > 0 ? roarTargets(u).filter(e => !warded(e)) : [];
+  if (cowed.length) {
+    on.log(u.side, `${label(u)} <b>ruggisce</b>.`);
+    on.fx(u, 'ruggito');
+    cowed.forEach(root);
+  }
   const { cura } = C(u);
   if (cura && u.hp > 0) {
     const a = alive(u.side)

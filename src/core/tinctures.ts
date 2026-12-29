@@ -2,14 +2,14 @@
 import type { ChiefSpec, Tincture, TinctureEffect } from './types.ts';
 
 export const TINTS: Tincture[] = ['oro', 'argento', 'rosso', 'azzurro', 'nero', 'verde'];
-/* Colori della figura: vantaggio e svantaggio in punti interi; minimo MINIMO per salute e danno, 1 per i passi. Uguali per tutte le creature. */
+/* Colori della figura: vantaggio e, quasi sempre, svantaggio, in punti interi; minimo MINIMO per salute e danno, 1 per i passi. Uguali per tutte le creature. */
 export const TINT: Record<Tincture, TinctureEffect> = {
   rosso: { lama: 10, salute: -10 },
-  verde: { salute: 10, danno: -10 },
-  nero: { danno: 10, vel: -1, salute: -10 },
-  oro: { salute: 10, vel: -2 },
-  azzurro: { vel: 2, danno: -10 },
-  argento: { vel: 2, salute: -10 }
+  verde: { salute: 20, danno: -10 },
+  nero: { danno: 10, vel: -2 },
+  oro: { salute: 10, vel: -1 },
+  azzurro: { vel: 1 },
+  argento: { cura: 10, vel: -1 }
 };
 const signed = (n: number) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
 /* Breve apposta: i particolari (il rosso non vale in risposta, i minimi) stanno in DESIGN.md */
@@ -19,6 +19,7 @@ const tintText = (M: TinctureEffect): string => {
   if (danni) p.push(`${signed(danni)} danni`);
   if (M.salute) p.push(`${signed(M.salute)} salute`);
   if (M.vel) p.push(`${signed(M.vel)} ${Math.abs(M.vel) === 1 ? 'passo' : 'passi'}`);
+  if (M.cura) p.push(`${signed(M.cura)} salute a round`);
   return p.join(', ');
 };
 export const tintFor = (tint: Tincture | null): (TinctureEffect & { text: string }) | null =>

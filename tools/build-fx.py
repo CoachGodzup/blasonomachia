@@ -36,6 +36,8 @@ SOUNDS = {
     'verde':   [('creak2', 'volume=2', 0), ('dropLeather', 'volume=0.7', 160), ('creak3', 'volume=2', 330)],
     'cura':    [('glass_002', 'volume=0.6', 0), ('glass_005', 'volume=0.6', 130), ('bell_03', 'volume=0.5', 240)],
     'scudo':   [('forceField_003', 'volume=0.6', 0), ('metal_05', 'volume=1', 60)],
+    # da Freesound (CC0), anteprima in mp3: un solo ruggito della registrazione
+    'ruggito': [('69570_706955-hq.mp3', 'atrim=19.85:21.45,asetpts=PTS-STARTPTS,afade=t=in:d=0.05,afade=t=out:st=1.35:d=0.25', 0)],
 }
 
 
@@ -65,7 +67,7 @@ def main():
     for name, parts in SOUNDS.items():
         args, graph = [], []
         for i, (file, filters, delay) in enumerate(parts):
-            args += ['-i', find(src, file + '.ogg')]
+            args += ['-i', find(src, file if '.' in file else file + '.ogg')]
             graph.append(f'[{i}]aresample=44100,aformat=channel_layouts=mono,{filters},adelay={delay}[a{i}]')
         mix = ''.join(f'[a{i}]' for i in range(len(parts))) + f'amix=inputs={len(parts)}:normalize=0:duration=longest,alimiter=limit=0.8:level=1[o]'
         ffmpeg(*args, '-filter_complex', ';'.join(graph + [mix]), '-map', '[o]', '-map_metadata', '-1', '-b:a', '96k', os.path.join(audio, name + '.mp3'))

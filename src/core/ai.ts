@@ -11,8 +11,10 @@ import {
   isWall,
   lineCells,
   outcome,
+  quake,
   reachable,
   ready,
+  roarTargets,
   shove,
   sideOf,
   siteAt,
@@ -55,8 +57,7 @@ function danger(u: Unit, q: number, r: number): number {
   const foes = alive(sideOf(u.side)).filter(e => !e.reload && !e.stunned),
     hit = foes.filter(e => hexDist(q, r, e.q, e.r) <= e.vel + (C(e).range || 1)); // chi è in un tempio, per l'IA, rischia un po' meno
   const wet =
-    !C(u).fermo &&
-    hit.some(e => C(e).spinge || capoOf(e.side).spinta) &&
+    hit.some(e => capoOf(e.side).spinta || (C(e).spinge && !C(u).fermo)) &&
     neighbors(q, r).some(([a, b]) =>
       !inBoard(a, b) ? S.map.edge === 'vuoto' : !C(u).fly && wallAt(S.map, a, b) === 'acqua'
     );
@@ -95,15 +96,18 @@ const hitGain = (e: Unit, d: number, w: number) => {
 /* La magia che rende di più in questo momento, con il bersaglio, oppure null */
 function bestSpell(side: Side): SpellChoice | null {
   const w = FOCUS[side],
-    foes = [...alive(sideOf(side)), towerOf(sideOf(side))].filter(e => !warded(e)),
+    foes = [...alive(sideOf(side)), towerOf(sideOf(side))].filter(e => !warded(e) && !(e.tower && e.novice)),
     mine = [...alive(side), towerOf(side)];
   let best = null as SpellChoice | null;
   const keep = (m: KnownSpell, tgt: SpellTarget, gain: number) => {
     const score = gain - MANA_VALE * m.costo;
     if (score > 0 && (!best || score > best.score)) best = { m, tgt, score };
   };
-  for (const m of magie(side)) {
-    if (S.mana[side] < m.costo) continue;
+  // ogni magia si prova a tutte le forze che il mana permette
+  const options = magie(side).flatMap(({ bg, forza }) =>
+    Array.from({ length: Math.min(forza, S.mana[side]) }, (_, k) => ({ bg, forza: k + 1, costo: k + 1 }))
+  );
+  for (const m of options) {
     const i = m.forza - 1,
       inside = (cells: Pair[], list: Unit[]) => list.filter(e => cells.some(([q, r]) => q === e.q && r === e.r));
     if (m.bg === 'oro')
@@ -238,10 +242,13 @@ export function plan(side: Side): Plan | null {
       Object.assign(u, was);
       const risk = danger(u, i.q, i.r) / u.hp;
       Object.assign(u, { q: i.q, r: i.r, moved: i.d });
-      const tremor = (i.d > 0 && C(u).terremoto) || 0;
+      const tremor = quake(u);
       const stunned = tremor ? stompTargets(u, i.q, i.r).filter(e => !warded(e)) : [];
       const stompGain = stunned.reduce((n, e) => n + hitGain(e, tremor, FOCUS[side]), 0);
       const slain = new Set(stunned.filter(e => e.hp <= tremor));
+      const roar = roarTargets(u)
+        .filter(e => !warded(e) && !e.rooted)
+        .reduce((n, e) => n + e.danno * (e.done ? 0.2 : 0.6), 0);
       for (const e of targetsOf(u)) {
         if (slain.has(e)) continue;
         const hp = e.hp,
@@ -257,7 +264,14 @@ export function plan(side: Side): Plan | null {
         u,
         dest: i,
         target: null,
-        score: gain - 20 + (d0 - steps(i.q, i.r)) * 3.5 + stompGain - risk * bold - i.d * 0.1
+        score:
+          gain +
+          roar -
+          (stompGain || roar ? 0 : 20) +
+          (d0 - steps(i.q, i.r)) * 3.5 +
+          stompGain -
+          risk * bold -
+          i.d * 0.1
       });
       Object.assign(u, was);
     }
@@ -266,7 +280,8 @@ export function plan(side: Side): Plan | null {
   if (sp && (!best || sp.score > best.score)) {
     // lancia la pedina che avrebbe fatto meno
     const u = ready(side).sort((a, b) => by.get(a)! - by.get(b)! || a.id - b.id)[0];
-    return { u, dest: { q: u.q, r: u.r, d: 0 }, target: null, spell: { bg: sp.m.bg, tgt: sp.tgt }, score: sp.score };
+    const spell = { bg: sp.m.bg, forza: sp.m.forza, tgt: sp.tgt };
+    return { u, dest: { q: u.q, r: u.r, d: 0 }, target: null, spell, score: sp.score };
   }
   return best;
 }

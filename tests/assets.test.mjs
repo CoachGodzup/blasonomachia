@@ -187,7 +187,7 @@ test('ogni suono e sprite degli effetti usato esiste, e ha i crediti', () => {
       .map(f => f.slice(0, -4))
       .sort()
   );
-  for (const s of ['passo', 'volo', 'colpo', 'ko', 'rosso', 'azzurro', 'nero', 'verde', 'cura', 'scudo']) {
+  for (const s of ['passo', 'volo', 'colpo', 'ko', 'rosso', 'azzurro', 'nero', 'verde', 'cura', 'scudo', 'ruggito']) {
     assert.ok(existsSync(at(`assets/audio/${s}.mp3`)), s);
     assert.ok(credits.includes('`' + s + '.mp3`'), s + ' manca in CREDITS.md');
   }
