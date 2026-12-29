@@ -9,7 +9,7 @@ What went into each version, newest first. The game text is in Italian for now, 
 - **Giant**: 60 health. It no longer strikes or answers: its Earthquake deals 20 damage to every enemy next to it, at every move, even if it stays where it is.
 - **Lion**: new ability, the roar. If it moves and does not attack, the enemies next to it cannot move at their next move. It has its own sound.
 - **Towers**: nothing damages them in the first round.
-- **Eagle**: 30 health, and no more double damage to towers.
+- **Eagle**: 40 health, and no more double damage to towers.
 - **Griffin**: 40 health and 5 steps.
 - **Horse**: 50 health. **Archer**: 30 damage. **Fusilier**: 40 health and 40 damage.
 - **Push chief** (*capo di spinta*): it moves giants too, and a collision with the edge wall costs 20.

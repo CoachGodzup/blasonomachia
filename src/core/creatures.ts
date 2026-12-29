@@ -47,7 +47,7 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
   aquila: {
     name: 'Aquila',
     ruolo: 'volo',
-    cuori: 30,
+    cuori: 40,
     danno: 10,
     vel: 6,
     fly: true,
