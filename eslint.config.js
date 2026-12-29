@@ -4,7 +4,8 @@ import globals from 'globals';
 import ts from 'typescript-eslint';
 
 export default ts.config(
-  { ignores: ['assets/**', 'dist/**', 'node_modules/**'] },
+  // assets and dist are built, node_modules is installed, .wrangler is the local state of wrangler dev
+  { ignores: ['assets/**', 'dist/**', 'node_modules/**', '**/.wrangler/**'] },
   js.configs.recommended,
   {
     files: ['src/**/*.ts'],

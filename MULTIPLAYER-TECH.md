@@ -109,6 +109,13 @@ One hub service holds the presence (who has a connection, with a heartbeat), the
 
 ## 8. Security and privacy
 
-- Authority is most of it: a client cannot assert an outcome it did not earn.
-- **Addresses never leave the server.** Players are opaque ids; no IP is shown, kept as a reference, or used as one.
-- Rate limits per connection, challenges that expire, a clock that ends abandoned matches.
+- Authority is most of it: a client cannot assert an outcome it did not earn. Every committed move is replayed on the engine of the server — and rolled back, snapshot in hand, if it is not allowed or if it trips the engine; the clock, the alarms and the endings are the server's.
+- **Tokens, not links.** The invite code opens the challenge to the first who takes it; playing it takes a hundred-bit token that never travels in the address, so passing the link on after joining gives away nothing. After the join the seat is closed.
+- **Addresses never leave the server.** Players are opaque ids; no IP is shown, kept as a reference, or used as one. Nothing personal is asked: a shield is the whole player.
+- The clock ends abandoned matches; a challenge nobody takes tells its maker and deletes itself; a finished match is kept for a week, for whoever comes back to see it, and then it goes.
+
+What is still open in the beta, on purpose — the first games are between friends, by link:
+
+- **No rate limits.** A stranger who finds the server can burn the daily free quota by making challenges in a loop; there is no rating to farm yet. Per-connection and per-address limits come with the queue of phase 2.
+- **CORS is open to every origin**: any page can call the challenge endpoint. It closes on the site's origin at phase 2 — which stops pages, not scripts: the real brake is the limits above.
+- **The link is the identity**: a token lost (another browser, another device) cannot be reclaimed, because there is no identity to prove yet. The claimable guests of phase 2 fix that.

@@ -23,6 +23,8 @@ export interface RoomWires {
   send(token: string, msg: ServerMsg): void;
   save(): void;
   wake(when: number): void;
+  /** The room is gone for good, storage included. */
+  drop(): void;
 }
 
 export interface RoomOptions {
@@ -45,6 +47,8 @@ export interface RoomRecord {
 
 /** A day: a challenge nobody takes expires. */
 const DAY = 24 * 60 * 60 * 1000;
+/** A week: a finished match is kept for whoever comes back to see it, then it goes. */
+const WEEK = 7 * DAY;
 
 /* The house of whoever opens a challenge without a shield of their own (the twin of COMP in company.ts). */
 const CASA_A = () =>
@@ -223,13 +227,14 @@ export class Room {
     this.save();
   }
 
-  /** The wake-up: a clock that ran out, or a challenge nobody took. */
+  /** The wake-up: a clock that ran out, a challenge nobody took, an old match that goes. */
   tick(now: number): void {
     if (this.phase === 'waiting') {
       if (now - this.born > DAY) {
         this.phase = 'over';
         this.over = { winner: null, why: 'La sfida è scaduta senza un secondo giocatore.', reason: 'scaduta' };
-        this.save();
+        this.wires.send(this.tokenA, { t: 'end', winner: null, why: this.over.why, reason: 'scaduta', stato: null });
+        this.wires.drop();
       }
       return;
     }
@@ -242,6 +247,7 @@ export class Room {
         this.finish(G.sideOf(turn), 'Il tempo è finito.', 'tempo');
       } else this.wires.wake(deadline);
     }
+    if (this.phase === 'over' && now - this.born > WEEK) this.wires.drop();
   }
 
   private syncFor(you: Side): ServerMsg {
@@ -264,61 +270,65 @@ export class Room {
     for (const token of this.sideOfToken.keys()) this.wires.send(token, msg);
   }
 
-  /* One committed move, replayed on the engine of the room: if any step is not allowed,
-     the move never happened. What the engine has already done is rolled back from the snapshot. */
+  /* One committed move, replayed on the engine of the room: if any step is not allowed, or trips the
+     engine, the move never happened. What was already done is rolled back from the snapshot. */
   private apply(steps: StepMsg[], side: Side): boolean {
     if (!Array.isArray(steps) || steps.length < 1 || steps.length > 10) return false;
     const before = toWire(G.S);
     let ok = true;
-    for (const s of steps) {
-      const u = 'id' in s ? G.unitById(s.id) : null;
-      if (!u || u.side !== side || u.done) {
-        ok = false;
-        break;
+    try {
+      for (const s of steps) {
+        const u = 'id' in s ? G.unitById(s.id) : null;
+        if (!u || u.side !== side || u.done) {
+          ok = false;
+          break;
+        }
+        if (s.k === 'sel') {
+          const a = G.activeUnit();
+          if (a && a !== u && (a.moved || a.attacked)) {
+            ok = false;
+            break;
+          }
+          G.select(u);
+        } else if (G.S.active !== u.id) {
+          ok = false;
+          break;
+        } else if (s.k === 'mov') {
+          if (u.attacked && !G.C(u).fugge) {
+            ok = false;
+            break;
+          }
+          const step = G.reachable(u).get(G.key(s.q, s.r));
+          if (!step || step.d < 1) {
+            ok = false;
+            break;
+          }
+          G.move(u, s.q, s.r, step.d);
+        } else if (s.k === 'atk') {
+          if (u.attacked) {
+            ok = false;
+            break;
+          }
+          const e = G.unitById(s.tgt);
+          if (!e || !G.targetsOf(u).includes(e)) {
+            ok = false;
+            break;
+          }
+          G.attack(u, e);
+        } else if (s.k === 'mag') {
+          if (u.attacked || !G.canCast(u, s.bg) || !G.cast(u, s.bg, s.tgt)) {
+            ok = false;
+            break;
+          }
+        } else {
+          G.endMove(u);
+        }
+        if (G.S.over) break;
       }
-      if (s.k === 'sel') {
-        const a = G.activeUnit();
-        if (a && a !== u && (a.moved || a.attacked)) {
-          ok = false;
-          break;
-        }
-        G.select(u);
-      } else if (G.S.active !== u.id) {
-        ok = false;
-        break;
-      } else if (s.k === 'mov') {
-        if (u.attacked && !G.C(u).fugge) {
-          ok = false;
-          break;
-        }
-        const step = G.reachable(u).get(G.key(s.q, s.r));
-        if (!step || step.d < 1) {
-          ok = false;
-          break;
-        }
-        G.move(u, s.q, s.r, step.d);
-      } else if (s.k === 'atk') {
-        if (u.attacked) {
-          ok = false;
-          break;
-        }
-        const e = G.unitById(s.tgt);
-        if (!e || !G.targetsOf(u).includes(e)) {
-          ok = false;
-          break;
-        }
-        G.attack(u, e);
-      } else if (s.k === 'mag') {
-        if (u.attacked || !G.canCast(u, s.bg) || !G.cast(u, s.bg, s.tgt)) {
-          ok = false;
-          break;
-        }
-      } else {
-        G.endMove(u);
-      }
-      if (G.S.over) break;
+      if (ok && !G.S.over && steps[steps.length - 1].k !== 'end') ok = false;
+    } catch {
+      ok = false; /* una mossa che fa inciampare il motore non è una mossa */
     }
-    if (ok && !G.S.over && steps[steps.length - 1].k !== 'end') ok = false;
     if (!ok) Object.assign(G.S, fromWire(before));
     return ok;
   }
@@ -347,6 +357,8 @@ export class Room {
     this.over = { winner, why, reason };
     this.clock = this.clock ? { ...this.clock, turn: null } : null;
     this.broad({ t: 'end', winner, why, reason, stato: toWire(G.S) });
+    /* la partita finita si tiene una settimana, per chi torna a vederla: poi la sveglia la porta via */
+    this.wires.wake(Math.max(this.born + WEEK, Date.now()));
     this.save();
   }
 

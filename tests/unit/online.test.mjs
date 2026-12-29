@@ -14,13 +14,15 @@ const SHIELD = {
     { cre: 'grifone', animale: 'rosso', nat: false, sfondo: 'oro' }
   ]
 };
+const DAY = 24 * 60 * 60 * 1000;
 
-/* I fili in memoria: la casella di ogni giocatore, il salvataggio e la sveglia. */
+/* I fili in memoria: la casella di ogni giocatore, il salvataggio, la sveglia e l'addio. */
 const memory = () => {
   const boxes = new Map(),
     sent = [];
   let saved = 0,
-    alarm = 0;
+    alarm = 0,
+    dropped = 0;
   const wires = {
     send: (token, msg) => {
       sent.push([token, msg]);
@@ -28,9 +30,17 @@ const memory = () => {
       boxes.get(token).push(msg);
     },
     save: () => (saved += 1),
-    wake: when => (alarm = when)
+    wake: when => (alarm = when),
+    drop: () => (dropped += 1)
   };
-  return { wires, box: token => boxes.get(token) ?? [], sent: () => sent, saved: () => saved, alarm: () => alarm };
+  return {
+    wires,
+    box: token => boxes.get(token) ?? [],
+    sent: () => sent,
+    saved: () => saved,
+    alarm: () => alarm,
+    dropped: () => dropped
+  };
 };
 
 /* Una stanza pronta a giocare, con i due giocatori collegati. */
@@ -182,4 +192,67 @@ test('lo stato viaggia: la mappa resta una mappa', () => {
   assert.equal(back.map.cells.size, w.map.cells.length);
   assert.deepEqual([...back.map.cells.entries()], w.map.cells);
   assert.equal(back.units.length, G.S.units.length);
+});
+
+/* Quattro sfondi diversi: ogni magia costa 1, e al primo round il mana basta per il Rogo. */
+const QUAD = {
+  forma: 'quadripartito',
+  nome: 'Inciampo',
+  campi: [
+    { cre: 'leone', animale: null, nat: true, sfondo: 'rosso' },
+    { cre: 'grifone', animale: null, nat: true, sfondo: 'oro' },
+    { cre: 'cavallo', animale: null, nat: true, sfondo: 'azzurro' },
+    { cre: 'cinghiale', animale: null, nat: true, sfondo: 'argento' }
+  ]
+};
+
+test('una mossa che fa inciampare il motore non tocca la partita', () => {
+  const mem = memory();
+  const room = Room.create(mem.wires, 'inciampo', 'ga', QUAD);
+  room.join('gb', QUAD);
+  room.attach('ga');
+  const { side, token } = turnOf();
+  const u = G.ready(side)[0],
+    before = toWire(G.S);
+  /* bersaglio di magia rotto: il motore inciampa prima di toccare qualcosa, e la partita torna com'era */
+  room.message(token, {
+    t: 'act',
+    steps: [
+      { k: 'sel', id: u.id },
+      { k: 'mag', id: u.id, bg: 'rosso', tgt: null },
+      { k: 'end', id: u.id }
+    ]
+  });
+  assert.deepEqual(toWire(G.S), before);
+  assert.equal(mem.box(token).at(-1).t, 'sync');
+});
+
+test('la sfida scaduta avvisa chi l\u2019ha aperta e se ne va', () => {
+  const mem = memory();
+  const room = Room.create(mem.wires, 'scaduta', 'ga', SHIELD);
+  room.tick(Date.now() + 2 * DAY);
+  const end = mem.box('ga').at(-1);
+  assert.equal(end.t, 'end');
+  assert.equal(end.reason, 'scaduta');
+  assert.equal(room.phase, 'over');
+  assert.equal(mem.dropped(), 1);
+});
+
+test('la partita finita cade dopo una settimana', () => {
+  const { mem, room } = match('sett', { bank: 3000, inc: 0 });
+  room.tick(Date.now() + 60_000);
+  assert.equal(room.phase, 'over');
+  assert.equal(mem.dropped(), 0); /* finita da poco: resta, per chi torna a vederla */
+  room.tick(Date.now() + 8 * DAY);
+  assert.equal(mem.dropped(), 1);
+});
+
+test('la partita finita prepara la sveglia che dopo una settimana la porta via', () => {
+  const { mem, room } = match('sveglia', { bank: 3000, inc: 0 });
+  room.message('ga', { t: 'resign' });
+  assert.equal(room.phase, 'over');
+  /* senza questa sveglia l'oggetto non si risveglia più, e la settimana non arriva mai */
+  assert.equal(mem.alarm(), room.born + 7 * DAY);
+  room.tick(mem.alarm() + 1);
+  assert.equal(mem.dropped(), 1);
 });

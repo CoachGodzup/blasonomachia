@@ -13,6 +13,7 @@ What went into each version, newest first. The game text is in Italian for now, 
 
 - **Online server** (`server/`): Cloudflare Workers + Durable Objects, one match per object. The engine of `src/core/` runs on the server unrefactored, every committed move is validated and rebroadcast, the state survives the hibernation of the object, and the clock wakes it up. The room logic is pure, behind the three adapters of the design (transport, storage, clock): tested with `node --test` in `tests/unit/online.test.mjs`, and `tools/online.mjs` plays a whole match over the wire against `wrangler dev`.
 - **`ENGINE_VERSION`** in the rules: every online match is pinned to the engine that plays it.
+- **The room keeps itself tidy**: a move that trips the engine is rolled back; a challenge nobody takes tells its maker and deletes itself after a day; a finished match is kept a week, for whoever comes back to see it, and then it goes.
 - `npm run check` now also type-checks the server; `npm run serve` and `npm run deploy` drive wrangler.
 - **Multiplayer**: the design of the online game ([`MULTIPLAYER.md`](MULTIPLAYER.md)) and its architecture ([`MULTIPLAYER-TECH.md`](MULTIPLAYER-TECH.md)): challenges between strangers, a chess clock, a Glicko-2 rating, claimable guests, and a server that owns the game — on the free plan of Cloudflare Workers + Durable Objects, until the traffic says otherwise.
 
