@@ -1,6 +1,6 @@
 # Blasonomachia — Multiplayer technology
 
-The architecture that carries [`MULTIPLAYER.md`](MULTIPLAYER.md), and why each choice is what it is. Nothing is built yet.
+The architecture that carries [`MULTIPLAYER.md`](MULTIPLAYER.md), and why each choice is what it is. Phase 1 is built: `server/` runs the room on a Durable Object, `src/battle/online.ts` plays it from the page, and `tools/online.mjs` proves it over the wire. The rest is design.
 
 > **Same engine, two places.** The client draws, the server decides: the rules of `src/core/` run once more, on a machine that nobody can edit.
 
@@ -103,6 +103,7 @@ One hub service holds the presence (who has a connection, with a heartbeat), the
 
 - The room machine, the clock and the rating are pure modules, tested with `node --test` like everything else. The rating gets property tests: the sum of a closed pool never moves.
 - **Integration**: two fake WebSocket clients play a whole match against a real room.
+- **Smoke**: `tools/online.mjs` plays a whole match over the wire, against `wrangler dev`, and checks that the server and the engine agree on the winner.
 - **The golden replays double as network replays**: the same moves, over the wire, end where they end locally.
 - Almost all of the server tests run on plain Node; only the adapters know the runtime.
 

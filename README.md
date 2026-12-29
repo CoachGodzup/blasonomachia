@@ -33,11 +33,25 @@ npm install
 npm run dev        # local game, updates at every change
 npm run build      # type check and site in dist/
 npm test           # builds the site and runs all the tests
-npm run check      # lint, Prettier and unit tests: runs by itself before every push
+npm run check      # lint, Prettier, unit tests and the type check of the server: runs by itself before every push
 npm run pr         # all the tests, then opens the pull request to develop
+npm run serve      # the online server, local (wrangler dev, port 8787)
+npm run deploy     # the online server, to Cloudflare
 npm run lint
 npm run balance    # balance simulator
 ```
+
+## The online challenge (beta)
+
+The first online game is against a friend, by link, on a server of your own:
+
+```
+npm run serve                              # the local server, in one terminal
+npm run dev                                # the game, in another
+node tools/online.mjs                      # a whole match between two fake players, as a smoke test
+```
+
+Then open the battle page in two tabs: **Sfida via link** in the menu makes the challenge, and the link opens it for the other player. The clock is a chess clock — 10 minutes each, 15 seconds back per move — reopening the link takes a player back into the match, and **Abbandona la sfida** in the menu ends it. To the world: `npm run deploy`, then the address it prints goes in `src/battle/online.ts`.
 
 ## Documents
 
@@ -63,6 +77,7 @@ src/core/                        # the rules, without graphics: creatures, spell
 src/menu/, src/editor/, src/battle/  # the code of each page
 src/shared/                      # coats of arms, icons, sounds and saves used by more than one page
 src/styles/                      # colours, components and style of the pages
+server/                          # the online server: the room, the Durable Object, the worker (wrangler)
 public/                          # redirects from the old addresses
 assets/insegne/                  # badges of the chiefs, from coats of arms on Wikimedia Commons (tools/build-insegne.py)
 assets/sodacan/                  # Sodacan source SVGs + manifest (authors, licences)
@@ -77,6 +92,7 @@ tools/build-title.py             # builds the title of the entrance page
 tools/build-ui.py                # prepares frames, buttons and icons from the Kenney packs
 tools/build-fx.py                # prepares spell animations and sounds from the original packs
 tools/balance.mjs                # measures the balance of creatures, forms, colours, chiefs and spells by simulating games
+tools/online.mjs                 # plays a whole online match over the wire, as a smoke test
 assets/audio/                    # music (Frank Schröter, CC BY 4.0) and sounds (CC0)
 tests/                           # automated tests (Node + Chrome)
 .opencode/agents/sodacan.md      # recolouring agent
@@ -92,7 +108,7 @@ tests/                           # automated tests (Node + Chrome)
 | `tests/menu.test.mjs` | the entrance page |
 | `tests/editor.test.mjs` | choices in the popup, colour bonuses, tutorial, shield rules, shields saved in the past, keyboard, going to the battle and back |
 | `tests/golden.test.mjs` | 200 sample games: every move, damage and log line as before |
-| `tests/unit/*.test.mjs` | board geometry, seeds, colours of the figures, companies and opponents, chiefs, tables of creatures and spells, shields saved or in links |
+| `tests/unit/*.test.mjs` | board geometry, seeds, colours of the figures, companies and opponents, chiefs, tables of creatures and spells, shields saved or in links, the online room |
 | `tests/rules.test.mjs` | the rules in the engine: pushes, water, spells, chiefs, towers, maps, victory |
 | `tests/rules-page.test.mjs` | the rules seen from the page: previews, end of move, a full game against the computer |
 | `tests/battle.test.mjs` | the battle page: movement, sheet, two players, spells, menu, layout at 4 sizes, zoom, sounds, end of game |

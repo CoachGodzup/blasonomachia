@@ -1,6 +1,6 @@
 # Blasonomachia — Multiplayer
 
-Online play: challenges between strangers, a rating, then player profiles and their statistics. The offline game — against the computer, or two on the same screen — stays as it is; nothing in this document changes it. The architecture that carries the online game is in [`MULTIPLAYER-TECH.md`](MULTIPLAYER-TECH.md); the rules it plays are the rules of [`DESIGN.md`](DESIGN.md). Nothing is built yet: the road is in §8.
+Online play: challenges between strangers, a rating, then player profiles and their statistics. The offline game — against the computer, or two on the same screen — stays as it is; nothing in this document changes it. The architecture that carries the online game is in [`MULTIPLAYER-TECH.md`](MULTIPLAYER-TECH.md); the rules it plays are the rules of [`DESIGN.md`](DESIGN.md). The first phase is built and playable, between friends and by link (§8); the rest is on the road.
 
 > **The field belongs to the server.** Online play is the same game — same rules, same shields, same board — where the opponent is elsewhere, the turns arrive as events and the clock is not yours.
 
@@ -94,7 +94,7 @@ The rules of the challenge:
 | Phase | What it brings | What it proves |
 |---|---|---|
 | 0 | `ENGINE_VERSION`, the protocol version, the engine verified on `workerd` | the foundations |
-| 1 | Challenges by link: server authority, clock, reconnection — no identities, no rating | the whole stack, with the least product |
+| 1 | Challenges by link: server authority, clock, reconnection — no identities, no rating | the whole stack, with the least product — built in December 2026, in beta |
 | 2 | Guest identity, the queue, rated matches, player codes, recent opponents, the rematch | the online game |
 | 3 | Claimable profiles, the ladder, replays | the future above |
 | 4 | Correspondence, spectators, seasons | growth |

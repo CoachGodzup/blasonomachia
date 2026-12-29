@@ -78,10 +78,12 @@ import {
   write,
   type SavedShield
 } from '../shared/storage.ts';
+import { fromWire, type ServerMsg, type StepMsg } from '../shared/online.ts';
 import { achievementSvg, armsSvg } from './arms.ts';
 import { fitBoard, initZoom, zoomBy } from './camera.ts';
 import { FX_MS, VFX, calm, fxSvg, type Effect, type Shot } from './effects.ts';
 import { edgePath, hexVerts, pts, reachBorderSvg, type Vertex } from './hexes.ts';
+import * as net from './online.ts';
 import { DECOR, SPAN, SPRITES, TREES, propSvg, shadeHex } from './scenery.ts';
 
 type Battle = GameState & { fx: (Effect | Shot)[] };
@@ -175,6 +177,9 @@ const SIDE_COL = { A: '#a32a2a', B: '#27588f' };
 
 let S: Battle,
   duo = false,
+  online: { side: Side; code: string } | null = null,
+  replaying = false,
+  rec: StepMsg[] | null = null,
   lockUntil = 0,
   aiTimer = 0,
   currentSeed = 'classico',
@@ -184,8 +189,8 @@ let S: Battle,
 let editHref = 'scudo.html'; // link to the editor with the current shield
 const now = () => performance.now();
 const ui: Interface = { hover: null, show: null, spell: null, note: null }; // note: magia che non si può lanciare, spiegata nel suggerimento         // spell: magia scelta, in attesa del bersaglio         // show: colpo che il computer sta per dare
-const seat = (): Side => (duo ? S.turn : 'A');
-const mine = () => !S.over && S.turn === seat() && now() >= lockUntil;
+const seat = (): Side => (online ? online.side : duo ? S.turn : 'A');
+const mine = () => !!S && !S.over && !replaying && S.turn === seat() && now() >= lockUntil;
 const unitName = (u: Unit) =>
   u.tower
     ? 'Torre'
@@ -282,15 +287,7 @@ function newGame(seed?: string | null): void {
     'sys',
     `<b>${S.map.name}</b>: ${esc(COMP.A.name)} contro ${esc(COMP.B.name)}. Abbatti la torre nemica o elimina tutte le pedine. Ai bordi: ${S.map.edge === 'vuoto' ? '<b>il vuoto</b>, chi viene spinto fuori è eliminato' : '<b>un muro</b>, chi vi viene spinto perde ${G.URTO} di salute'}.`
   );
-  for (const s of ['A', 'B'] as const) {
-    const { capo } = COMP[s],
-      K = capo && CHIEF_LOOKS[capo],
-      text = capo && `${CHIEF_LOOKS[capo].name}: ${CAPI[capo].text}. Costa ${CAPO_COSTO} di salute a ogni pedina`;
-    $('house' + s).textContent = COMP[s].name;
-    $('capo' + s).innerHTML = K
-      ? `<svg viewBox="0 0 40 40" role="img" aria-label="${esc(text)}"><title>${esc(text)}</title><rect x="1.5" y="1.5" width="37" height="37" fill="${K.bg}" stroke="#e9b93c" stroke-width="3"/>${badge(K, 20, 20, 29)}</svg>`
-      : '';
-  }
+  paintHouses();
   $<HTMLAnchorElement>('btnEdit').href = editHref;
   $('btnRematch').lastChild!.textContent = duo ? 'Stessa mappa' : 'Stesso avversario';
   const seme = (side: Side, text: string) => (seeds[side] ? `${text}: <code>${seeds[side]}</code><br>` : '');
@@ -303,14 +300,142 @@ function newGame(seed?: string | null): void {
 }
 function nextTurn() {
   render();
-  if (!S.over && !duo && S.turn === 'B') aiTimer = window.setTimeout(aiTurn, 650);
+  if (!S.over && !duo && !online && S.turn === 'B') aiTimer = window.setTimeout(aiTurn, 650);
 }
 function endMove(u: Unit): void {
   const was = S.turn;
   ui.spell = ui.note = null;
   G.endMove(u);
   if (duo && S.turn !== was) lockUntil = now() + 350; // cambio di mano: un doppio clic non muove la pedina dell'altro
+  if (rec) net.sendAct([...rec, { k: 'end', id: u.id }]);
+  rec = null;
   nextTurn();
+}
+/* La mossa finisce senza Fine mossa: quello che è successo va al server comunque. */
+const flushRec = () => {
+  if (rec) net.sendAct(rec);
+  rec = null;
+};
+
+function paintHouses(): void {
+  for (const s of ['A', 'B'] as const) {
+    const { capo } = COMP[s],
+      K = capo && CHIEF_LOOKS[capo],
+      text = capo && `${CHIEF_LOOKS[capo].name}: ${CAPI[capo].text}. Costa ${CAPO_COSTO} di salute a ogni pedina`;
+    $('house' + s).textContent = COMP[s].name;
+    $('capo' + s).innerHTML = K
+      ? `<svg viewBox="0 0 40 40" role="img" aria-label="${esc(text)}"><title>${esc(text)}</title><rect x="1.5" y="1.5" width="37" height="37" fill="${K.bg}" stroke="#e9b93c" stroke-width="3"/>${badge(K, 20, 20, 29)}</svg>`
+      : '';
+  }
+}
+
+/* ---------- Sfida via link ---------- */
+const hooks: net.PageHooks = {
+  shield: () => shields.A,
+  onSync: startOnline,
+  onAct: (by, steps) => {
+    if (!online || by === online.side) return; // la propria mossa è già stata giocata qui
+    replayAct(steps);
+  },
+  onEnd: endOnline,
+  onNote: kind => {
+    on.log(
+      'sys',
+      kind === 'away'
+        ? 'L\u2019avversario si è disconnesso: il suo tempo continua a scorrere.'
+        : 'L\u2019avversario è tornato.'
+    );
+    renderLog();
+  }
+};
+
+/* La partita arriva dal server: le due case, lo stato e l'orologio. Vale la prima volta e ogni ritorno. */
+function startOnline(msg: Extract<ServerMsg, { t: 'sync' }>): void {
+  if (msg.engine !== G.ENGINE_VERSION) {
+    on.log('sys', 'Le regole del server sono di un\u2019altra versione: riapri la pagina.');
+    return;
+  }
+  clearTimeout(aiTimer);
+  online = { side: msg.you, code: msg.code };
+  duo = false;
+  rec = null;
+  replaying = false;
+  COMP.A = msg.case.A;
+  COMP.B = msg.case.B;
+  log = [];
+  floats = [];
+  trails = [];
+  ui.hover = ui.show = ui.spell = ui.note = null;
+  anims.clear();
+  lastPos.clear();
+  G.newGame(msg.stato.seed);
+  Object.assign(G.S, fromWire(msg.stato));
+  S = Object.assign(G.S, { fx: [] });
+  on.log(
+    'sys',
+    `<b>Sfida via link</b>: ${esc(COMP.A.name)} contro ${esc(COMP.B.name)}. Chi abbassa la torre vince, chi finisce il tempo perde.`
+  );
+  paintHouses();
+  $('seedLine').innerHTML = `Sfida online: <code>#sfida=${esc(msg.code)}</code>, l\u2019indirizzo la riprende.`;
+  $('btnOnline').hidden = true;
+  $('btnNew').lastChild!.textContent = 'Abbandona la sfida';
+  $('btnRematch').hidden = true;
+  buildBoard();
+  nextTurn();
+}
+
+/* La fine arrivata dal server: tempo o resa. Una fine sul campo la pagina la vede da sola. */
+function endOnline(msg: Extract<ServerMsg, { t: 'end' }>): void {
+  if (!S) return;
+  if (msg.stato) Object.assign(G.S, fromWire(msg.stato));
+  if (!S.over) {
+    S.over = msg.winner === 'A' ? 'win' : msg.winner === 'B' ? 'lose' : 'draw';
+    S.why = msg.why;
+    S.active = null;
+  }
+  $('btnNew').lastChild!.textContent = 'Torna all\u2019ingresso';
+  render();
+}
+
+/* La mossa dell'avversario: gli stessi passi, con il passo d'animazione del computer. */
+function replayAct(steps: StepMsg[]): void {
+  const game = S,
+    gap: Record<StepMsg['k'], number> = { sel: 120, mov: 260, atk: 420, mag: 420, end: 300 };
+  let wait = 0;
+  replaying = true;
+  for (const s of steps) {
+    const step = s,
+      at = wait;
+    wait += gap[step.k];
+    aiTimer = window.setTimeout(() => {
+      if (S !== game || !S || S.over) return;
+      const u = unitById(step.id);
+      if (!u) return;
+      if (step.k === 'sel') {
+        G.select(u);
+        render();
+      } else if (step.k === 'mov') {
+        const d = reachable(u).get(key(step.q, step.r));
+        if (d) {
+          G.move(u, step.q, step.r, d.d);
+          render();
+        }
+      } else if (step.k === 'atk') {
+        const e = unitById(step.tgt);
+        if (e) {
+          hit(u, e);
+          render();
+        }
+      } else if (step.k === 'mag') {
+        G.cast(u, step.bg, step.tgt);
+        render();
+      } else endMove(u);
+    }, at);
+  }
+  aiTimer = window.setTimeout(() => {
+    replaying = false;
+    if (S === game) render();
+  }, wait + 80);
 }
 
 /* ---------- In alto: round, torri, chi deve ancora muovere ---------- */
@@ -341,11 +466,11 @@ function renderStatus() {
     ov.innerHTML = '';
     return;
   }
-  const lost = S.over === 'lose' && !duo,
+  const lost = online ? (S.over === 'win') === (online.side === 'B') : S.over === 'lose' && !duo,
     draw = S.over === 'draw',
     side = S.over === 'lose' ? 'B' : 'A';
   if (ov.innerHTML) return;
-  ov.innerHTML = `<div class="overlay"><div class="cornice ov-card">${draw ? '' : achievementSvg(side)}<div class="ov-txt">${draw ? '' : `<div class="ov-segno">${icon(lost ? 'sconfitta' : 'vittoria')}</div>`}<h2 class="titolo">${draw ? 'Pareggio' : lost ? 'Sconfitta' : 'Vittoria!'}</h2><p>${draw ? '' : `${esc(COMP[side].name)} vince in ${S.round} round. `}${S.why}</p><div class="ov-btns"><button type="button" class="chunk gold" id="btnAgain">${icon('attacco')}Nuova battaglia</button><a class="chunk" href="${editHref}">${icon('scudo')}${duo ? 'Modifica scudi' : 'Modifica scudo'}</a></div></div></div></div>`;
+  ov.innerHTML = `<div class="overlay"><div class="cornice ov-card">${draw ? '' : achievementSvg(side)}<div class="ov-txt">${draw ? '' : `<div class="ov-segno">${icon(lost ? 'sconfitta' : 'vittoria')}</div>`}<h2 class="titolo">${draw ? 'Pareggio' : lost ? 'Sconfitta' : 'Vittoria!'}</h2><p>${draw ? '' : `${esc(COMP[side].name)} vince in ${S.round} round. `}${S.why}</p><div class="ov-btns"><button type="button" class="chunk gold" id="btnAgain">${icon('attacco')}${online ? 'Torna all\u2019ingresso' : 'Nuova battaglia'}</button><a class="chunk" href="${editHref}">${icon('scudo')}${duo || online ? 'Modifica scudi' : 'Modifica scudo'}</a></div></div></div></div>`;
 }
 
 function buildBoard() {
@@ -955,8 +1080,10 @@ function spellClick(q: number, r: number): void {
   if (!tgt) return;
   ui.spell = null;
   G.cast(act, bg, tgt);
+  if (rec) rec.push({ k: 'mag', id: act.id, bg, tgt });
   render();
-  if (!S.over) endMove(act);
+  if (S.over) flushRec();
+  else endMove(act);
 }
 function renderLog() {
   const list = $('logList');
@@ -983,6 +1110,7 @@ function render(): void {
 function hit(act: Unit, def: Unit): void {
   const from = hexCenter(def.q, def.r),
     o = G.attack(act, def);
+  if (rec) rec.push({ k: 'atk', id: act.id, tgt: def.id });
   ui.show = null;
   if (!o.land) return;
   const t: Trail = { from, to: hexCenter(o.land.q, o.land.r), t0: now() };
@@ -995,7 +1123,10 @@ function hit(act: Unit, def: Unit): void {
 /* ---------- Comandi ---------- */
 function strike(act: Unit, def: Unit): void {
   hit(act, def);
-  if (S.over) return render();
+  if (S.over) {
+    flushRec();
+    return render();
+  }
   if (CREATURES[act.cre].fugge && G.canAct(act)) return render(); // l'aquila può ancora allontanarsi
   endMove(act);
 }
@@ -1003,6 +1134,7 @@ function pick(u: Unit | null): void {
   const act = activeUnit();
   if (!u || u.tower || u.side !== S.turn || u.done || !G.canAct(u) || (act && (act.moved || act.attacked))) return;
   G.select(u);
+  if (online && !replaying) rec = [{ k: 'sel', id: u.id }];
   render();
 }
 function boardClick(q: number, r: number): void {
@@ -1020,13 +1152,17 @@ function boardClick(q: number, r: number): void {
   const step = reachable(act).get(key(q, r));
   if (step && step.d) {
     G.move(act, q, r, step.d);
-    if (S.over) return render();
+    if (rec) rec.push({ k: 'mov', id: act.id, q, r });
+    if (S.over) {
+      flushRec();
+      return render();
+    }
     if (!G.canAct(act)) return endMove(act); // senza altre azioni la mossa si chiude subito
     render();
   }
 }
 const pass = () => {
-  const u = activeUnit();
+  const u = S ? activeUnit() : null;
   if (u && mine()) endMove(u);
 };
 function back(): void {
@@ -1036,11 +1172,17 @@ function back(): void {
     else ui.spell = null;
     return render();
   }
-  const u = activeUnit();
+  const u = S ? activeUnit() : null;
   if (!u || !mine()) return;
   if (u.moved && !u.attacked) {
-    if (G.undo(u)) on.log(u.side, 'Torna indietro.');
-  } else if (!u.attacked) S.active = null;
+    if (G.undo(u)) {
+      on.log(u.side, 'Torna indietro.');
+      if (rec) rec = rec.filter(s => s.k !== 'mov' || s.id !== u.id); // anche il server torna indietro
+    }
+  } else if (!u.attacked) {
+    S.active = null;
+    rec = null; // la mossa si riprende da capo
+  }
   render();
 }
 
@@ -1132,15 +1274,43 @@ function init() {
     if (e.detail > 0 && document.activeElement instanceof HTMLElement) document.activeElement.blur();
   });
   $('overlay').addEventListener('click', e => {
-    if (closest(e, '#btnAgain')) newGame();
+    if (!closest(e, '#btnAgain')) return;
+    if (online) {
+      net.leave();
+      location.href = 'index.html';
+      return;
+    }
+    newGame();
   });
+  const exitOnline = () => {
+    $('menu').hidePopover();
+    net.resign();
+    net.leave();
+    location.href = 'index.html';
+  };
   $('btnNew').addEventListener('click', () => {
     $('menu').hidePopover();
+    if (online) return exitOnline();
     newGame();
   });
   $('btnRematch').addEventListener('click', () => {
     $('menu').hidePopover();
+    if (online) return exitOnline();
     newGame(currentSeed);
+  });
+  $('btnOnline').addEventListener('click', () => {
+    $('menu').hidePopover();
+    if (online) return;
+    void net
+      .startChallenge(shields.A)
+      .then(code => (location.href = 'battle.html#sfida=' + code))
+      .catch(() => {
+        on.log(
+          'sys',
+          'Il server della sfida non è raggiungibile: mentre sviluppi lo accendi con <code>npm run serve</code>.'
+        );
+        renderLog();
+      });
   });
   $('logPanel').addEventListener('toggle', renderLog);
   document.addEventListener('keydown', e => {
@@ -1151,7 +1321,7 @@ function init() {
       return pass();
     }
     if (e.ctrlKey || e.metaKey) return;
-    if (/^[1-6]$/.test(e.key)) {
+    if (/^[1-6]$/.test(e.key) && S) {
       const m = magie(seat())[+e.key - 1];
       if (m) toggleSpell(m.bg);
     }
@@ -1162,7 +1332,10 @@ function init() {
   const store = (key: string, side: Side) => {
     if (shields[side]) write(key, JSON.stringify(shields[side]));
   };
-  const guest = shieldFromHash('stemma2') || (/[#&]due=1/.test(location.hash) ? readShield(SHIELD_2_KEY) : null);
+  const sfida = hashParam('sfida');
+  const guest = sfida
+    ? null
+    : shieldFromHash('stemma2') || (/[#&]due=1/.test(location.hash) ? readShield(SHIELD_2_KEY) : null);
   duo = !!guest;
   if (duo && applyShield(guest, 'B')) store(SHIELD_2_KEY, 'B');
   else duo = false;
@@ -1170,7 +1343,8 @@ function init() {
   if (applyShield(shieldFromHash()) || applyShield(readShield(SHIELD_KEY))) store(SHIELD_KEY, 'A');
   if (shields.A) editHref = 'scudo.html#stemma=' + packShield(shields.A);
   initDifficulty(level => (G.DIFFICULTY.B = level));
-  newGame(seed);
+  if (sfida) void net.boot(hooks);
+  else newGame(seed);
 }
 
 drawIcons();

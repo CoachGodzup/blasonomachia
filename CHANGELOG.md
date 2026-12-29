@@ -4,8 +4,16 @@ What went into each version, newest first. The game text is in Italian for now, 
 
 ## Unreleased
 
+### Added
+
+- **Challenge by link** (*sfida via link*), the first online game, in beta: from the battle menu a challenge is made, its link goes to a friend, and the match is played on a server that owns the rules. A chess clock — 10 minutes each, 15 seconds back per move — a reconnection by reopening the link, and **Abbandona la sfida** (*resign*) in the menu. While developing it lives on the local server: `npm run serve`, then two browser tabs.
+- **Sfida via link** in the battle menu creates the challenge; `#sfida=…` in the address takes or resumes it.
+
 ### Under the hood
 
+- **Online server** (`server/`): Cloudflare Workers + Durable Objects, one match per object. The engine of `src/core/` runs on the server unrefactored, every committed move is validated and rebroadcast, the state survives the hibernation of the object, and the clock wakes it up. The room logic is pure, behind the three adapters of the design (transport, storage, clock): tested with `node --test` in `tests/unit/online.test.mjs`, and `tools/online.mjs` plays a whole match over the wire against `wrangler dev`.
+- **`ENGINE_VERSION`** in the rules: every online match is pinned to the engine that plays it.
+- `npm run check` now also type-checks the server; `npm run serve` and `npm run deploy` drive wrangler.
 - **Multiplayer**: the design of the online game ([`MULTIPLAYER.md`](MULTIPLAYER.md)) and its architecture ([`MULTIPLAYER-TECH.md`](MULTIPLAYER-TECH.md)): challenges between strangers, a chess clock, a Glicko-2 rating, claimable guests, and a server that owns the game — on the free plan of Cloudflare Workers + Durable Objects, until the traffic says otherwise.
 
 ## 0.9.0 — 2026-12-28

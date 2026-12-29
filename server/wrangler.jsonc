@@ -1,0 +1,14 @@
+/*
+  The online server. While developing: `npm run serve` (wrangler dev, http://localhost:8787).
+  To the world: `npm run deploy`, then the address it prints goes into src/battle/online.ts.
+*/
+{
+  "name": "blasonomachia-online",
+  "main": "index.ts",
+  "compatibility_date": "2026-11-01",
+  "durable_objects": {
+    "bindings": [{ "name": "PARTITA", "class_name": "Partita" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Partita"] }],
+  "dev": { "port": 8787 }
+}

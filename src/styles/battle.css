@@ -1422,3 +1422,21 @@ svg.can-move .hex:hover .lit {
     bottom: 196px;
   }
 }
+
+/* ---------- Sfida via link ---------- */
+#onlinePanel .online-txt input {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0.5em 0;
+  padding: 0.35em 0.5em;
+}
+#onlinePanel .online-txt button {
+  margin-top: 0.4em;
+}
+#onlineClock {
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+#onlineClock.low {
+  color: #e0533c;
+}

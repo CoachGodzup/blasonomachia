@@ -16,6 +16,12 @@ export default ts.config(
     files: ['tests/**/*.mjs', 'tools/**/*.mjs'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } }
   },
+  // The online server runs on Cloudflare's workerd, with the engine of the game
+  {
+    files: ['server/**/*.ts'],
+    extends: [ts.configs.recommended],
+    languageOptions: { globals: { ...globals.serviceworker } }
+  },
   { files: ['*.config.{js,ts}'], extends: [ts.configs.recommended], languageOptions: { globals: globals.node } },
   prettier
 );

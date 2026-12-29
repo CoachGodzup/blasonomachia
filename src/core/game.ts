@@ -29,6 +29,8 @@ import type {
 
 export const MAX_ROUNDS = 20,
   RECRUIT_EVERY = 3;
+/** Version of the rules: an online match is pinned to the engine that plays it, and so is its replay. */
+export const ENGINE_VERSION = 1;
 /** Damage of a collision. */
 export const URTO = 10;
 /** Healing from the tower to the units next to it. */
