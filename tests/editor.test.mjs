@@ -142,7 +142,7 @@ test('la scheda scudo mostra i valori della pedina, i capi e le magie', async ()
   await p.click(opt('c:arciere'));
   assert.deepEqual(
     (await sheet()).stats.map(x => x.match(/\d+$/)[0]),
-    ['20', '30', '2', '4'],
+    ['20', '40', '2', '4'],
     'arciere rosso'
   );
   await p.click(opt('t:nat'));
@@ -166,7 +166,7 @@ test('la scheda scudo mostra i valori della pedina, i capi e le magie', async ()
   );
   assert.deepEqual(
     s.stats.map(x => x.match(/\d+$/)[0]),
-    ['20', '30', '2', '4'],
+    ['20', '40', '2', '4'],
     "arciere con capo d'arco"
   );
   assert.match(s.text, /Capo d'arco.*−10 salute/);

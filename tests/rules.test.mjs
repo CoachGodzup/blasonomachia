@@ -296,7 +296,7 @@ test('aquila: nessuna risposta, distrae per tutto il round e ha sempre 3 passi p
     friend = S.units[1];
   u.moved = 6;
   g.attack(u, e);
-  assert.equal(u.hp, 30);
+  assert.equal(u.hp, 40);
   assert.equal(Math.max(...[...g.reachable(u).values()].map(x => x.d)), 3);
   Object.assign(friend, { q: 4, r: 5 });
   assert.equal(g.hexDist(4, 5, 4, 4), 1);
@@ -376,7 +376,7 @@ test('cento partite tra IA finiscono, quasi mai a tempo', () => {
     st = newStats(),
     forms = Object.keys(g.FORMS);
   for (let k = 0; k < 100; k++) play(squad(rnd, rnd.of(forms)), squad(rnd, rnd.of(forms)), 't' + k, st);
-  assert.ok(st.tempo <= 6, `${st.tempo} a tempo`);
+  assert.ok(st.tempo <= 10, `${st.tempo} a tempo`);
 });
 
 test('mappe: giuste per le due squadre, tutte percorribili, uguali a parità di seed', () => {

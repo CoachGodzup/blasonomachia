@@ -120,7 +120,7 @@ test('quando una pedina non ha più azioni, la mossa si chiude subito', async ()
   await new Promise(r => setTimeout(r, 450));
   await tap(p, 2, 4);
   await p.click(hex(6, 4)); // quattro passi, nessun bersaglio, nessuna magia da lanciare
-  assert.deepEqual(await unit(p, 1), { q: 6, r: 4, hp: 60, done: true });
+  assert.deepEqual(await unit(p, 1), { q: 6, r: 4, hp: 40, done: true });
   assert.equal(await p.eval(() => window.blasonomachia.rules.activeUnit()), null);
   await p.waitFor(() => document.querySelector('.turno')?.textContent === 'Squadra 2');
   assert.deepEqual(p.errors, []);

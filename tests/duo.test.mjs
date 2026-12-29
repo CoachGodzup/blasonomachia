@@ -49,7 +49,8 @@ async function player(opts) {
   page.textOf = sel => page.eval(s => document.querySelector(s)?.textContent.trim() ?? '', sel);
   page.active = () => page.eval(() => window.blasonomachia.rules.activeUnit()?.id ?? null);
   page.over = () => page.eval(() => !!document.getElementById('btnAgain'));
-  page.lines = () => page.eval(() => document.querySelectorAll('#logList .log-line').length);
+  // il registro tiene 120 righe: a partita lunga il conto si ferma, il testo cambia sempre
+  page.log = () => page.textOf('#logList');
   return page;
 }
 
@@ -107,12 +108,12 @@ async function move(page, side) {
 
   // un'onda lungo il bordo non ha un secondo esagono da toccare: si passa
   if (plan.spell && plan.spell.toward !== undefined) {
-    const lines = await page.lines();
+    const before = await page.log();
     await page.press(`[data-spell="${plan.spell.bg}"]`);
     assert.ok(await page.eval(() => !!document.querySelector('.spell.armed')), 'la magia si arma, ' + what);
     await page.cell(plan.spell.at);
     if (plan.spell.toward) await page.cell({ q: plan.spell.toward[0], r: plan.spell.toward[1] });
-    assert.ok((await page.lines()) > lines, 'la magia parte, ' + what);
+    assert.notEqual(await page.log(), before, 'la magia parte, ' + what);
     return 'magia';
   }
 
@@ -127,9 +128,9 @@ async function move(page, side) {
     did = 'passo';
   }
   if (plan.target && (await mine())) {
-    const lines = await page.lines();
+    const before = await page.log();
     await page.cell(plan.target);
-    assert.ok((await page.lines()) > lines, 'il colpo parte, ' + what);
+    assert.notEqual(await page.log(), before, 'il colpo parte, ' + what);
     did = 'colpo';
   }
   if (!(await page.over()) && (await mine())) await page.press('#btnWait');
@@ -216,10 +217,10 @@ test("in due ognuno comanda solo le sue pedine, e la mano passa dall'uno all'alt
     }, other);
     await page.cell(theirs);
     assert.equal(await page.active(), null, 'le pedine degli altri non si scelgono');
-    const lines = await page.lines();
+    const before = await page.log();
     await page.key('1');
     await page.key(' ');
-    assert.equal(await page.lines(), lines, 'senza una pedina scelta non succede niente');
+    assert.equal(await page.log(), before, 'senza una pedina scelta non succede niente');
     await move(page, side);
     assert.equal(await seat(page), other, 'la mano passa');
   }
