@@ -93,7 +93,7 @@ The rules of the challenge:
 
 | Phase | What it brings | What it proves |
 |---|---|---|
-| 0 | `ENGINE_VERSION`, the protocol version, the engine verified on the chosen runtime | the foundations, and the runtime choice |
+| 0 | `ENGINE_VERSION`, the protocol version, the engine verified on `workerd` | the foundations |
 | 1 | Challenges by link: server authority, clock, reconnection — no identities, no rating | the whole stack, with the least product |
 | 2 | Guest identity, the queue, rated matches, player codes, recent opponents, the rematch | the online game |
 | 3 | Claimable profiles, the ladder, replays | the future above |

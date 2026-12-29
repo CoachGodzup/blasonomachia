@@ -16,29 +16,46 @@ Three facts of the game decide almost everything here: it is **turn-based**, it 
 
 ## 2. The runtime
 
-One fact drives this choice: **the engine holds one game at a time** — `S` is a module global in `src/core/game.ts`. A server must give every match its own JS realm, or the engine must learn to pass its state around. Both candidates below do the first.
+One fact drives this choice: **the engine holds one game at a time** — `S` is a module global in `src/core/game.ts`. A server must give every match its own JS realm, or the engine must learn to pass its state around.
 
-**The choice is deferred to the phase 0 spike**, when the engine is verified on the runtime; the road is in [`MULTIPLAYER.md`](MULTIPLAYER.md), §8.
+**The choice is made: Cloudflare Workers + Durable Objects, on the free plan.** The requirement behind it: free, for a restricted audience, and if the traffic outgrows it the service may come down — that is the signal to re-evaluate, not a reason to pay in advance. The phase 0 spike still verifies the engine on `workerd` before anything is built; the road is in [`MULTIPLAYER.md`](MULTIPLAYER.md), §8.
 
 ### Cloudflare Workers + Durable Objects
 
 - **One match = one Durable Object.** Every instance has its own module scope, so "one game per realm", today a limit, becomes exactly the computation model: the engine runs unrefactored.
 - **WebSocket hibernation**: idle connections cost nothing — the right shape for a slow game of turns.
 - **Storage**: SQLite inside the object keeps the match; D1 holds users, matches, ratings, challenges.
-- Nothing to operate, generous to indie traffic, a point of presence in Milan for the Italian audience.
+- Nothing to operate, and a point of presence in Milan for the Italian audience.
 - The engine is pure TypeScript with no Node APIs: it runs on `workerd` as it is.
 - The cost of entry is the model itself: `wrangler`, isolates, alarms.
 
-### Node 22 + Fastify + ws
+### The free plan, and what happens when it ends
+
+The limits, as the Cloudflare docs state them in December 2026:
+
+| What | Free plan | What it means here |
+|---|---|---|
+| Requests | 100,000 a day, Workers and objects one each | One per WebSocket connection; the messages a player sends are billed twenty to one, the ones the server sends are free. A whole match is a few dozen requests. |
+| Duration of the objects | 13,000 GB-s a day | Hibernating objects are not billed: the meter runs only while a move is actually computed. |
+| Rows written | 100,000 a day, object storage and D1 one each | The move that gets saved — a few rows at a time. |
+| Rows read | 5 million a day, both | The state that comes back at every move. |
+| Storage | 5 GB in total, both | Years of matches, replays and profiles. |
+
+CPU is never the constraint: one move of the engine costs a fraction of a millisecond — the golden tests replay two hundred whole games in seconds.
+
+What happens when a limit is hit, which is the point of the choice:
+
+- Nothing is ever billed: what passes the limit **fails with an error**, and everything resets at 00:00 UTC.
+- If the row limits are passed, the objects cannot even start until the reset.
+- A match does not die: its state is in storage, and when the limit resets the players reconnect and go on. The clock has kept counting, which can be unfair — clamping it on resumption is a refinement, not a foundation.
+
+When the free plan is regularly not enough, that is the traffic asking to re-evaluate: the first step is Workers Paid ($5 a month, and nothing moves), the second is the Node server below, which the thin transport adapter keeps cheap.
+
+### Node 22 + Fastify + ws, the road not taken
 
 - The whole toolchain is reused, `node --test` with its built-in WebSocket client included.
-- A process to run, restarts and TLS to manage: Fly.io, or a small VPS (Hetzner, a few euro a month).
+- A machine to keep, with restarts and TLS to manage: Fly.io, or a small VPS (Hetzner, a few euro a month) — a monthly cost from day one, which is what we do not want now.
 - For the one-game engine, a worker thread per match — or the refactor to explicit state, with the golden tests holding its hand.
-
-### What would decide it
-
-- The spike: the engine, the golden replays and the room machine running on `workerd` speak for Cloudflare; trouble that costs more than a day of work speaks for Node.
-- Taste for operations: Cloudflare is nothing to run and almost nothing to pay at the start; Node is a machine to keep, and everything familiar around it.
 
 ### Either way
 
@@ -62,7 +79,7 @@ One fact drives this choice: **the engine holds one game at a time** — `S` is 
 
 ## 5. The rooms
 
-One hub service holds the presence (who has a connection, with a heartbeat), the queue and the challenge inbox. In the Durable Objects model it is one named object; in Node it is one module of the server.
+One hub service holds the presence (who has a connection, with a heartbeat), the queue and the challenge inbox: one named Durable Object.
 
 - The queue widens its window with the wait, and on a pair the hub creates the match with a seed of its own.
 - A challenge walks `open → accepted → played`, or `declined / expired / withdrawn`; the invite code is short but unguessable (about 40 bits) and expires.
