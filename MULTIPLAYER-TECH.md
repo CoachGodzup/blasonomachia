@@ -60,9 +60,10 @@ When the free plan is regularly not enough, that is the traffic asking to re-eva
 ### Either way
 
 - The client stays static on GitHub Pages; the online game opens one `wss://` address.
-- The room logic lives in pure modules behind a thin transport adapter: the runtime is a detail, and changing it stays cheap.
+- The room logic lives in pure modules behind three thin adapters: **transport** (the WebSocket), **storage** (the saved state) and **clock** (the alarms). The runtime is a detail, and changing it stays cheap. The in-memory implementations of those adapters are the ones the tests run on — and they are the portability layer: on the day of a migration they are the first backend of the new platform, not a throwaway.
 - **One repository, a `server/` folder**: the engine is shared by client and server and cannot drift. CI gains one deploy from `main`, on the paths that touch the server; branches and releases stay as they are.
 - **A repository of its own is not worth it yet.** Separate pipelines, secrets and people are what ask for two repositories, and here they are had for less: pipelines split by path in the actions, secrets live in the wrangler and CI settings, and the author is one. The day the server becomes a product of its own — other games, other clients — is the day to split; by then it will be cheap, because the engine is one folder and the adapter is thin: a move, not a rewrite.
+- **A server at home, with the address passed around, is not a step.** The page is served over HTTPS and cannot open a clear `ws://` — localhost is the one exception, for the developer; a home address changes; a machine has to stay on; and a match stopped halfway needs its state from somewhere. The free plan is already "up for the length of a match", with a stable address and a valid certificate. The local machine keeps its two honest roles: `wrangler dev` to develop, the memory adapters to test.
 
 ## 3. The protocol
 
@@ -103,7 +104,7 @@ One hub service holds the presence (who has a connection, with a heartbeat), the
 - The room machine, the clock and the rating are pure modules, tested with `node --test` like everything else. The rating gets property tests: the sum of a closed pool never moves.
 - **Integration**: two fake WebSocket clients play a whole match against a real room.
 - **The golden replays double as network replays**: the same moves, over the wire, end where they end locally.
-- Almost all of the server tests run on plain Node; only the transport adapter knows the runtime.
+- Almost all of the server tests run on plain Node; only the adapters know the runtime.
 
 ## 8. Security and privacy
 
