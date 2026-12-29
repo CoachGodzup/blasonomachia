@@ -4,7 +4,7 @@
 
 The name means *battle of the blazons*, on the model of *gigantomachy*. The starting idea: sending the coats of arms of Wikimedia Commons, drawn in Sodacan style, onto the battlefield.
 
-You draw a **heraldic shield** and what you draw takes the field: every **figure** fields two units, its **colour** gives a small bonus and a small penalty, the **background** is the spell, and the **chief** (the optional band at the top) helps the whole army in exchange for 10 health per unit. You win by **bringing down the tower** of the other house or by eliminating its units.
+You draw a **heraldic shield** and what you draw takes the field: every **figure** fields its units (two for each quarter of the shield it fills), its **colour** gives a small bonus, often with a small penalty, the **background** is the spell, and the **chief** (the optional band at the top) helps the whole army in exchange for 10 health per unit. You win by **bringing down the tower** of the other house or by eliminating its units.
 
 **Status**: in development; the versions are in [`CHANGELOG.md`](CHANGELOG.md). TypeScript and Vite, no libraries in the game.
 
@@ -70,6 +70,7 @@ tools/sodacan.py                 # recolours SVGs with the Sodacan palettes
 tools/build-bestiary-tokens.py   # generates the bestiary tokens
 tools/build-scenery.py           # extracts battle rocks and terrain from the Hexagon Pack
 tools/build-title.py             # builds the title of the entrance page
+tools/build-social.mjs            # draws the link preview (public/social.png) from the built site
 tools/build-ui.py                # prepares frames, buttons and icons from the Kenney packs
 tools/build-fx.py                # prepares spell animations and sounds from the original packs
 tools/balance.mjs                # measures the balance of creatures, forms, colours, chiefs and spells by simulating games
@@ -77,6 +78,7 @@ assets/audio/                    # music (Frank Schröter, CC BY 4.0) and sounds
 tests/                           # automated tests (Node + Chrome)
 .opencode/agents/sodacan.md      # recolouring agent
 .claude/agents/bilanciamento.md  # balancing agent (creatures and spells, with tools/balance.mjs)
+.claude/agents/level-designer.md  # map design agent (src/core/map.ts)
 ```
 
 ## Tests

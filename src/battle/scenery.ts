@@ -1,27 +1,32 @@
 /* Rocks, trees, terrain and small details of the board. */
-import { HW } from '../core/hex.ts';
 import OBJECTS from '../../assets/kenney/scenery-campioni.json';
 import TERRAINS from '../../assets/kenney/scenery.json';
+import tempio from '../../assets/araldica/tempio.svg';
+import torre from '../../assets/araldica/torre.svg';
+import abete from '../../assets/araldica/abete.svg';
 
 export interface Sprite {
   w: number;
   h: number;
   src: string;
 }
-export const SPRITES: Record<string, Sprite> = { ...TERRAINS, ...OBJECTS };
+/* Buildings and trees come from coats of arms; the size is in board units, before the scale of each use. */
+const HERALDIC: Record<string, Sprite> = {
+  tempio: { w: 104, h: 82, src: tempio },
+  vedetta: { w: 56, h: 100, src: torre },
+  abete: { w: 22, h: 37, src: abete }
+};
+export const SPRITES: Record<string, Sprite> = { ...TERRAINS, ...OBJECTS, ...HERALDIC };
 /** Sprite, position and scale. */
 export type Prop = [name: string, x: number, y: number, scale: number];
 /** Trees and the like: bigger than the rocks. */
-export const TREES: Record<string, number> = { pino: 1.7, cipresso: 1.7, cactus: 1.9, cristallo: 1.7 };
+export const TREES: Record<string, number> = { abete: 1.9, cactus: 1.9, cristallo: 1.7 };
 
-export const SPAN = {
-  ponte: `<path d="M${-HW} 20 H${HW} V27 H${-HW} Z" fill="#5d3f22"/><rect x="${-HW}" y="-18" width="${2 * HW}" height="39" fill="#a9794a"/><path d="${[-4, -3, -2, -1, 0, 1, 2, 3, 4].map(i => `M${i * 10.6} -18 V21`).join('')}" stroke="#7b5430" stroke-width="2"/><path d="M${-HW} -18 H${HW} M${-HW} 21 H${HW}" stroke="#5d3f22" stroke-width="4"/>`,
-  guado:
-    '<g fill="#b9b7ab" stroke="#77756b" stroke-width="1.4"><ellipse cx="-34" cy="4" rx="11" ry="6.5"/><ellipse cx="-12" cy="-5" rx="12" ry="7"/><ellipse cx="11" cy="7" rx="12" ry="7"/><ellipse cx="34" cy="-1" rx="11" ry="6.5"/></g>'
-};
 export const DECOR: Record<string, (petal?: string) => string> = {
   onde: () =>
     '<path d="M-14 0 q4 -4 8 0 t8 0 M0 7 q4 -4 8 0 t8 0" fill="none" stroke="#d6ecf7" stroke-width="2" stroke-linecap="round" opacity=".75"/>',
+  bolle: () =>
+    '<g fill="#ffd23f" stroke="#8c2a0c" stroke-width="1.6"><circle cx="-10" cy="2" r="5"/><circle cx="6" cy="-5" r="3.2"/><circle cx="11" cy="7" r="2.4"/></g><path d="M-22 -8 q6 5 12 0 t12 2 M-14 12 q7 -5 13 0" fill="none" stroke="#ffb02e" stroke-width="3" stroke-linecap="round"/>',
   ninfee: () =>
     '<g fill="#5f9a5a" stroke="#3d6b41" stroke-width="1"><path d="M-6 1 L-15 -2 A9 5.4 0 1 0 -14 4 Z"/><path d="M9 5 L3 2 A7 4.2 0 1 0 4 8 Z"/></g><circle cx="-9" cy="-2" r="2.6" fill="#f7d3dc"/>',
   canne: () =>

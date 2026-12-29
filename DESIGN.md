@@ -10,8 +10,8 @@ The game text is in Italian for now and will be internationalised. Here creature
 
 | On the shield | In battle |
 |---|---|
-| **Figure** | two units with their abilities |
-| **Colour of the figure** | a small bonus and a small penalty |
+| **Figure** | its units, with their abilities: two for each quarter of the shield |
+| **Colour of the figure** | a small bonus, often with a small penalty |
 | **Background** | the spell |
 | **Division** | how the team is made up |
 
@@ -21,7 +21,7 @@ Before adding a rule: can you read it on the shield? If not, it does not go in.
 
 | Form | Units | Spells | Health |
 |---|---|---|---|
-| Plain (*semplice*) | 3 identical figures: 6 units | 1, of strength 3 | +20 per unit |
+| Plain (*semplice*) | one large figure: 8 identical units | 1, of strength 3 | – |
 | Parted in two (*bipartito*) | 2 + 2 figures: 8 units | 2, of strength 2 | – |
 | Quartered (*quadripartito*) | 4 different figures: 8 units | 4, of strength 1 | – |
 
@@ -37,11 +37,11 @@ Health and damage go in steps of 10 and never drop below 10; steps never drop be
 | Colour | Bonus | Penalty |
 |---|---|---|
 | Red | +10 damage up close, or at range for whoever has a range (not when answering) | −10 health |
-| Green | +10 health | −10 damage |
-| Black | +10 damage | −1 step, −10 health |
-| Gold | +10 health | −2 steps |
-| Azure | +2 steps | −10 damage |
-| Silver | +2 steps | −10 health |
+| Green | +20 health | −10 damage |
+| Black | +10 damage | −2 steps |
+| Gold | +10 health | −1 step |
+| Azure | +1 step | – |
+| Silver | +10 health back at the start of every round | −1 step |
 | Natural | – | – |
 
 The bonus does not depend on the enemy: colours are never compared with each other, neither for attacks nor for spells.
@@ -59,7 +59,7 @@ The band at the top of the shield, optional and only one per house. It always co
 | Bees (*api*) | a recruit every 2 rounds instead of 3, with 10 more health |
 | Bow (*arco*) | +10 damage to archers, centaurs and fusiliers |
 | Lily (*giglio*) | +1 mana per round |
-| Push (*spinta*) | whoever strikes up close pushes 1 hex further |
+| Push (*spinta*) | whoever strikes up close pushes 1 hex further, giants included (never the tower); a collision with the edge wall costs 20 |
 | Moon (*luna*) | whoever attacks recovers half of the damage dealt, after the answer if there is one |
 
 - In random shields the bow only goes to armies with a shooter.
@@ -75,17 +75,17 @@ Every unit always strikes at full strength, even when wounded. Health and damage
 
 | Creature | Role | Health | Damage | Steps | Range | Ability |
 |---|---|---:|---:|---:|---:|---|
-| **Lion** (*leone*) | Ground | 40 | 20 | 4 | – | Assault: +10 damage if it takes at least 2 steps first. |
+| **Lion** (*leone*) | Ground | 40 | 20 | 4 | – | Assault: +10 damage if it takes at least 2 steps first. Roar: if it moves and does not attack, the adjacent enemies cannot move at their next move (the tower is not affected). |
 | **Boar** (*cinghiale*) | Ground | 60 | 10 | 5 | – | Push: moves whoever it hits by 1. |
-| **Horse** (*cavallo*) | Ground | 40 | 20 | 4 | – | Charge: if it takes at least 2 steps first, it pushes by 1. |
-| **Giant** (*gigante*) | Ground | 40 | 30 | 2 | – | Pushes whoever it hits by 2, and nobody can move it. Earthquake: when it moves, the enemies next to where it arrives lose 10 and the trees there are uprooted. |
-| **Eagle** (*aquila*) | Flying | 40 | 10 | 6 | – | Hit and run: whoever is hit answers nobody for the rest of the round; after the blow it has at least 3 steps to get away. Double damage to towers. |
-| **Griffin** (*grifone*) | Flying | 30 | 20 | 4 | – | Claws: pushes whoever it hits by 1. |
+| **Horse** (*cavallo*) | Ground | 50 | 20 | 4 | – | Charge: if it takes at least 2 steps first, it pushes by 1. |
+| **Giant** (*gigante*) | Ground | 60 | 20 | 2 | – | Never strikes and never answers; only the push chief can move it. Earthquake: at every move it hits all the enemies next to it and uproots the trees there. |
+| **Eagle** (*aquila*) | Flying | 20 | 10 | 6 | – | Hit and run: whoever is hit answers nobody for the rest of the round; after the blow it has at least 3 steps to get away. |
+| **Griffin** (*grifone*) | Flying | 40 | 20 | 5 | – | Claws: pushes whoever it hits by 1. |
 | **Angel** (*angelo*) | Flying | 70 | 10 | 4 | – | Blessing: at the end of its move it gives back 10 health to the most wounded neighbour. |
 | **Wyvern** (*viverna*) | Flying | 40 | 10 | 6 | 2 | Stone gaze: whoever is hit turns to stone, does not answer and loses the next move, never two in a row. |
-| **Archer** (*arciere*) | Shooter | 30 | 20 | 2 | 4 | Shoots without an answer. Up close it deals 10 damage. |
+| **Archer** (*arciere*) | Shooter | 30 | 30 | 2 | 4 | Shoots without an answer. Up close it deals 10 damage. |
 | **Centaur** (*centauro*) | Shooter | 60 | 10 | 5 | 3 | Shoots without an answer, and runs. |
-| **Fusilier** (*fuciliere*) | Shooter | 30 | 30 | 2 | 3 | After every attack it skips a round to reload. Up close it deals 10 damage. |
+| **Fusilier** (*fuciliere*) | Shooter | 40 | 40 | 2 | 3 | After every attack it skips a round to reload. Up close it deals 10 damage. |
 
 - Every creature has a different job, chosen by the author of the game: the numbers can be adjusted, the job cannot. There are no bonuses between roles.
 - **Drawings outside the game**: footman and knight are ready to become alternative looks for boar and horse. Wolf, serpent and tree are set aside. Shields saved with the earlier creatures still open.
@@ -94,11 +94,11 @@ Every unit always strikes at full strength, even when wounded. Health and damage
 
 - **Board** 9×9 (odd rows have one hex less). The map comes from the seed, see below.
 - **Turns**: the teams alternate, moving **one unit at a time**, chosen by whoever has the turn. The round ends when all have moved. The seed decides who starts, and it is the same in every round.
-- **Move**: the unit moves and then attacks, or casts a spell, or ends with *Fine mossa* (end move). On the ground nobody can be crossed; flyers pass over units, rocks and water. Until it has struck, a unit can go back (not after an earthquake).
+- **Move**: the unit moves and then attacks, or casts a spell, or ends with *Fine mossa* (end move). On the ground nobody can be crossed; flyers pass over units, rocks and water. Until it has struck, a unit can go back (not after an earthquake). The Giant's Earthquake goes off where it arrives, or where it stands if it ends its move without having moved; a spell takes its place. Its damage follows the colour of the figure and the Sword chief; the Cannon, Moon and Push chiefs do not apply to it.
 - **Answer**: whoever is attacked up close, survives and is still adjacent answers, once per round.
-- **Pushes and collisions**: the push goes in the direction of the blow. Against a rock, a wall or another unit it is a collision: 10 damage (to the unit that is bumped into as well). In water, in a chasm or off the edge of a map without a wall, the unit is out of the game. Flyers do not drown: they stop on the shore.
+- **Pushes and collisions**: the push goes in the direction of the blow. Against a rock, a wall or another unit it is a collision: 10 damage (to the unit that is bumped into as well). In water or lava, in a chasm or off the edge of a map without a wall, the unit is out of the game. Flyers do not drown: they stop on the shore.
 - **Shooting**: no answer; rocks stop it, water does not.
-- **Tower**: one per team, in the middle of the short side, with the shield of the house. 120 health, immobile, does not answer. At the start of the round it deals 10 damage to the closest enemy within 3 hexes and gives back 10 health to adjacent friends.
+- **Tower**: one per team, in the middle of the short side, with the shield of the house. 120 health, immobile, does not answer. At the start of the round it deals 10 damage to the closest enemy within 3 hexes and gives back 10 health to adjacent friends. In the first round both towers are safe: nothing damages them.
 - **Recruits**: every three rounds a unit comes out of each tower, taken in turn from the fields of the shield. It acts at once and is safe from attacks until the next round. If the hexes around the tower are taken, it does not come out.
 - **End**: whoever brings down the tower or eliminates all the units wins. After 20 rounds the tower in better shape wins; if they are even, whoever has more health on the field.
 
@@ -110,26 +110,26 @@ Every seed has its map (`makeMap`). Half of the board is drawn and the other hal
 |---|---|---|---|---|
 | Rocky Pass (*Passo delle Rocche*) | green | 8-12 | – | you fall |
 | Stone Quarry (*Cava di Pietra*) | green with an outcrop of stone | 8-12, on the stone | – | wall |
-| Red Moors (*Lande Rosse*) | red with stone | 8-12, on the stone | – | wall |
+| Red Moors (*Lande Rosse*) | red with stone | 6-8, on the stone | two pools of lava | wall |
 | Twin Lakes (*Laghi Gemelli*) | green | 6-8 | two lakes | you fall |
-| River Ford (*Guado del Fiume*) | green | 4-6 | a river with a bridge and two fords | you fall |
+| Island Lake (*Lago dell'Isola*) | green | 4-6 | a lake in the middle, with an island of three hexes only flyers reach | you fall |
 | Obsidian Gorge (*Gola d'Ossidiana*) | black with stone | 8-12, on the stone | – | wall |
 | Snow Plain (*Piana di Neve*) | white | 6-8 | – | you fall |
 
-- **Consistency**: the path always joins the two towers and crosses the river on the bridge; rocks do not touch each other. Every free hex can be reached on foot.
-- **Special hexes**, a pair of each: the **temple** gives back 20 health to whoever is on it at the start of the round; from the **watchtower** shooters deal +10 damage.
+- **Consistency**: the path always joins the two towers and goes round the lake on both sides; rocks do not touch each other. Every free hex can be reached on foot, except the island of the lake.
+- **Special hexes**, a pair of each, at the same places on every map: the **temple**, behind each side, gives back 20 health to whoever is on it at the start of the round; from the **watchtower**, on the middle column, shooters deal +10 damage.
 - The type of terrain is only for looks. The seed `classico` is always the Rocky Pass with the same rocks.
 
 ### Spells
 
-The background of each field gives the spell of its colour. A spell of strength N costs N mana (+1 per round, 4 at most) and is cast **instead of the attack** of the unit that is moving: more than one can be cast in the same round, one per unit. Metals defend, colours attack. Only the Dome (which protects it) and the Pyre (which burns it) affect the tower.
+The background of each field gives the spell of its colour. A spell of strength N costs N mana (+1 per round, 4 at most). It can also be cast weaker than the shield allows, paying less. It is cast **instead of the attack** of the unit that is moving: more than one can be cast in the same round, one per unit. Metals defend, colours attack. Only the Dome (which protects it) and the Pyre (which burns it) affect the tower.
 
 | Background | Spell | Effect at strength 1 / 2 / 3 |
 |---|---|---|
 | Or | Aurora Dome (*Cupola d'Aurora*) | a dome over 1 / 7 / 19 hexes: whoever is inside takes no damage, pushes or collisions (strength 2 and 3 for the next round too) |
 | Argent | Lunar Dew (*Rugiada Lunare*) | heals 30 / 50 / all of one unit and 0 / 20 / 30 of its neighbours; strength 3 removes stone |
 | Gules | Pyre (*Rogo*) | 10 / 20 / 30 damage to the enemies on 1 / 7 / 7 hexes; the fire stays 1 / 2 / 2 rounds and burns 10 to whoever ends up in it |
-| Azure | Tidal Wave (*Maremoto*) | a wave on a row of 3 / 5 / 9 hexes pushes enemies by 1 / 2 / 3 and deals 0 / 10 / 30 damage |
+| Azure | +1 step | – |
 | Sable | Abyss (*Abisso*) | 20 / 40 damage to an enemy; at strength 3 it dies, giant included, and a chasm opens for 2 rounds |
 | Vert | Living Wood (*Bosco Vivo*) | 1 / 2 / 3 trees next to the target: the enemies nearby are rooted and lose 10 / 20 / 30 |
 
@@ -171,7 +171,7 @@ The bestiary assets are **Sodacan-style** SVGs from Wikimedia Commons, chosen fr
 | Serpent | [Arms of the House of Visconti (1395) - Carnation.svg](https://commons.wikimedia.org/wiki/File:Arms_of_the_House_of_Visconti_(1395)_-_Carnation.svg) (biscione only) | CoachGodzup | CC BY 4.0 |
 | Centaur | [Centaur with snake tail.svg](https://commons.wikimedia.org/wiki/File:Centaur_with_snake_tail.svg) | not stated on Commons | CC BY-SA 3.0 |
 | Archer | [Meuble héraldique Archer.svg](https://commons.wikimedia.org/wiki/File:Meuble_héraldique_Archer.svg), the figure in the [arms of Morsleben](https://commons.wikimedia.org/wiki/File:Wappen_Morsleben.png) | not stated on Commons | CC0 1.0 |
-| Tower | [Tower, silver.svg](https://commons.wikimedia.org/wiki/File:Tower,_silver.svg) | Heralder | CC BY-SA 3.0 |
+| Tower | [Palacio torreado01.svg](https://commons.wikimedia.org/wiki/File:Palacio_torreado01.svg) | Xavigivax | CC BY-SA 4.0 |
 | Fusilier | [Coat of arms of Hetmanate.svg](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Hetmanate.svg) | Wowthatsmeow (with elements by Sodacan, MihalyVG, Felipe Fidelis Tobias) | CC BY-SA 4.0 |
 | Footman | [Coat of Arms of Posen.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Posen.svg) | Glasshouse (with elements by Sodacan and Heralder) | CC BY-SA 3.0 |
 | Knight | [Emblem of the Royal Cavalry Armory of Seville.svg](https://commons.wikimedia.org/wiki/File:Emblem_of_the_Royal_Cavalry_Armory_of_Seville.svg) | Heralder (horse and rider by Sodacan) | CC BY-SA 4.0 |

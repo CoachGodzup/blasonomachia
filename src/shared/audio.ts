@@ -48,7 +48,15 @@ addEventListener('pagehide', () => {
   }
 });
 
-const VOLUMES: Record<string, number> = { passo: 0.5, volo: 0.5, colpo: 0.8, ko: 0.8, nero: 0.5, verde: 0.55 };
+const VOLUMES: Record<string, number> = {
+  passo: 0.5,
+  volo: 0.5,
+  colpo: 0.8,
+  ko: 0.8,
+  nero: 0.5,
+  verde: 0.55,
+  ruggito: 0.8
+};
 const clips = new Map<string, HTMLAudioElement>();
 const lastPlayed = new Map<string, number>();
 export function play(name: string, delay = 0): void {

@@ -60,6 +60,10 @@ export const VFX: Record<FxKind, Layer[]> = {
     ['cura-cuore', 60, 'rise', 0.28, 4, -8],
     ['cura-cuore', 40, 'rise', 0.42, 22, 2]
   ],
+  ruggito: [
+    ['scudo-cupola', 150, 'ring', 0, 0, 14, 1],
+    ['scudo-cupola', 150, 'ring', 0.2, 0, 14, 1]
+  ],
   scudo: [
     ['scudo-rune', 150, 'spin', 0, 0, 14, 1],
     ['scudo-cupola', 120, 'glow', 0.06],

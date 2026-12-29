@@ -53,15 +53,16 @@ export interface CreatureSpec {
   rincorsa?: boolean;
   /** Extra damage after two steps. */
   assalto?: number;
+  /** After moving without striking, the adjacent enemies cannot move at their next move. */
+  ruggito?: boolean;
   /** Cannot be moved by anyone. */
   fermo?: boolean;
-  terremoto?: number;
+  /** Never strikes: at every move its damage lands on every enemy next to it. */
+  terremoto?: boolean;
   fly?: boolean;
   /** Steps always left to run away after hitting. */
   fugge?: number;
   distrae?: boolean;
-  /** Damage multiplier against towers. */
-  torri?: number;
   cura?: number;
   pietrifica?: boolean;
   ricarica?: boolean;
@@ -79,6 +80,8 @@ export interface ChiefSpec {
   recluta?: number;
   mira?: number;
   spinta?: number;
+  /** Damage of a collision with the edge wall, instead of the usual one. */
+  bordo?: number;
   /** Share of the damage dealt that heals the attacker. */
   sorso?: number;
   mana?: number;
@@ -89,6 +92,8 @@ export interface TinctureEffect {
   danno?: number;
   salute?: number;
   vel?: number;
+  /** Health recovered at the start of every round. */
+  cura?: number;
 }
 
 export type SpellKind = 'zona' | 'amico' | 'nemico' | 'linea';
@@ -140,7 +145,7 @@ export interface Company {
   capo: ChiefId | null;
 }
 
-export type Terrain = 'verde' | 'terra' | 'rosso' | 'pietra' | 'nero' | 'bianco' | 'acqua';
+export type Terrain = 'verde' | 'terra' | 'rosso' | 'pietra' | 'nero' | 'bianco' | 'acqua' | 'lava';
 export type Wall = 'roccia' | 'acqua' | 'voragine';
 export type SiteId = 'tempio' | 'vedetta';
 export type Edge = 'vuoto' | 'muro';
@@ -148,7 +153,6 @@ export interface MapCell extends Hex {
   tile: Terrain;
   wall?: Wall | null;
   road: boolean;
-  span: 'ponte' | 'guado' | null;
   site?: SiteId;
   /** Grown by Living Wood: fire and earthquakes fell it. */
   tree?: boolean;
@@ -234,7 +238,10 @@ export interface Shove {
   fall: boolean;
   drown: boolean;
   pit: boolean;
+  lava?: boolean;
   crash: Unit | null;
+  /** Damage of the collision. */
+  bump: number;
 }
 /** Everything an attack does, worked out without doing it. */
 export interface Outcome extends Shove {
@@ -256,11 +263,11 @@ export interface Plan {
   u: Unit;
   dest: Step;
   target: Unit | null;
-  spell?: { bg: Tincture; tgt: SpellTarget } | null;
+  spell?: { bg: Tincture; forza: number; tgt: SpellTarget } | null;
   score: number;
 }
 
-export type FxKind = Exclude<Tincture, 'oro' | 'argento'> | 'cura' | 'scudo' | 'ko' | 'colpo';
+export type FxKind = Exclude<Tincture, 'oro' | 'argento'> | 'cura' | 'scudo' | 'ko' | 'colpo' | 'ruggito';
 export type FloatKind = 'heal' | 'dmg' | 'ward';
 /** What the page plugs into the rules: log, sounds and animations. */
 export interface Hooks {

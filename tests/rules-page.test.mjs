@@ -94,7 +94,7 @@ test("gigante: l'anteprima dello spostamento mostra il terremoto", async () => {
   await tap(p, 2, 4);
   await p.hover(hex(3, 4));
   await p.settle();
-  assert.match(await p.eval(() => document.getElementById('hintbar').textContent), /Terremoto: −10/);
+  assert.match(await p.eval(() => document.getElementById('hintbar').textContent), /Terremoto: −20/);
   assert.deepEqual(p.errors, []);
   await p.close();
 });
@@ -114,12 +114,13 @@ test('quando una pedina non ha più azioni, la mossa si chiude subito', async ()
       if (i) u.done = true;
       Object.assign(u, { q: 8, r: 8 });
     });
+    C.S.mana.A = 0;
   });
   await p.key('Escape');
   await new Promise(r => setTimeout(r, 450));
   await tap(p, 2, 4);
   await p.click(hex(6, 4)); // quattro passi, nessun bersaglio, nessuna magia da lanciare
-  assert.deepEqual(await unit(p, 1), { q: 6, r: 4, hp: 60, done: true });
+  assert.deepEqual(await unit(p, 1), { q: 6, r: 4, hp: 40, done: true });
   assert.equal(await p.eval(() => window.blasonomachia.rules.activeUnit()), null);
   await p.waitFor(() => document.querySelector('.turno')?.textContent === 'Squadra 2');
   assert.deepEqual(p.errors, []);

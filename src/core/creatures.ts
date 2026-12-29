@@ -12,7 +12,8 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
     danno: 20,
     vel: 4,
     assalto: 10,
-    abil: 'Assalto: +10 danni se prima fa almeno 2 passi.'
+    ruggito: true,
+    abil: 'Assalto: +10 danni se prima fa almeno 2 passi. Ruggito: se si muove e non attacca, i nemici accanto non si muovono al loro turno.'
   },
   cinghiale: {
     name: 'Cinghiale',
@@ -26,7 +27,7 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
   cavallo: {
     name: 'Cavallo',
     ruolo: 'terra',
-    cuori: 40,
+    cuori: 50,
     danno: 20,
     vel: 4,
     spinge: 1,
@@ -36,33 +37,31 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
   gigante: {
     name: 'Gigante',
     ruolo: 'terra',
-    cuori: 40,
-    danno: 30,
+    cuori: 60,
+    danno: 20,
     vel: 2,
-    spinge: 2,
     fermo: true,
-    terremoto: 10,
-    abil: 'Colosso: spinge di 2 e nessuno può spostarlo. Terremoto: dove arriva, i nemici accanto perdono 10 di salute e gli alberi cadono.'
+    terremoto: true,
+    abil: 'Colosso: non attacca e non risponde. Terremoto: a ogni mossa colpisce tutti i nemici accanto e abbatte gli alberi.'
   },
   aquila: {
     name: 'Aquila',
     ruolo: 'volo',
-    cuori: 40,
+    cuori: 20,
     danno: 10,
     vel: 6,
     fly: true,
     fugge: 3,
     distrae: true,
-    torri: 2,
     fem: true,
-    abil: 'Mordi e fuggi: il nemico colpito non risponde più per il round, e lei può scappare di 3 passi. Danno doppio alle torri.'
+    abil: 'Mordi e fuggi: il nemico colpito non risponde più per il round, e lei può scappare di 3 passi.'
   },
   grifone: {
     name: 'Grifone',
     ruolo: 'volo',
-    cuori: 30,
+    cuori: 40,
     danno: 20,
-    vel: 4,
+    vel: 5,
     fly: true,
     spinge: 1,
     abil: 'Artigli: spinge di 1 chi colpisce.'
@@ -93,7 +92,7 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
     name: 'Arciere',
     ruolo: 'tiro',
     cuori: 30,
-    danno: 20,
+    danno: 30,
     vicino: 10,
     vel: 2,
     range: 4,
@@ -112,8 +111,8 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
   fuciliere: {
     name: 'Fuciliere',
     ruolo: 'tiro',
-    cuori: 30,
-    danno: 30,
+    cuori: 40,
+    danno: 40,
     vicino: 10,
     vel: 2,
     range: 3,

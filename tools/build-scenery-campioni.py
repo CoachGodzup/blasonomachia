@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Estrae dall'Hexagon Pack di Kenney (CC0) gli oggetti delle mappe: alberi, cactus, cristallo, chiesetta (tempio) e torre di guardia.
+"""Estrae dall'Hexagon Pack di Kenney (CC0) gli oggetti delle mappe: cactus e cristallo.
 
 Scrive un SVG per oggetto in assets/kenney/hexagon-pack/ e i data URL
 in assets/kenney/scenery-campioni.json, letto da src/battle/scenery.ts. Stesso uso di tools/build-scenery.py:
@@ -17,8 +17,8 @@ spec.loader.exec_module(base)
 
 # nome -> riquadro (x0, y0, x1, y1) nel foglio degli oggetti
 OBJECTS = {
-    'pino': (524, 392, 561, 439), 'cipresso': (488, 388, 516, 437), 'cactus': (1444, 267, 1470, 304),
-    'cristallo': (346, 396, 369, 435), 'tempio': (1040, 339, 1125, 419), 'vedetta': (831, 584, 885, 675),
+    'cactus': (1444, 267, 1470, 304),
+    'cristallo': (346, 396, 369, 435),
 }
 
 

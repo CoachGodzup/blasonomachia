@@ -10,7 +10,7 @@ export const CAPI: Record<ChiefId, ChiefSpec> = {
   cannone: { scoppio: 10, text: '10 danni anche ai nemici accanto al bersaglio' },
   api: { ogni: 2, recluta: 10, text: 'una recluta ogni 2 round invece di 3, con +10 salute' },
   arco: { mira: 10, text: '+10 danni a chi tira' },
-  spinta: { spinta: 1, text: 'ogni colpo da vicino spinge di 1 in più' },
+  spinta: { spinta: 1, bordo: 20, text: '+1 spinta, anche ai giganti; contro il muro 20 danni' },
   luna: { sorso: 0.5, text: 'chi attacca recupera metà del danno' },
   giglio: { mana: 1, text: '+1 mana a round' }
 };

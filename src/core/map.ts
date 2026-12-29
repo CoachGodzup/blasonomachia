@@ -5,9 +5,9 @@ import type { Edge, GameMap, MapCell, Pair, SiteId, Terrain, Wall } from './type
 
 /* ---------- Mappe ----------
    Ogni seed ha la sua mappa. Si disegna metà plancia e l'altra metà è la stessa girata di 180°, così nessuno è avvantaggiato.
-   Ordine: fiume, sentiero tra le torri, laghi, zone di terreno con le rocce, dettagli. Il sentiero resta sempre libero.
+   Ordine: lago con l’isola, sentiero tra le torri, laghi, zone di terreno con le rocce, dettagli. Il sentiero resta sempre libero.
    Rocce e acqua fermano chi cammina e nessuno ci si ferma sopra; chi vola le scavalca. Le rocce fermano anche i tiri, l'acqua no.
-   Il tipo di terreno è solo estetico. */
+   Il tipo di terreno è solo estetico, tranne i liquidi: la lava ferma, affoga e si scavalca come l'acqua (stesso muro). */
 interface MapSpec {
   name: string;
   base: Terrain;
@@ -15,7 +15,10 @@ interface MapSpec {
   rocks: Pair;
   edge: Edge;
   lake?: Pair;
-  river?: boolean;
+  /** What the lake is made of: water unless stated. */
+  liquid?: Terrain;
+  /** A central lake with a strip of land in the middle, reached only by flying. */
+  isle?: boolean;
 }
 export const TERRAIN: Record<Terrain, string> = {
   verde: '#6F9E5E',
@@ -24,17 +27,39 @@ export const TERRAIN: Record<Terrain, string> = {
   pietra: '#7D8084',
   nero: '#34333B',
   bianco: '#DDE3E8',
-  acqua: '#5B8FB5'
+  acqua: '#5B8FB5',
+  lava: '#E2641E'
 };
 const MAPS: Record<string, MapSpec> = {
   rocche: { name: 'Passo delle Rocche', base: 'verde', zone: null, rocks: [4, 6], edge: 'vuoto' },
   cava: { name: 'Cava di Pietra', base: 'verde', zone: 'pietra', rocks: [4, 6], edge: 'muro' },
-  lande: { name: 'Lande Rosse', base: 'rosso', zone: 'pietra', rocks: [4, 6], edge: 'muro' },
+  lande: {
+    name: 'Lande Rosse',
+    base: 'rosso',
+    zone: 'pietra',
+    rocks: [3, 4],
+    lake: [2, 3],
+    liquid: 'lava',
+    edge: 'muro'
+  },
   laghi: { name: 'Laghi Gemelli', base: 'verde', zone: null, rocks: [3, 4], lake: [4, 6], edge: 'vuoto' },
-  fiume: { name: 'Guado del Fiume', base: 'verde', zone: null, rocks: [2, 3], river: true, edge: 'vuoto' },
+  lago: { name: "Lago dell'Isola", base: 'verde', zone: null, rocks: [2, 3], isle: true, edge: 'vuoto' },
   ossidiana: { name: "Gola d'Ossidiana", base: 'nero', zone: 'pietra', rocks: [4, 6], edge: 'muro' },
   neve: { name: 'Piana di Neve', base: 'bianco', zone: null, rocks: [3, 4], edge: 'vuoto' }
 };
+/* L'isola del lago (riga centrale) e, per la sola metà alta, l'acqua che la circonda: l'altra metà è speculare */
+export const ISLE: Pair[] = [
+  [3, 4],
+  [4, 4],
+  [5, 4]
+];
+const MOAT: Pair[] = [
+  [2, 3],
+  [3, 3],
+  [4, 3],
+  [5, 3],
+  [2, 4]
+];
 const twin = (q: number, r: number): Pair => [COLS - 1 - (r & 1) - q, ROWS - 1 - r];
 /* Bonus delle caselle (SITE) e dove stanno nella mappa 'classico' */
 export const SITE: Record<SiteId, { name: string; text: string; cura?: number; mira?: number }> = {
@@ -42,6 +67,10 @@ export const SITE: Record<SiteId, { name: string; text: string; cura?: number; m
   vedetta: { name: 'Torre di guardia', mira: 10, text: 'chi tira da qui fa +10 danni' }
 };
 const SITES: [SiteId, number, number][] = [
+  ['tempio', 2, 1],
+  ['vedetta', 4, 2]
+];
+const CLASSIC_SITES: [SiteId, number, number][] = [
   ['tempio', 4, 2],
   ['vedetta', 6, 2]
 ];
@@ -65,23 +94,19 @@ export function makeMap(seed: string): GameMap {
       at = (q: number, r: number) => cells.get(key(q, r))!;
     for (let r = 0; r < ROWS; r++)
       for (let q = 0; q < COLS; q++)
-        if (inBoard(q, r)) cells.set(key(q, r), { q, r, tile: M.base, wall: null, road: false, span: null });
+        if (inBoard(q, r)) cells.set(key(q, r), { q, r, tile: M.base, wall: null, road: false });
     const put = (q: number, r: number, p: Partial<MapCell>) => {
       Object.assign(at(q, r), p);
       Object.assign(at(...twin(q, r)), p);
     };
     const near = (q: number, r: number) => neighbors(q, r).filter(([a, b]) => inBoard(a, b));
 
-    if (M.river) {
-      // scende dal bordo al centro; un guado per metà, e il ponte dove passa il sentiero
-      let q = cq;
-      const ford = int(1, 2);
-      put(cq, cr, { tile: 'acqua', span: 'ponte' });
-      for (let r = cr - 1; r >= 0; r--) {
-        const up = near(q, r + 1).filter(([a, b]) => b === r && a >= 3 && a <= 5 - (r & 1));
-        q = of(up)[0];
-        put(q, r, r === ford ? { tile: 'acqua', span: 'guado' } : { tile: 'acqua', wall: 'acqua' });
-      }
+    /* Caselle con un bonus, percorribili, sempre negli stessi posti (una per metà, la seconda speculare): il tempio nelle retrovie
+       di ciascuno, la torre di guardia sulla colonna di mezzo, contesa. Si posano per prime: laghi e rocce le rispettano. */
+    for (const [k, q, r] of seed === 'classico' ? CLASSIC_SITES : SITES) put(q, r, { site: k });
+
+    if (M.isle) {
+      for (const [q, r] of MOAT) put(q, r, { tile: 'acqua', wall: 'acqua' });
     }
 
     const cost = new Map<string, number>(),
@@ -105,12 +130,14 @@ export function makeMap(seed: string): GameMap {
         }
       }
     }
-    for (let k: string | undefined = key(cq, cr); k; k = from.get(k)) {
+    // sull'isola il sentiero non arriva: va da torre a torre girando attorno, e la copia speculare passa dall'altra parte
+    for (let k: string | undefined = M.isle ? key(8, 4) : key(cq, cr); k; k = from.get(k)) {
       const c = cells.get(k)!;
-      put(c.q, c.r, c.span ? { road: true } : { road: true, tile: 'terra' });
+      put(c.q, c.r, { road: true, tile: 'terra' });
     }
 
-    const clear = (c: MapCell) => open(c.q, c.r) && !c.road && !c.wall && !c.span;
+    const clear = (c: MapCell) =>
+      open(c.q, c.r) && !c.road && !c.wall && !c.site && !(M.isle && ISLE.some(([q, r]) => q === c.q && r === c.r));
     const grow = (start: MapCell, size: number, ok: (c: MapCell) => boolean) => {
       // macchia di esagoni vicini
       const blob = [start];
@@ -126,7 +153,7 @@ export function makeMap(seed: string): GameMap {
     const half = [...cells.values()].filter(c => c.r < cr && clear(c));
     if (M.lake)
       grow(of(half.filter(c => c.r > 0)), int(...M.lake), c => c.r < cr && clear(c)).forEach(c =>
-        put(c.q, c.r, { tile: 'acqua', wall: 'acqua' })
+        put(c.q, c.r, { tile: M.liquid ?? 'acqua', wall: 'acqua' })
       );
     let spots = half.filter(clear);
     const { zone: soil } = M;
@@ -147,17 +174,6 @@ export function makeMap(seed: string): GameMap {
         spots = spots.filter(o => o !== c && !o.wall && hexDist(o.q, o.r, c.q, c.r) > 1); // rocce staccate tra loro: ci si passa in mezzo
       }
 
-    /* Caselle con un bonus, percorribili: il tempio risana, la torre di guardia dà +10 danni a chi tira da lì. Sempre in coppia, una per metà */
-    if (seed === 'classico') SITES.forEach(([k, q, r]) => put(q, r, { site: k }));
-    else
-      for (const k of Object.keys(SITE) as SiteId[]) {
-        const free = [...cells.values()].filter(c => c.r < cr && clear(c) && !c.site);
-        if (free.length) {
-          const c = of(free);
-          put(c.q, c.r, { site: k });
-        }
-      }
-
     /* Buona se ci sono tutte le rocce e ogni esagono libero si raggiunge a piedi dalla torre */
     const free = [...cells.values()].filter(c => !c.wall),
       seen = new Set([key(0, 4)]),
@@ -169,7 +185,11 @@ export function makeMap(seed: string): GameMap {
           queue.push([a, b]);
         }
     const rocks = [...cells.values()].filter(c => c.wall === 'roccia').length;
-    if ((seen.size !== free.length || rocks < 2 * (seed === 'classico' ? 4 : M.rocks[0])) && attempt < 200) continue;
+    if (
+      (seen.size !== free.length - (M.isle ? ISLE.length : 0) || rocks < 2 * (seed === 'classico' ? 4 : M.rocks[0])) &&
+      attempt < 200
+    )
+      continue;
 
     const [pa, pb, pc] = [rnd() * 6, rnd() * 6, rnd() * 6];
     for (const c of cells.values()) {
@@ -179,7 +199,7 @@ export function makeMap(seed: string): GameMap {
         pick = rnd();
       const shore = near(q, r).some(([a, b]) => at(a, b).tile === 'acqua');
       c.shade =
-        c.road || c.tile === 'acqua'
+        c.road || c.tile === 'acqua' || c.tile === 'lava'
           ? ''
           : tone > 0.8
             ? 'rgba(255,240,170,.14)'
@@ -202,42 +222,44 @@ export function makeMap(seed: string): GameMap {
                     ? ['rock', 'cristallo', 'rock']
                     : M.base === 'bianco'
                       ? ['cristallo', 'rock', 'cristallo']
-                      : ['rock', 'pino', 'cipresso', 'pino', 'rock']
+                      : ['rock', 'abete', 'rock', 'abete', 'rock']
             );
       c.decor =
-        c.wall === 'roccia' || c.span
+        c.wall === 'roccia'
           ? ''
-          : c.tile === 'acqua'
-            ? pick < 0.3
-              ? 'ninfee'
-              : 'onde'
-            : c.tile === 'terra' || c.tile === 'pietra'
+          : c.tile === 'lava'
+            ? 'bolle'
+            : c.tile === 'acqua'
               ? pick < 0.3
-                ? 'sassi'
-                : ''
-              : c.tile === 'rosso'
-                ? pick < 0.25
-                  ? 'sterpi'
-                  : pick < 0.4
-                    ? 'sassi'
-                    : ''
-                : c.tile === 'nero'
-                  ? pick < 0.2
-                    ? 'sassi'
-                    : ''
-                  : c.tile === 'bianco'
-                    ? pick < 0.16
+                ? 'ninfee'
+                : 'onde'
+              : c.tile === 'terra' || c.tile === 'pietra'
+                ? pick < 0.3
+                  ? 'sassi'
+                  : ''
+                : c.tile === 'rosso'
+                  ? pick < 0.25
+                    ? 'sterpi'
+                    : pick < 0.4
                       ? 'sassi'
                       : ''
-                    : shore && pick < 0.5
-                      ? 'canne'
-                      : pick < 0.34
-                        ? 'ciuffo'
-                        : pick < 0.46
-                          ? 'fiori'
-                          : pick < 0.5
-                            ? 'sassi'
-                            : '';
+                  : c.tile === 'nero'
+                    ? pick < 0.2
+                      ? 'sassi'
+                      : ''
+                    : c.tile === 'bianco'
+                      ? pick < 0.16
+                        ? 'sassi'
+                        : ''
+                      : shore && pick < 0.5
+                        ? 'canne'
+                        : pick < 0.34
+                          ? 'ciuffo'
+                          : pick < 0.46
+                            ? 'fiori'
+                            : pick < 0.5
+                              ? 'sassi'
+                              : '';
     }
     return { type, name: M.name, edge: M.edge, cells };
   }

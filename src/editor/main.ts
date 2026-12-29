@@ -74,10 +74,7 @@ function statsOf(cre: BeastId, capo: ChiefId | null = null, tint: Tincture | nul
   const D = CREATURES[cre],
     K: Partial<ChiefSpec> = capo ? CAPI[capo] : {},
     M: TinctureEffect = tintFor(tint) || {};
-  const cuori = Math.max(
-    MINIMO,
-    Math.max(MINIMO, D.cuori + (M.salute || 0)) + RULES_FORMS[state.form].bonus - (capo ? CAPO_COSTO : 0)
-  );
+  const cuori = Math.max(MINIMO, Math.max(MINIMO, D.cuori + (M.salute || 0)) - (capo ? CAPO_COSTO : 0));
   const base = Math.max(MINIMO, D.danno + (M.danno || 0));
   const danno = base + (M.lama || 0) + ((D.ruolo === 'tiro' ? K.mira : D.range ? 0 : K.lama) || 0);
   const vel = stepsOf(D.vel, M, K);
@@ -91,6 +88,7 @@ const swayOf = (tint: TokenTint): Sway[] => {
   if (!M) return [];
   const all: Sway[] = [
     ['attacco', (M.danno || 0) + (M.lama || 0)],
+    ['croce', M.cura || 0], // la croce per la salute che torna, per non confonderla con quella che manca
     ['salute', M.salute || 0],
     ['velocita', M.vel || 0]
   ];
@@ -98,7 +96,7 @@ const swayOf = (tint: TokenTint): Sway[] => {
 };
 
 const FORMS = {
-  semplice: { ...RULES_FORMS.semplice, label: 'Un campo, 3 figure uguali (6 pedine) e una magia forte' },
+  semplice: { ...RULES_FORMS.semplice, label: 'Un campo, una figura (8 pedine) e una magia forte' },
   bipartito: { ...RULES_FORMS.bipartito, label: 'Due campi, 2 figure ciascuno (4 pedine) e due magie' },
   quadripartito: { ...RULES_FORMS.quadripartito, label: 'Quattro campi, 1 figura ciascuno (2 pedine) e quattro magie' }
 };
@@ -196,7 +194,7 @@ function renderShield(stamp: number | 'all' = -1): void {
     const inner = beasts
       .map(
         ([bx, by, size]) =>
-          `<image class="beast" preserveAspectRatio="none" data-hd="${tokenSvgUrl(drawn(fl), tint)}" href="${tokenHref(drawn(fl), tint)}" x="${bx - size / 2}" y="${by - size / 2}" width="${size}" height="${size}"/>`
+          `<image class="beast" preserveAspectRatio="none" data-hd="${tokenSvgUrl(drawn(fl), tint)}" href="${(beasts.length === 1 ? tokenSvgUrl : tokenHref)(drawn(fl), tint)}" x="${bx - size / 2}" y="${by - size / 2}" width="${size}" height="${size}"/>`
       )
       .join('');
     fields += `<g class="field${stamp === i || stamp === 'all' ? ' stamp' : ''}" data-i="${i}" style="--n:${i}" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="${open === i}"
@@ -243,7 +241,7 @@ const TUTORIAL = [
       (['rosso', 'oro', 'azzurro'] as const)
         .map(t => `<div class="trait">${token('leone', t)}${swayIcon(swayOf(t)[0])}</div>`)
         .join(''),
-    text: 'Ogni colore dà qualcosa e toglie qualcosa: rosso e nero colpiscono più forte, verde e oro resistono di più, azzurro e argento corrono. Al naturale non cambia nulla.'
+    text: 'Ogni colore cambia la creatura: rosso e nero colpiscono più forte, verde e oro resistono di più, azzurro corre, argento si rigenera. Al naturale non cambia nulla.'
   },
   {
     title: 'Lo sfondo è la magia',
