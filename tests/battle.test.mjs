@@ -381,6 +381,7 @@ async function lastBlow(p, side) {
     Object.assign(hero, { q: 3, r: 4 });
     Object.assign(victim, { q: 4, r: 4, hp: 10 });
     if (side === 'B') for (const u of G.alive('B').slice(1)) u.done = true;
+    G.DIFFICULTY.B = 1; // sotto il massimo il computer ogni tanto sbaglia apposta, e il colpo non arriverebbe
   }, side);
   if (side === 'A') {
     await p.tap(3, 4);
@@ -593,11 +594,25 @@ for (const [how, { round, hp, fire, why }] of Object.entries(DRAWS))
       assert.equal(await p.text('.ov-card p'), why);
       assert.match(await p.text('#logList'), /Pareggio\./);
       if (process.env.SHOTS) await p.screenshot(`${process.env.SHOTS}/draw-${fire ? 'fire' : 'late'}-${width}.png`);
+      // la partita nuova si guarda nell'istante del clic: se inizia il computer, poco dopo può già aver eliminato una pedina
+      await p.eval(() =>
+        document.addEventListener(
+          'click',
+          () => {
+            const { S, alive } = window.blasonomachia.rules;
+            window.fresh = [
+              S.over,
+              S.round,
+              alive('A').length,
+              alive('B').length,
+              !!document.querySelector('.ov-card')
+            ];
+          },
+          { once: true }
+        )
+      );
       await p.click('#btnAgain');
-      const fresh = await p.eval(() => {
-        const { S, alive } = window.blasonomachia.rules;
-        return [S.over, S.round, alive('A').length, alive('B').length, !!document.querySelector('.ov-card')];
-      });
+      const fresh = await p.eval(() => window.fresh);
       assert.deepEqual(fresh, [null, 1, 8, 8, false]);
       await done(p);
     });

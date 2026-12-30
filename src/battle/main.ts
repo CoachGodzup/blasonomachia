@@ -177,7 +177,7 @@ const SIDE_COL = { A: '#a32a2a', B: '#27588f' };
 
 let S: Battle,
   duo = false,
-  lockUntil = 0,
+  handover = 0, // timer del cambio di mano: finché corre, i comandi sono fermi
   aiTimer = 0,
   currentSeed = 'classico',
   log: LogLine[] = [],
@@ -187,7 +187,7 @@ let editHref = 'scudo.html'; // link to the editor with the current shield
 const now = () => performance.now();
 const ui: Interface = { hover: null, show: null, spell: null, note: null, info: null, confirm: null }; // note: magia che non si può lanciare, spiegata nel suggerimento         // spell: magia scelta, in attesa del bersaglio         // show: colpo che il computer sta per dare
 const seat = (): Side => (duo ? S.turn : 'A');
-const mine = () => !S.over && S.turn === seat() && now() >= lockUntil;
+const mine = () => !S.over && S.turn === seat() && !handover;
 const nameOf = (u: Unit) => (u.tower ? T.creatures.torre.name : unitName(u.cre, u.tid));
 const teamOf = (side: Side) => (side === 'A' ? 1 : 2);
 
@@ -301,7 +301,13 @@ function endMove(u: Unit): void {
   const was = S.turn;
   ui.spell = ui.note = ui.confirm = null;
   G.endMove(u);
-  if (duo && S.turn !== was) lockUntil = now() + 350; // cambio di mano: un doppio clic non muove la pedina dell'altro
+  if (duo && S.turn !== was) {
+    // un doppio clic non muove la pedina dell'altro
+    clearTimeout(handover);
+    handover = window.setTimeout(() => {
+      handover = 0;
+    }, 350);
+  }
   nextTurn();
 }
 
@@ -922,19 +928,27 @@ const infoButton = (key: Side | Tincture, name: string) =>
   `<button type="button" class="info" data-info="${key}" aria-expanded="${ui.info === key}" aria-label="${fill(T.battle.detailsOf, { name: esc(name) })}" title="${T.page.details}"><span>i</span></button>`;
 /* Il dettaglio aperto. Dove c'è posto sta dentro la scheda; su telefoni e tablet in piedi in un pannello solo per tutti,
    che scivola sopra il suggerimento: la pagina non si sposta. Quale dei due si vede lo decide battle.css */
-let explained: { title: string; html: string } | null = null;
-function details(key: Side | Tincture, title: string, lines: string[]): string {
-  if (ui.info !== key) return '';
-  explained = { title, html: lines.map(l => `<p>${l}</p>`).join('') };
-  return `<div class="details">${explained.html}</div>`;
+interface Info {
+  title: string;
+  lines: string[];
+}
+const infoHtml = ({ lines }: Info) => lines.map(l => `<p>${l}</p>`).join('');
+const details = (key: Side | Tincture, info: Info) =>
+  ui.info === key ? `<div class="details">${infoHtml(info)}</div>` : '';
+/** What the open *i* explains: a unit, a spell of the side to move, or nothing. */
+function openInfo(): Info | null {
+  if (ui.info === 'A' || ui.info === 'B') return unitInfo(cardUnit(ui.info).u);
+  const spell = magie(seat()).find(m => m.bg === ui.info);
+  return spell ? spellInfo(spell) : null;
 }
 function renderInfo() {
-  const panel = $('infoPanel');
-  panel.classList.toggle('open', !!explained);
-  panel.inert = !explained;
-  if (!explained) return; // chiudendosi tiene il testo, che scivola via con lui
-  paint($('infoTitle'), esc(explained.title));
-  paint($('infoText'), explained.html);
+  const panel = $('infoPanel'),
+    info = openInfo();
+  panel.classList.toggle('open', !!info);
+  panel.inert = !info;
+  if (!info) return; // chiudendosi tiene il testo, che scivola via con lui
+  paint($('infoTitle'), esc(info.title));
+  paint($('infoText'), infoHtml(info));
 }
 function toggleInfo(key: Side | Tincture | null): void {
   ui.info = ui.info === key ? null : key;
@@ -942,18 +956,15 @@ function toggleInfo(key: Side | Tincture | null): void {
 }
 /* Le abilità sono scritte «Nome: che cosa fa.», anche due di seguito */
 const abilities = (text: string) => text.split(/(?<=\.) (?=[^:.]+:)/).map(l => l.replace(/^([^:.]+):/, '<b>$1</b>:'));
-/* Ogni squadra ha la sua scheda: la pedina sotto il puntatore, se no quella che muove o che sta per essere colpita */
-function renderCard(side: Side) {
-  const el = $('card' + side),
-    of = (u: Unit | null | undefined) => (u?.side === side ? u : null),
-    shown = of(ui.hover && unitAt(...ui.hover)) || of(activeUnit()) || of(ui.show?.foe),
-    u = shown || G.alive(side)[0] || towerOf(side); // senza nessuno da mostrare la scheda tiene il posto, nascosta: le magie sotto non si spostano
-  el.style.visibility = shown ? '' : 'hidden';
-  const C = CREATURES[u.cre],
-    lost = losses.get(u),
-    stat = (i: IconName, label: string, v: string | number) =>
-      `<span title="${label}"><i class="i-${i}">${icon(i, label)}</i>${v}</span>`,
-    mod = G.tintFor(u.tid);
+/* Ogni squadra ha la sua scheda: la pedina sotto il puntatore, se no quella che muove o che sta per essere colpita.
+   Senza nessuno da mostrare la scheda tiene il posto, nascosta: le magie sotto non si spostano */
+function cardUnit(side: Side): { u: Unit; shown: boolean } {
+  const of = (u: Unit | null | undefined) => (u?.side === side ? u : null),
+    u = of(ui.hover && unitAt(...ui.hover)) || of(activeUnit()) || of(ui.show?.foe);
+  return { u: u || G.alive(side)[0] || towerOf(side), shown: !!u };
+}
+function unitInfo(u: Unit): Info {
+  const mod = G.tintFor(u.tid);
   const state = isStone(u)
     ? T.battle.stone.title
     : u.reload || u.idle === 'ricarica'
@@ -963,19 +974,28 @@ function renderCard(side: Side) {
         : u.rooted && !u.done
           ? T.battle.rooted
           : '';
+  return {
+    title: nameOf(u),
+    lines: [
+      state && `<b>${state}.</b>`,
+      fill(T.battle.maxHealth, { n: u.maxHp }),
+      ...abilities(T.creatures[u.cre].ability),
+      CREATURES[u.cre].fly ? T.battle.flies : '',
+      mod ? fill(T.battle.colour, { text: mod.text }) : ''
+    ].filter(Boolean)
+  };
+}
+function renderCard(side: Side) {
+  const el = $('card' + side),
+    { u, shown } = cardUnit(side);
+  el.style.visibility = shown ? '' : 'hidden';
+  const C = CREATURES[u.cre],
+    lost = losses.get(u),
+    stat = (i: IconName, label: string, v: string | number) =>
+      `<span title="${label}"><i class="i-${i}">${icon(i, label)}</i>${v}</span>`;
   paint(
     el,
-    `<span class="pic${backdrop(u)}">${portrait(u)}</span><h2>${nameOf(u)}${u.recruit ? T.battle.recruit : ''}</h2>${infoButton(side, nameOf(u))}<div class="stats">${stat('salute', T.battle.stats.health, `${u.hp}${lost ? `<em>→${u.hp - lost}</em>` : ''}`)}${stat('attacco', T.battle.stats.damage, u.danno + (C.range ? 0 : u.lama))}${u.tower ? '' : stat('velocita', T.battle.stats.steps, u.vel)}${C.range ? stat('tiro', T.battle.stats.range, C.range) : ''}</div>${details(
-      side,
-      nameOf(u),
-      [
-        state && `<b>${state}.</b>`,
-        fill(T.battle.maxHealth, { n: u.maxHp }),
-        ...abilities(T.creatures[u.cre].ability),
-        C.fly ? T.battle.flies : '',
-        mod ? fill(T.battle.colour, { text: mod.text }) : ''
-      ].filter(Boolean)
-    )}`
+    `<span class="pic${backdrop(u)}">${portrait(u)}</span><h2>${nameOf(u)}${u.recruit ? T.battle.recruit : ''}</h2>${infoButton(side, nameOf(u))}<div class="stats">${stat('salute', T.battle.stats.health, `${u.hp}${lost ? `<em>→${u.hp - lost}</em>` : ''}`)}${stat('attacco', T.battle.stats.damage, u.danno + (C.range ? 0 : u.lama))}${u.tower ? '' : stat('velocita', T.battle.stats.steps, u.vel)}${C.range ? stat('tiro', T.battle.stats.range, C.range) : ''}</div>${details(side, unitInfo(u))}`
   );
 }
 /* ---------- Magie della squadra di turno ---------- */
@@ -1002,29 +1022,50 @@ function spellWhy(): string {
   const W = T.battle.why;
   return S.over ? W.over : !mine() ? W.wait : mana < 1 ? W.noMana : !act ? W.noUnit : act.attacked ? W.acted : '';
 }
+/* La forza scelta, se la magia è in mano; se no la più alta che il mana paga */
+const strengthOf = (m: KnownSpell) =>
+  ui.spell?.bg === m.bg ? ui.spell.forza : G.bestStrength(seat(), m.bg) || m.forza;
+const spellInfo = (m: KnownSpell): Info => ({
+  title: T.spells[m.bg].name,
+  lines: [spellText(m.bg, strengthOf(m)) + '.']
+});
 function spellButton(m: KnownSpell): string {
-  const armed = !!ui.spell && ui.spell.bg === m.bg,
-    forza = armed ? ui.spell!.forza : G.bestStrength(seat(), m.bg) || m.forza,
+  const armed = ui.spell?.bg === m.bg,
+    forza = strengthOf(m),
     why = spellWhy();
   const ready = armed || !why,
     dark = m.bg === 'argento' || m.bg === 'oro';
   return `<div class="card spell-card${armed ? ' armed' : ''}"><button type="button" class="spell${armed ? ' armed' : ''}${ready ? ' ready' : ''}" data-spell="${m.bg}" aria-pressed="${armed}" aria-disabled="${!ready}">
     <svg class="crest" viewBox="30 12 240 342" aria-hidden="true"><path d="${SHIELD_PATH}" fill="${LOOKS[m.bg].hex}" stroke="#8d6414" stroke-width="16" stroke-linejoin="round"/><image href="${vfxUrl(SPELL_ICON[m.bg])}" x="50" y="50" width="200" height="200"${dark ? ' style="filter:brightness(0) opacity(.6)"' : ''}/></svg>
-    <span class="cost" aria-label="${fill(T.battle.manaCost, { n: forza })}">${forza}</span><span class="spell-txt">${T.spells[m.bg].name}</span></button>${infoButton(m.bg, T.spells[m.bg].name)}${strengthPicker(m)}${details(m.bg, T.spells[m.bg].name, [spellText(m.bg, forza) + '.'])}</div>`;
+    <span class="cost" aria-label="${fill(T.battle.manaCost, { n: forza })}">${forza}</span><span class="spell-txt">${T.spells[m.bg].name}</span></button>${infoButton(m.bg, T.spells[m.bg].name)}${strengthPicker(m)}${details(m.bg, spellInfo(m))}</div>`;
+}
+/* Ridisegnando le magie, o spostandole nell'altra colonna, il browser toglie il fuoco al pulsante: chi gioca da tastiera
+   lo ritrova sullo stesso, o sulla prima magia se l'altra squadra non ha quella */
+function keepSpellFocus(): () => void {
+  const box = $('spells'),
+    el = document.activeElement;
+  if (!(el instanceof HTMLElement) || !box.contains(el)) return () => {};
+  const { spell, info, forza, of } = el.dataset,
+    same = spell
+      ? `[data-spell="${spell}"]`
+      : info
+        ? `[data-info="${info}"]`
+        : `[data-forza="${forza}"][data-of="${of}"]:enabled`;
+  return () => {
+    if (el.isConnected && document.activeElement === el) return;
+    (box.querySelector<HTMLElement>(same) ?? box.querySelector<HTMLElement>('[data-spell]'))?.focus({
+      preventScroll: true
+    });
+  };
 }
 function renderSpells() {
   const side = seat(),
     box = $('spells'),
     mana = S.mana[side];
-  const focused =
-    document.activeElement instanceof HTMLElement && box.contains(document.activeElement)
-      ? document.activeElement.dataset.spell
-      : null;
   paint(
     box,
     `<div class="manabar" title="${fill(T.battle.manaHelp, { max: MANA_MAX })}">${T.battle.mana}${pips(mana)}</div><div class="spell-row">${magie(side).map(spellButton).join('')}</div>`
   );
-  if (focused) box.querySelector<HTMLElement>(`[data-spell="${focused}"]`)?.focus({ preventScroll: true });
 }
 function toggleSpell(bg: Tincture, forza?: number): void {
   const m = magie(seat()).find(x => x.bg === bg);
@@ -1074,9 +1115,10 @@ function renderLog() {
 }
 function render(): void {
   for (const u of S.units) if (!document.getElementById(tokenId(u))) return;
-  explained = null;
+  const refocus = keepSpellFocus();
   renderStatus();
   renderSpells();
+  refocus();
   renderBoard();
   renderHint();
   renderLog();
@@ -1252,7 +1294,7 @@ function init() {
     'click',
     e => {
       if (!ui.info || closest(e, '[data-info], #infoPanel') || !$('infoPanel').checkVisibility()) return;
-      ui.info = explained = null;
+      ui.info = null;
       render();
     },
     true

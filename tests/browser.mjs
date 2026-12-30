@@ -240,7 +240,7 @@ export async function launch() {
       server.closeAllConnections();
       server.close();
       proc.stderr.destroy(); // i processi figli di Chrome possono tenerla aperta
-      rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      rmSync(profile, { recursive: true, force: true, maxRetries: 12, retryDelay: 100 });
     }
   };
 }
