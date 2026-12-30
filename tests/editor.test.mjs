@@ -1,8 +1,9 @@
 /* Editor dello stemma: scelte nel popup, regole dello scudo, passaggio alla battaglia. */
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, pageUrl } from './browser.mjs';
+import { fileBrowser, pageUrl } from './browser.mjs';
 
+const browser = fileBrowser();
 const ROSTER = [
   'leone',
   'cinghiale',
@@ -16,11 +17,6 @@ const ROSTER = [
   'centauro',
   'fuciliere'
 ];
-let browser;
-before(async () => {
-  browser = await launch();
-});
-after(() => browser?.close());
 
 async function editor(size) {
   const page = await browser.newPage(size);

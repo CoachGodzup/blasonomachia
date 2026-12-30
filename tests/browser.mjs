@@ -1,6 +1,7 @@
 /* Pilota Chrome via DevTools Protocol, senza dipendenze (serve Node 22+).
    CHROME_PATH indica un altro eseguibile Chrome/Chromium. */
 import { spawn } from 'node:child_process';
+import { after, before } from 'node:test';
 import { mkdtempSync, rmSync, existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,6 +9,20 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+/* Un Chrome solo per tutto il file di test: si apre prima dei test e si chiude dopo.
+   I file scrivono `const browser = fileBrowser()` al posto del blocco before/after. */
+export function fileBrowser() {
+  let browser;
+  before(async () => {
+    browser = await launch();
+  });
+  after(() => browser?.close());
+  return { newPage: opts => browser.newPage(opts) };
+}
+
+/* Codifica uno scudo per l'indirizzo della pagina (#stemma=...). */
+export const pack = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 
 /* I test usano il sito costruito (npm test lo ricostruisce prima), servito da questo piccolo server */
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));

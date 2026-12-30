@@ -1,14 +1,10 @@
 /* La plancia e i comandi stanno fermi: né al caricamento né di turno in turno cambiano posto o misura. */
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { launch, pageUrl } from './browser.mjs';
+import { fileBrowser, pageUrl } from './browser.mjs';
 
-let browser;
-before(async () => {
-  browser = await launch();
-});
-after(() => browser?.close());
+const browser = fileBrowser();
 
 const SCREENS = [
   [360, 640],

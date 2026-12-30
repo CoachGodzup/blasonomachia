@@ -1,16 +1,11 @@
 /* Telefoni, con il tocco al posto del mouse: ogni bottone si vede tutto senza scorrere, niente li copre,
    e sulla battaglia non compaiono popup di testo. */
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, pageUrl } from './browser.mjs';
+import { fileBrowser, pack, pageUrl } from './browser.mjs';
 
-let browser;
-before(async () => {
-  browser = await launch();
-});
-after(() => browser?.close());
+const browser = fileBrowser();
 
-const pack = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 const QUARTERED = {
   forma: 'quadripartito',
   nome: 'Casa del Grifone Rampante',

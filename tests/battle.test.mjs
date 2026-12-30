@@ -1,15 +1,10 @@
 /* Pagina di battaglia: comandi, interfaccia, impaginazione. Le regole sono provate in rules.test.mjs. */
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, pageUrl } from './browser.mjs';
+import { fileBrowser, pack, pageUrl } from './browser.mjs';
 
-let browser;
-before(async () => {
-  browser = await launch();
-});
-after(() => browser?.close());
+const browser = fileBrowser();
 
-const pack = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 const SPELL_GROUNDS = ['rosso', 'azzurro', 'oro', 'argento'];
 /* Uno scudo come lo scrive l'editor: una creatura per campo, al naturale */
 const shield = (cres, nome = 'Prova', grounds = SPELL_GROUNDS) => ({

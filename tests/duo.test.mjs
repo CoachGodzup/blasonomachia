@@ -1,14 +1,10 @@
 /* Partite in due, da capo a fondo: dall'editor allo scudo della squadra 2, alla vittoria e ritorno.
    Le mosse le suggerisce l'IA del gioco, ma le fanno clic e tocchi veri, e ognuna si controlla. */
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, pageUrl } from './browser.mjs';
+import { fileBrowser, pageUrl } from './browser.mjs';
 
-let browser;
-before(async () => {
-  browser = await launch();
-});
-after(() => browser?.close());
+const browser = fileBrowser();
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 

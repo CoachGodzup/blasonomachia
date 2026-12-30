@@ -1,13 +1,9 @@
 /* Pagina d'ingresso: le voci portano dove dicono, e i vecchi link con lo scudo vanno all'editor. */
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, pageUrl } from './browser.mjs';
+import { fileBrowser, pageUrl } from './browser.mjs';
 
-let browser;
-before(async () => {
-  browser = await launch();
-});
-after(() => browser?.close());
+const browser = fileBrowser();
 
 test('ingresso: scritta, difficoltà ricordata, voci che portano al gioco', async () => {
   for (const [width, height] of [
