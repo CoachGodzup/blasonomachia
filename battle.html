@@ -38,33 +38,21 @@
     <div class="valance"></div>
     <main class="scene">
       <h1 class="sr">Schermaglia</h1>
-      <header class="top">
-        <div class="side a">
-          <span class="team-num" role="img" aria-label="Squadra 1">1</span>
-          <div class="side-txt">
-            <div class="house" id="houseA"></div>
-            <div class="rival" id="ownMagic"></div>
-          </div>
-          <span class="insegna" id="capoA"></span>
-        </div>
-        <div class="mid">
-          <div class="turns">
-            <span class="round" id="roundLabel"></span>
-            <ol class="queue" id="initiative" aria-label="Ordine dei turni"></ol>
-          </div>
-          <div class="balance" id="balanceBar"></div>
-        </div>
-        <div class="side b">
-          <span class="insegna" id="capoB"></span
-          ><span class="team-num team-2" role="img" aria-label="Squadra 2">2</span>
-          <div class="side-txt">
-            <div class="house" id="houseB"></div>
-            <div class="rival" id="rivalMagic"></div>
-          </div>
-        </div>
-      </header>
+      <aside class="team a" id="teamA" aria-label="Squadra 1">
+        <header class="team-head">
+          <span class="arms"
+            ><span id="capoA"></span><span class="team-num" role="img" aria-label="Squadra 1">1</span></span
+          >
+          <div class="house" id="houseA"></div>
+          <ol class="queue" id="queueA" aria-label="Pedine della squadra 1"></ol>
+          <div class="reserve" id="manaA"></div>
+        </header>
+        <div class="card unit-card" id="cardA"></div>
+        <div class="spells" id="spells"></div>
+      </aside>
 
       <section class="board-wrap">
+        <span class="round" id="roundLabel"></span>
         <div id="banner" aria-hidden="true"></div>
         <!-- viewBox: the same as camera.ts, so the board has its place before the script draws it -->
         <svg
@@ -90,11 +78,23 @@
         <div id="overlay"></div>
       </section>
 
-      <section class="hud">
-        <div class="spells" id="spells"></div>
-        <div class="hint" id="hintbar" aria-live="polite"></div>
-        <div class="card unit-card" id="unitCard"></div>
-        <div class="card abil" id="abil"></div>
+      <div class="hint" id="hintbar" aria-live="polite"></div>
+      <section class="card info-panel" id="infoPanel" aria-label="Dettagli" inert>
+        <button type="button" class="info-close" id="infoClose" aria-label="Chiudi" title="Chiudi">✕</button>
+        <h2 id="infoTitle"></h2>
+        <div id="infoText"></div>
+      </section>
+
+      <aside class="team b" id="teamB" aria-label="Squadra 2">
+        <header class="team-head">
+          <span class="arms"
+            ><span id="capoB"></span><span class="team-num" role="img" aria-label="Squadra 2">2</span></span
+          >
+          <div class="house" id="houseB"></div>
+          <ol class="queue" id="queueB" aria-label="Pedine della squadra 2"></ol>
+          <div class="reserve" id="manaB"></div>
+        </header>
+        <div class="card unit-card" id="cardB"></div>
         <div class="side-btns">
           <button
             type="button"
@@ -105,10 +105,24 @@
           >
             Fine mossa
           </button>
-          <button type="button" class="chunk" popovertarget="logPanel" data-ico="registro">Registro</button>
-          <button type="button" class="chunk" popovertarget="menu" data-ico="menu">Menu</button>
+          <button
+            type="button"
+            class="chunk"
+            popovertarget="logPanel"
+            data-ico="registro"
+            aria-label="Registro"
+            title="Registro"
+          ></button>
+          <button
+            type="button"
+            class="chunk"
+            popovertarget="menu"
+            data-ico="menu"
+            aria-label="Menu"
+            title="Menu"
+          ></button>
         </div>
-      </section>
+      </aside>
     </main>
 
     <aside class="cornice" id="logPanel" popover="manual" aria-label="Registro degli eventi">

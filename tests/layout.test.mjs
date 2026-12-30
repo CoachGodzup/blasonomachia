@@ -35,7 +35,7 @@ const move = () => {
 
 /* Dove stanno i pezzi della pagina: ognuno deve avere sempre lo stesso posto */
 const places = () =>
-  ['.top', '#board', '#hintbar', '#spells', '.side-btns'].map(s => {
+  ['.team-head', '.b .team-head', '#board', '#hintbar', '#spells', '.side-btns'].map(s => {
     const b = document.querySelector(s).getBoundingClientRect();
     return `${s} ${[b.x, b.y, b.width, b.height].map(Math.round).join(' ')}`;
   });

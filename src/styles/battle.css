@@ -1,215 +1,490 @@
-/* Pagina di battaglia (campioni.html): plancia, barra in alto, comandi in basso, menu e fine partita. */
+/* Pagina di battaglia: la plancia in mezzo, una colonna per squadra ai lati; menu, registro e fine partita. */
 body {
   background: repeating-linear-gradient(90deg, var(--purple) 0 90px, var(--purple-2) 90px 180px) fixed;
 }
 body::before {
-  background:
-    radial-gradient(60% 55% at 50% 50%, rgba(255, 226, 160, 0.22), transparent 70%),
-    linear-gradient(transparent 60%, rgba(20, 8, 26, 0.6));
+  background: radial-gradient(60% 55% at 50% 50%, rgba(255, 226, 160, 0.22), transparent 70%);
 }
 .valance {
+  z-index: 3;
   height: 22px;
   background: radial-gradient(circle at 50% 0, var(--purple-deep) 0 17px, var(--gold) 17.5px 20px, transparent 20.5px)
     50% 0/40px 22px repeat-x;
 }
 .scene {
+  --column: 212px;
   position: relative;
   height: 100dvh;
-  min-height: 560px;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 6px;
-  padding: 26px 18px 16px;
+  grid-template: 'a board b' minmax(0, 1fr) 'a hint b' auto / var(--column) minmax(0, 1fr) var(--column);
+  /* il tremore dei colpi non deve far comparire le barre di scorrimento */
+  overflow: clip;
 }
 
-/* ---------- In alto: squadre, ordine dei turni, equilibrio ---------- */
-.top {
-  display: grid;
-  grid-template-columns: minmax(200px, 1fr) minmax(0, 730px) minmax(200px, 1fr);
-  align-items: start;
-  gap: 18px;
-  color: var(--parchment);
-}
-.side {
+/* ---------- Le due squadre ---------- */
+.team {
+  --c: var(--t1);
+  --ring: var(--t1-ring);
+  grid-area: a;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 32px 12px 16px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  background: linear-gradient(90deg, #7d1f22, #93282a);
+  border-right: 4px solid var(--gold);
 }
-.side.b {
-  flex-direction: row-reverse;
-  text-align: right;
+.team.b {
+  --c: var(--t2);
+  --ring: var(--t2-ring);
+  grid-area: b;
+  background: linear-gradient(270deg, #1c426f, #27588f);
+  border: 0;
+  border-left: 4px solid var(--gold);
 }
-.side-txt {
-  min-width: 0;
+.team > * {
+  flex-shrink: 0;
 }
-.house {
-  font-size: 1.2rem;
-  font-weight: 700;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-.rival {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0 10px;
-  font-size: 0.84rem;
-}
-.rival span {
-  white-space: nowrap;
-}
-.team-num.now {
-  box-shadow:
-    0 0 0 4px #fff,
-    0 0 16px 6px rgba(255, 225, 130, 0.75);
-}
-.side.a .rival {
-  justify-content: flex-start;
-}
-.turno {
-  display: inline-block;
-  margin-right: 10px;
-  padding: 1px 10px;
-  color: var(--cream);
-  font-weight: 700;
-  background: var(--t1);
-}
-.turno.t2 {
-  background: var(--t2);
-}
-.insegna:empty {
-  display: none;
-}
-.insegna svg {
-  width: 38px;
-  height: 38px;
-  display: block;
-}
-.team-num {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--t1);
-  color: var(--cream);
-  font-weight: 700;
-  font-size: 1.45rem;
-  line-height: 1;
-  border: 3px solid var(--gold);
-  box-shadow: 0 3px 6px rgba(15, 4, 20, 0.5);
-  text-shadow: none;
-}
-.team-num.team-2 {
-  background: var(--t2);
-}
-.mid {
+.team-head {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  min-width: 0;
-}
-.turns {
-  display: flex;
-  align-items: center;
   gap: 8px;
-  max-width: 100%;
+  color: var(--cream);
 }
-.round {
+.arms {
+  position: relative;
+  flex: none;
+  width: 92px;
+  height: 131px;
+  transition: filter 0.2s;
+}
+.arms svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* tocca a questa squadra */
+.team.now .arms {
+  filter: drop-shadow(0 0 9px rgba(255, 225, 130, 0.95));
+}
+.team-num {
+  position: absolute;
+  right: -10px;
+  bottom: 0;
+  display: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: var(--c);
   font-weight: 700;
-  white-space: nowrap;
 }
+.duo .team-num {
+  display: grid;
+}
+.house {
+  max-width: 100%;
+  min-height: 1lh;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.12;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+/* le pedine si stringono per starci tutte: la fila tiene l'altezza della più grande, se no il resto si muove */
 .queue {
   display: flex;
   align-items: center;
-  gap: 3px;
-  min-width: 0;
-  /* le pedine si stringono per starci tutte: la fila tiene l'altezza della più grande, se no la plancia si muove */
-  height: 50px;
-  list-style: none;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  height: 36px;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 .queue li {
-  flex: 0 1 36px;
-  min-width: 14px;
+  flex: 0 1 21px;
+  min-width: 0;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--parchment);
-  border: 3px solid var(--c);
-  display: grid;
-  place-items: center;
+  background: var(--ring);
+  box-shadow: 0 0 0 1px var(--parchment);
+  cursor: pointer;
   transition: opacity 0.2s;
 }
 .queue li img {
-  width: 88%;
   display: block;
+  width: 100%;
 }
 .queue li.active {
-  flex: 0 0 50px;
-  border-color: var(--gold);
-  box-shadow:
-    0 0 0 3px var(--c),
-    0 4px 8px rgba(15, 4, 20, 0.5);
-  margin: 0 5px;
+  flex: 0 0 30px;
+  margin: 0 4px;
+  box-shadow: 0 0 0 3px var(--gold);
 }
 .queue li.done {
-  opacity: 0.35;
+  opacity: 0.4;
 }
-.queue li {
-  cursor: pointer;
+.queue li.plain,
+.pic.plain {
+  background: var(--gold);
 }
-.queue li.vs {
-  flex: 0 0 14px;
-  background: none;
+
+/* ---------- Mana ---------- */
+.reserve,
+.manabar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  color: var(--cream);
+  font-weight: 700;
+  background: var(--purple-deep);
+  border: 2px solid var(--gold);
+}
+.reserve {
+  padding: 3px 10px;
+  font-size: 0.9rem;
+}
+/* chi ha le magie nella sua colonna ha già il mana sopra di loro */
+.team:has(.spells) .reserve {
+  display: none;
+}
+.manabar {
+  padding: 8px 13px 8px 10px;
+  font-size: 1.05rem;
+}
+.pips {
+  display: flex;
+  gap: 9px;
+}
+.pips i {
+  width: 18px;
+  height: 18px;
+  transform: rotate(45deg);
+  background: #4b3557;
+  border: 2px solid #8b7398;
+}
+.pips i.on {
+  background: linear-gradient(135deg, #fff6cf 35%, #ffc928 40%);
+  border-color: #fff6cf;
+  box-shadow: 0 0 10px 1px rgba(255, 205, 60, 0.75);
+}
+.reserve .pips i {
+  width: 12px;
+  height: 12px;
+}
+
+/* ---------- Scheda della pedina ---------- */
+.unit-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 9px;
+  padding: 10px 11px;
+}
+.pic {
+  width: 48px;
+  height: 48px;
+  background: var(--ring);
+  border: 3px solid var(--gold);
+  outline: 1px solid var(--wood-edge);
+}
+.pic.plain {
+  border-color: var(--ring);
+}
+.pic img {
+  display: block;
+  width: 100%;
+}
+.unit-card h2 {
+  display: grid;
+  align-items: center;
+  margin: 0;
+  /* sempre il posto di due righe: con un nome lungo la scheda non cambia altezza */
+  min-height: 2lh;
+  padding-right: 20px;
+  font-size: 1.02rem;
+  line-height: 1.1;
+}
+.stats,
+.details {
+  grid-column: 1/-1;
+}
+.stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+.stats span {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+.stats .ico {
+  width: 17px;
+  height: 17px;
+}
+.stats em {
+  font-style: normal;
+  color: var(--danger);
+}
+.i-salute {
+  color: #b3261e;
+}
+.i-attacco {
+  color: var(--iron);
+}
+.i-velocita {
+  color: #1b6b42;
+}
+.i-tiro {
+  color: #8a5310;
+}
+/* La «i» apre il dettaglio dentro la scheda */
+.info {
+  flex: none;
+  width: 30px;
+  padding: 5px 5px 0 0;
   border: 0;
-  min-width: 0;
+  background: none;
+  display: grid;
+  place-items: start end;
 }
-.balance {
+.info span {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--gold-deep);
+  color: #fff;
+  font: italic 700 0.88rem/20px var(--serif);
+  text-align: center;
+}
+.info[aria-expanded='true'] span {
+  background: var(--ink);
+}
+.unit-card .info {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 38px;
+  height: 38px;
+}
+.details {
+  font-size: 0.88rem;
+  line-height: 1.3;
+}
+.details p {
+  margin: 0;
+}
+.details p + p {
+  margin-top: 5px;
+}
+.unit-card .details {
+  padding-top: 6px;
+  border-top: 1px solid var(--rule);
+}
+
+/* ---------- Magie ---------- */
+.spells {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.spell-row {
+  display: grid;
+  gap: 8px;
+}
+.spell-card {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  transition: transform 0.12s;
+}
+.spell-card:has(.ready:hover) {
+  transform: translateX(5px);
+}
+.spell-card.armed {
+  filter: drop-shadow(0 0 9px #ffdf7a);
+}
+.spell-card.armed::before {
+  border-image-source: url(../../assets/kenney/ui/oro-premuto.svg);
+}
+.spell {
+  position: relative;
+  flex: 1 1 0;
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 5px 0 5px 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.spell[aria-disabled='true'] {
+  cursor: default;
+}
+.spell[aria-disabled='true'] .crest {
+  filter: grayscale(0.75) opacity(0.6);
+}
+.crest {
+  flex: none;
+  width: 27px;
+  height: 39px;
+  overflow: visible;
+}
+.spell-txt {
+  min-width: 0;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.96rem;
+  line-height: 1.1;
 }
-.balance .ico {
-  width: 20px;
-  height: 20px;
+.cost {
+  position: absolute;
+  z-index: 1;
+  left: 5px;
+  bottom: 5px;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  color: var(--wood-ink);
+  font-weight: 700;
+  font-size: 0.8rem;
+  line-height: 1;
 }
-.balance span:not(.track) {
+.cost::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: rotate(45deg);
+  background: #ffc928;
+  border: 1.5px solid #fff6cf;
+  outline: 1px solid var(--gold-deep);
+}
+.forze {
+  flex: 1 0 100%;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 7px;
+  padding: 0 10px 11px;
+  font-size: 0.9rem;
+  font-weight: 700;
 }
-.balance .track {
-  display: flex;
-  width: min(300px, 34vw);
-  height: 12px;
-  border-radius: 99px;
-  overflow: hidden;
-  border: 2px solid var(--gold);
-  background: var(--t2);
+.forze .chunk {
+  flex: 1;
+  height: 28px;
+  padding: 0;
 }
-.balance .track i {
-  display: block;
-  background: var(--t1);
-  transition: width 0.3s;
+.spell-card .details {
+  flex: 1 0 100%;
+  padding: 0 10px 9px;
+}
+
+/* Il pannello dei dettagli, dove le schede sono troppo strette per aprirsi */
+.info-panel {
+  display: none;
+  z-index: 5;
+  inset: auto 8px 0;
+  max-height: 60dvh;
+  padding: 10px 14px 12px;
+  transform: translateY(14px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 0.16s ease-out,
+    opacity 0.16s,
+    visibility 0.16s;
+}
+.card.info-panel {
+  position: absolute; /* .card, caricata dopo, la vorrebbe nel flusso */
+}
+.info-panel.open {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+}
+.info-panel h2 {
+  margin: 0 40px 4px 0;
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+.info-panel p {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+.info-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 700;
+}
+
+/* ---------- Comandi ---------- */
+.chunk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 14px;
+  text-decoration: none;
+}
+.side-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 8px;
+  margin-top: auto;
+}
+#btnWait {
+  grid-column: 1/-1;
+  height: 50px;
+  font-size: 1.15rem;
 }
 
 /* ---------- Plancia ---------- */
 .board-wrap {
   position: relative;
+  grid-row: board / hint;
+  grid-column: board;
+  min-width: 0;
   min-height: 0;
-  display: flex;
-  justify-content: center;
+  padding: 46px 10px 60px;
 }
-.top {
-  position: relative;
-  z-index: 1;
+.round {
+  position: absolute;
+  top: 26px;
+  left: 0;
+  right: 0;
+  color: var(--parchment);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+#board {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-x pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: drop-shadow(0 14px 12px rgba(15, 4, 20, 0.45));
 }
 #board:not(.zoomed) {
   overflow: visible;
@@ -224,28 +499,17 @@ body::before {
 }
 .zoom {
   position: absolute;
-  right: 6px;
-  bottom: 8px;
+  right: 12px;
+  bottom: 17px;
   display: flex;
-  flex-direction: column;
-  gap: 9px;
+  gap: 8px;
 }
 .zoom .chunk {
-  width: 38px;
-  height: 36px;
+  width: 36px;
+  height: 32px;
   padding: 0;
-  justify-content: center;
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   line-height: 1;
-}
-#board {
-  touch-action: pan-x pan-y;
-  display: block;
-  width: 100%;
-  height: 100%;
-  user-select: none;
-  -webkit-user-select: none;
-  filter: drop-shadow(0 18px 14px rgba(15, 4, 20, 0.45));
 }
 .hex {
   cursor: default;
@@ -259,23 +523,56 @@ svg.can-move .hex {
 svg.can-move .hex:hover .lit {
   opacity: 0.18;
 }
-.ring {
-  fill: none;
+/* Un cerchio solo sotto ogni pedina, del colore della squadra: pulsa per chi muove, gira tratteggiato per chi si può scegliere */
+.base {
+  fill: color-mix(in srgb, var(--ring) 45%, transparent);
+  stroke: var(--ring);
+  stroke-width: 6;
   transform-box: fill-box;
   transform-origin: center;
-  animation: pulse 1.6s ease-in-out infinite alternate;
+}
+.base.a {
+  --ring: var(--t1-ring);
+}
+.base.b {
+  --ring: var(--t2-ring);
+}
+.base.free {
+  stroke-dasharray: 10 6;
+  animation: turn 1.4s linear infinite;
+}
+@keyframes turn {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+.base.active {
+  stroke-width: 7;
+  animation: pulse 0.75s ease-in-out infinite alternate;
 }
 @keyframes pulse {
   from {
-    transform: scale(0.9);
+    transform: scale(0.92);
   }
   to {
-    transform: scale(1);
+    transform: scale(1.18);
   }
 }
-.ring.lieve {
-  animation: none;
-  opacity: 0.75;
+/* La salute che si sta per perdere, o recuperare, lampeggia nella barra */
+.change {
+  fill: #ffe9a3;
+  animation: blink 0.55s ease-in-out infinite alternate;
+}
+.change.gain {
+  fill: #a8f0b4;
+}
+.change.fatal {
+  fill: #ff5a45;
+}
+@keyframes blink {
+  to {
+    opacity: 0.12;
+  }
 }
 .unit {
   pointer-events: none;
@@ -490,94 +787,52 @@ svg.can-move .hex:hover .lit {
   }
 }
 
-/* ---------- In basso: creatura, suggerimento, magie ---------- */
-.hud {
-  display: grid;
-  grid-template-columns: 350px minmax(0, 1fr) auto;
-  gap: 8px 14px;
-  align-items: end;
-}
+/* ---------- Suggerimento: sul bordo della plancia, non prende i clic ---------- */
 .hint {
-  grid-column: 1/-1;
+  z-index: 2;
+  grid-area: hint;
+  align-self: end;
   justify-self: center;
-  min-height: 34px;
-  /* larghezza fissa: stretto sulla frase, a ogni messaggio si allargherebbe e restringerebbe */
-  width: min(48rem, 100%);
+  display: grid;
+  align-content: center;
+  /* due righe e larghezza fissa: a ogni messaggio la pagina resta ferma */
+  height: calc(2lh + 10px);
+  width: min(44rem, 100% - 300px);
+  margin-bottom: 8px;
+  padding: 0 18px;
   background: var(--parchment);
   border-block: 3px solid var(--gold);
-  padding: 3px 22px;
-  font-size: 1.02rem;
-  line-height: 1.2; /* uguale con qualunque carattere di ripiego: il posto riservato si conta in righe */
+  font-size: 1rem;
+  line-height: 1.2;
   text-align: center;
-  filter: drop-shadow(0 3px 4px rgba(15, 4, 20, 0.4));
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.hint.quiet {
+  opacity: 0;
 }
 .hint.spellmode {
   background: #ffe3b0;
 }
-.abil {
-  align-self: end;
-  min-height: 92px;
-  display: flex;
-  align-items: center;
-  padding: 8px 18px;
-  font-size: 1.02rem;
-  line-height: 1.3;
+.hint.ai {
+  background: #d9e4f0;
 }
-.spells {
-  grid-column: 1/-1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.spells .spell {
-  height: 68px;
-  flex: 0 1 232px;
-}
-.spells .crest {
-  width: 40px;
-  height: 48px;
-}
-.spells .eff {
-  font-size: 0.8rem;
-}
-.manabar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.turno {
+  display: inline-block;
+  margin-right: 10px;
+  padding: 1px 10px;
+  color: var(--cream);
   font-weight: 700;
-  color: #fff3d6;
-  text-shadow: 0 1px 2px #000;
+  background: var(--t1);
 }
-.manabar .pips {
-  margin: 0;
+.turno.t2 {
+  background: var(--t2);
 }
-.mana-row {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 14px;
+.good {
+  color: #1d6b3a;
 }
-.forze {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-weight: 700;
-  color: #fff3d6;
-  text-shadow: 0 1px 2px #000;
-}
-.forze .chunk {
-  width: 36px;
-  height: 26px;
-  padding: 0;
-}
-.manabar .pips i {
-  border-color: var(--gold-light);
-}
-.manabar .pips i.on {
-  background: linear-gradient(135deg, #fff6cf 45%, var(--gold) 46%);
+.bad {
+  color: var(--danger);
 }
 #banner {
   position: absolute;
@@ -662,219 +917,6 @@ svg.can-move .hex:hover .lit {
     animation: none;
   }
 }
-.hint.ai {
-  background: #d9e4f0;
-}
-.good {
-  color: #1d6b3a;
-}
-.bad {
-  color: var(--danger);
-}
-.unit-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 12px 7px 8px;
-  height: 92px;
-}
-.unit-card .pic {
-  flex: none;
-  width: 70px;
-  height: 70px;
-  display: grid;
-  place-items: center;
-  border: 4px solid var(--c);
-  outline: 2px solid var(--gold);
-  outline-offset: -5px;
-  background: #e9dcbb;
-}
-.unit-card .pic img {
-  width: 62px;
-}
-.unit-card h2 {
-  margin: 0;
-  font-size: 1.12rem;
-  line-height: 1.1;
-}
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 10px;
-  font-weight: 700;
-  margin-top: 3px;
-}
-.stats span {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-.stats .ico {
-  width: 20px;
-  height: 20px;
-}
-.i-salute {
-  color: #b3261e;
-}
-.i-attacco {
-  color: var(--iron);
-}
-.i-velocita {
-  color: #1b6b42;
-}
-.i-tiro {
-  color: #8a5310;
-}
-.versus,
-.state {
-  font-size: 0.84rem;
-  line-height: 1.25;
-  margin-top: 2px;
-}
-.state {
-  color: var(--ink-soft);
-}
-.dot {
-  display: inline-block;
-  width: 0.8em;
-  height: 0.8em;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.45);
-  vertical-align: -0.06em;
-  margin: 0 2px 0 4px;
-}
-.spells {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  min-width: 0;
-}
-.spell {
-  position: relative;
-  flex: 0 1 250px;
-  min-width: 0;
-  height: 92px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-  padding: 6px 12px 6px 8px;
-  transition: transform 0.12s;
-}
-.spell:hover,
-.spell:focus-visible {
-  z-index: 3;
-}
-.spell.ready:hover {
-  transform: translateY(-4px);
-}
-.spell[aria-disabled='true'] {
-  cursor: default;
-}
-.spell[aria-disabled='true']::before {
-  filter: brightness(0.88) saturate(0.8);
-}
-.spell[aria-disabled='true'] .crest {
-  filter: grayscale(0.75) opacity(0.6);
-}
-.spell.armed {
-  transform: translateY(-6px);
-  filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 9px #ffdf7a);
-}
-.spell.armed::before {
-  border-image-source: url(../../assets/kenney/ui/oro-premuto.svg);
-}
-.crest {
-  flex: none;
-  width: 56px;
-  height: 66px;
-  overflow: visible;
-}
-.spell-txt {
-  min-width: 0;
-}
-.spell b {
-  display: block;
-  line-height: 1.1;
-}
-.eff {
-  display: block;
-  font-size: 0.86rem;
-  line-height: 1.2;
-  margin-top: 2px;
-}
-.pips {
-  display: flex;
-  gap: 4px;
-  margin-top: 5px;
-}
-.pips i {
-  width: 12px;
-  height: 12px;
-  margin: 0 2px;
-  transform: rotate(45deg);
-  border: 2px solid var(--gold-deep);
-  background: none;
-}
-.pips i.on {
-  background: linear-gradient(135deg, var(--gold-light) 45%, var(--gold) 46%);
-}
-.tip {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 12px);
-  width: 270px;
-  transform: translateX(-50%);
-  background: var(--parchment);
-  color: var(--ink);
-  border: 4px double #7a4c27;
-  box-shadow: 0 8px 14px rgba(15, 4, 20, 0.45);
-  padding: 8px 12px;
-  font-size: 0.9rem;
-  line-height: 1.35;
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity 0.12s;
-  pointer-events: none;
-}
-.spell:hover .tip,
-.spell:focus-visible .tip {
-  visibility: visible;
-  opacity: 1;
-}
-.spell.armed .tip {
-  display: none;
-}
-.tip em {
-  display: block;
-  font-style: normal;
-  font-weight: 700;
-  color: var(--danger);
-}
-.chunk {
-  padding: 0 14px;
-  height: 40px;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.side-btns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  padding-bottom: 5px;
-}
-#btnWait {
-  grid-column: 1/-1;
-  height: 44px;
-  font-size: 1.2rem;
-}
-.side-btns .chunk:not(#btnWait) {
-  height: 34px;
-  font-size: 0.92rem;
-}
-
 /* ---------- Registro e menu ---------- */
 [popover] {
   position: fixed;
@@ -959,6 +1001,15 @@ svg.can-move .hex:hover .lit {
   place-items: center;
   z-index: 4;
   background: rgba(20, 8, 26, 0.55);
+  backdrop-filter: grayscale(1);
+  animation: fade-out 0.7s ease-out both;
+}
+/* prima la scena si spegne, e si vede l'ultimo colpo; poi arriva l'esito */
+@keyframes fade-out {
+  from {
+    background: transparent;
+    backdrop-filter: grayscale(0);
+  }
 }
 .ov-card {
   display: flex;
@@ -967,10 +1018,11 @@ svg.can-move .hex:hover .lit {
   max-width: calc(100vw - 24px);
   padding: 6px 18px 12px;
   text-align: center;
-  animation: pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  animation: pop 0.4s 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 @keyframes pop {
   from {
+    visibility: hidden; /* finché non si vede, i pulsanti non si premono */
     opacity: 0;
     transform: scale(0.7);
   }
@@ -1015,430 +1067,471 @@ svg.can-move .hex:hover .lit {
     max-width: 100%;
   }
 }
-.spell-row {
-  display: contents;
+
+/* ---------- Schermi bassi o stretti ---------- */
+@media (max-width: 1150px) {
+  .scene {
+    --column: 184px;
+  }
+  .team {
+    padding-inline: 8px;
+  }
 }
-@media (max-width: 1100px) {
-  .hud {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'hint hint' 'spells spells' 'abil abil' 'card side';
+@media (max-height: 800px) {
+  .team {
+    gap: 7px;
+    padding-top: 27px;
+    padding-bottom: 12px;
   }
-  .hint {
-    grid-area: hint;
+  .team-head {
+    gap: 4px;
   }
-  .spells {
-    grid-area: spells;
-  }
-  .abil {
-    grid-area: abil;
-    min-height: 0;
-  }
-  .unit-card {
-    grid-area: card;
-  }
-  .side-btns {
-    grid-area: side;
+  .arms {
+    width: 54px;
+    height: 77px;
   }
   .spell {
-    height: 78px;
+    min-height: 45px;
   }
-  .unit-card {
-    height: 78px;
+  .spells,
+  .spell-row {
+    gap: 5px;
   }
-  .unit-card .pic {
-    width: 58px;
-    height: 58px;
+  .side-btns {
+    gap: 10px 8px;
   }
-  .unit-card .pic img {
-    width: 50px;
+  #btnWait {
+    height: 42px;
   }
-  .crest {
-    width: 46px;
+  .side-btns .chunk:not(#btnWait) {
+    height: 34px;
+  }
+}
+/* In piedi, telefoni e tablet: gli stendardi in alto, la plancia larga quanto lo schermo, i comandi sotto */
+@media (max-width: 1150px) and (orientation: portrait), (max-width: 760px) and (min-height: 501px) {
+  .scene {
+    grid-template:
+      'heada headb' auto
+      'board board' auto
+      'hint hint' auto
+      'carda cardb' auto
+      'spells spells' auto
+      'btns btns' minmax(max-content, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    overflow: hidden auto;
+    scroll-padding-bottom: 72px;
+  }
+  .team {
+    display: contents;
+  }
+  .team-head {
+    grid-area: heada;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    gap: 2px 9px;
+    padding: 25px 8px 7px;
+    background: #8d2628;
+    border-bottom: 3px solid var(--gold);
+  }
+  .b .team-head {
+    grid-area: headb;
+    background: var(--t2);
+  }
+  .arms {
+    grid-row: 1/4;
+    align-self: center;
+    width: 38px;
     height: 54px;
   }
-}
-@media (max-width: 760px) {
-  .scene {
-    padding: 24px 8px 12px;
-    height: auto;
-    min-height: 100dvh;
-    grid-template-rows: auto auto auto;
-    /* lo spazio che avanza va in fondo: se si spartisse tra le righe, la plancia si muoverebbe a ogni tocco */
-    align-content: start;
-  }
-  .top {
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-  .mid {
-    grid-column: 1/-1;
-    grid-row: 2;
-  }
-  /* i pulsanti dello zoom stanno sotto la plancia: non coprono caselle */
-  .board-wrap {
-    padding-bottom: 42px;
-  }
-  .zoom {
-    flex-direction: row;
-    bottom: 0;
-  }
-}
-/* Telefoni, in piedi o sdraiati: tutti i comandi devono stare sullo schermo senza scorrere */
-@media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
   .team-num {
-    width: 32px;
-    height: 32px;
-    font-size: 1.05rem;
-  }
-  .insegna svg {
-    width: 28px;
-    height: 28px;
+    width: 20px;
+    height: 20px;
+    font-size: 0.85rem;
   }
   .house {
     font-size: 0.95rem;
-  }
-  .rival {
-    font-size: 0.74rem;
+    text-align: left;
   }
   .queue {
-    height: 36px;
-  }
-  .queue li.active {
-    flex-basis: 34px;
-  }
-  .hud {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'hint' 'spells' 'side' 'card' 'abil';
-    gap: 6px;
-  }
-  /* le magie stanno su una riga sola, che scorre di lato: la terza spunta per dire che ce ne sono altre */
-  .spells {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    gap: 0;
-    min-width: 0;
-  }
-  .manabar {
-    justify-content: center;
-  }
-  .spell-row {
-    display: flex;
-    gap: 8px;
-    min-width: 0;
-    overflow-x: auto;
-    padding: 8px 2px; /* spazio per l'ombra e per la magia armata, che si alza */
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-  }
-  .spells .spell {
-    flex: 0 0 152px;
-    scroll-snap-align: start;
-    height: 52px;
-    min-height: 0;
-    gap: 6px;
-    padding: 2px 6px;
-  }
-  .spells .crest {
-    width: 28px;
-    height: 34px;
-  }
-  .spells .spell b {
-    font-size: 0.86rem;
-  }
-  .spells .eff {
-    margin-top: 0;
-    font-size: 0.72rem;
-  }
-  .unit-card {
-    height: auto;
-    min-height: 76px;
-  }
-  .side-btns {
-    grid-template-columns: 2fr 1fr 1fr;
-    gap: 8px;
-  }
-  #btnWait {
-    grid-column: auto;
-    height: 44px;
-    font-size: 1.05rem;
-  }
-  .side-btns .chunk {
-    padding: 0 8px;
-  }
-  .side-btns .chunk:not(#btnWait) {
-    height: 44px;
-  }
-  .side-btns .chunk .ico {
-    display: none;
-  }
-}
-/* Il posto di quello che scrive lo script è riservato: la pagina non salta quando compare */
-.house,
-.rival {
-  min-height: 1lh;
-}
-.balance {
-  min-height: 20px;
-}
-.spells {
-  min-height: 68px;
-}
-@media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
-  .rival {
-    min-height: 2lh; /* «Mana · restano N pedine» a volte va a capo */
-  }
-  .spells {
-    min-height: 85px; /* mana sopra, magie sotto */
-  }
-}
-@media (min-width: 761px) and (max-width: 1100px) {
-  .house,
-  .rival {
-    min-height: 2lh; /* qui le colonne sono strette e i nomi vanno a capo */
-  }
-}
-/* Telefoni e tablet: il suggerimento tiene sempre lo spazio di due righe, se no i comandi si spostano sotto il dito */
-@media (max-width: 1100px) {
-  .hint {
-    min-height: calc(2lh + 12px); /* due righe, più bordo e margine interno */
-  }
-}
-/* Tablet: anche l'abilità, se no la plancia cambia misura */
-@media (min-width: 761px) and (max-width: 1100px) and (min-height: 501px) {
-  .abil {
-    min-height: 60px;
-  }
-}
-/* Schermi molto stretti: tutte le pedine della coda devono starci */
-@media (max-width: 400px) {
-  .turns {
-    gap: 4px;
-  }
-  .round {
-    font-size: 0.85rem;
-  }
-  .queue {
-    gap: 1px;
+    justify-content: flex-start;
+    height: 26px;
+    padding-left: 2px;
   }
   .queue li {
-    min-width: 12px;
-    border-width: 2px;
-  }
-  .queue li.vs {
-    flex-basis: 6px;
-    border-width: 0;
+    flex-basis: 16px;
   }
   .queue li.active {
-    margin: 0 3px;
+    flex-basis: 21px;
   }
-}
-/* Telefono sdraiato: plancia a sinistra, comandi a destra */
-@media (max-height: 500px) and (orientation: landscape) {
-  .scene {
-    height: 100dvh;
-    min-height: 0;
-    grid-template-columns: minmax(0, 1fr) minmax(290px, 42vw);
-    grid-template-rows: auto minmax(0, 1fr);
-    column-gap: 10px;
-    padding: 24px 8px 6px;
+  .team:has(.spells) .reserve {
+    display: flex;
+    visibility: hidden;
   }
-  .top {
-    grid-column: 1/-1;
+  .reserve {
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 2px 0 3px 2px;
+    font-size: 0;
+    background: none;
+    border: 0;
   }
-  .board-wrap {
-    grid-column: 1;
-    grid-row: 2;
-    padding: 0 44px 0 0;
-  }
-  .zoom {
-    flex-direction: column;
-    right: 0;
-    bottom: 0;
-  }
-  .hud {
-    grid-column: 2;
-    grid-row: 2;
-    min-height: 0;
-    overflow-y: auto;
+  .unit-card {
+    grid-area: carda;
     align-content: start;
-    grid-template-rows: repeat(5, max-content);
-    padding-top: 2px;
+    gap: 4px 8px;
+    margin-left: 8px;
+    padding: 7px 9px;
   }
-}
-/* Col tocco non si passa sopra: niente popup di testo, l'effetto si legge nel suggerimento */
-@media (hover: none), (max-width: 760px), (max-height: 500px) {
-  .spell .tip {
-    display: none;
+  .team.b .unit-card {
+    grid-area: cardb;
+    margin: 0 8px 0 0;
   }
-}
-@media (max-height: 760px) and (min-width: 1101px) {
-  .unit-card,
-  .spell {
-    height: 76px;
-  }
-  .unit-card .pic {
-    width: 56px;
-    height: 56px;
-  }
-  .unit-card .pic img {
-    width: 50px;
-  }
-  .crest {
-    width: 46px;
-    height: 54px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ring,
-  .ov-card {
-    animation: none;
-  }
-  * {
-    transition: none !important;
-  }
-}
-
-/* ---------- Schermi grandi: la plancia prende tutta la pagina e i comandi le stanno sopra ---------- */
-@media (min-width: 761px) and (min-height: 501px) {
-  .scene {
-    grid-template-columns: minmax(0, 1fr);
-    /* la plancia arriva quasi al bordo: il tremore dei colpi non deve far comparire le barre di scorrimento */
-    overflow: clip;
-  }
-  .top {
-    grid-area: 1 / 1;
-  }
-  .board-wrap {
-    grid-area: 2 / 1 / 4 / 1;
-    margin: 0 -14px -12px;
-    /* sotto resta libero solo quel che serve perché i comandi non coprano le pedine */
-    padding-bottom: 104px;
-  }
-  .hud {
-    grid-area: 3 / 1;
-    position: relative;
-    z-index: 2;
-    pointer-events: none;
-  }
-  /* il suggerimento sta sul bordo della plancia: non prende i clic */
-  .hint {
-    opacity: 0.92;
-  }
-  .spells > *,
-  .spell-row > *,
-  .unit-card,
-  .abil,
-  .side-btns > * {
-    pointer-events: auto;
-  }
-  .zoom {
-    bottom: 110px;
-  }
-}
-/* Largo: comandi in una fila sola */
-@media (min-width: 1280px) and (min-height: 501px) {
-  .hud {
-    grid-template-columns: 210px 200px minmax(0, 1fr) auto;
-    column-gap: 10px;
-    grid-template-areas: 'hint hint hint hint' 'card abil spells side';
-  }
-  .hint {
-    grid-area: hint;
-  }
-  .unit-card {
-    grid-area: card;
-  }
-  .unit-card,
-  .spells .spell {
-    height: 72px;
-  }
-  .unit-card .pic {
-    width: 54px;
-    height: 54px;
-  }
-  .unit-card .pic img {
-    width: 48px;
-  }
-  /* la scheda sta in 72 px: se il testo sbordasse, la pagina scorrerebbe */
-  .unit-card {
-    overflow: hidden;
-    gap: 6px;
-    padding-block: 2px;
-    line-height: 1.15;
+  .pic {
+    width: 38px;
+    height: 38px;
   }
   .unit-card h2 {
-    font-size: 0.92rem;
-  }
-  .unit-card .stats {
-    gap: 0 6px;
-    margin-top: 1px;
-    font-size: 0.85rem;
-  }
-  .unit-card .stats .ico {
-    width: 15px;
-    height: 15px;
-  }
-  .unit-card .state {
-    margin-top: 0;
-    font-size: 0.72rem;
-  }
-  .abil {
-    grid-area: abil;
-    height: 72px;
-    min-height: 0;
-    overflow-y: auto;
-    font-size: 0.72rem;
-    line-height: 1.15;
-    padding: 2px 8px;
+    font-size: 0.95rem;
   }
   .spells {
     grid-area: spells;
-    align-self: center;
-    flex-wrap: nowrap;
-    gap: 8px;
+    gap: 7px;
+    margin: 0 8px;
   }
-  .spells .spell {
-    flex: 0 1 200px;
-    gap: 5px;
-    padding: 4px 6px;
-    font-size: 0.88rem;
-  }
-  .spells .crest {
-    width: 28px;
-    height: 34px;
-  }
-  .spells .eff {
-    font-size: 0.72rem;
-  }
-  /* il mana sta in colonna: lascia la larghezza alle magie */
   .manabar {
-    flex-direction: column;
-    gap: 2px;
+    padding-block: 7px;
+  }
+  .spell-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .info {
+    width: 36px;
   }
   .side-btns {
-    grid-area: side;
-    gap: 6px;
-    padding-bottom: 0;
+    position: sticky;
+    z-index: 3;
+    bottom: 0;
+    grid-area: btns;
+    grid-template-columns: 1fr 52px 52px;
+    align-self: end;
+    margin: 0;
+    padding: 6px 8px 14px;
+    background: var(--purple);
   }
+  .side-btns .chunk,
   #btnWait {
-    height: 36px;
-    font-size: 1.05rem;
-  }
-  .side-btns .chunk:not(#btnWait) {
-    height: 30px;
-  }
-}
-/* Più stretto: restano due file, e la plancia lascia più posto sotto */
-@media (min-width: 761px) and (max-width: 1279px) and (min-height: 501px) {
-  .hud {
-    grid-template-columns: 280px minmax(0, 1fr) auto;
-    grid-template-areas: 'hint hint hint' 'spells spells spells' 'card abil side';
+    grid-column: auto;
+    height: 46px;
+    padding: 0;
   }
   .board-wrap {
-    padding-bottom: 196px;
+    grid-area: board;
+    /* se lo schermo è troppo basso la pagina scorre, la plancia non si schiaccia */
+    min-height: calc((100vw - 8px) * 557 / 893 + 20px);
+    padding: 20px 4px 0;
   }
   .zoom {
-    bottom: 196px;
+    top: -2px;
+    right: 8px;
+    bottom: auto;
+  }
+  .zoom .chunk {
+    height: 26px;
+  }
+  .round {
+    top: 0;
+    font-size: 0.9rem;
+  }
+  #board {
+    height: auto;
+    aspect-ratio: 893 / 557;
+  }
+  .hint {
+    align-self: start;
+    width: calc(100% - 16px);
+    margin: 4px 0 0;
+    padding: 0 10px;
+    font-size: 0.95rem;
+  }
+}
+/* Telefoni piccoli in piedi */
+@media (max-width: 760px) and (min-height: 501px) and (max-height: 760px) {
+  .scene {
+    gap: 5px;
+  }
+  .team-head {
+    padding: 23px 8px 4px;
+  }
+  .house {
+    font-size: 0.86rem;
+  }
+  .unit-card {
+    padding: 5px 8px;
+    gap: 2px 6px;
+  }
+  .pic {
+    display: none;
+  }
+  .unit-card h2 {
+    grid-column: 1/-1;
+    display: block;
+    min-height: 1lh;
+    padding-right: 22px;
+    overflow: hidden;
+    font-size: 0.9rem;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .spells,
+  .spell-row {
+    gap: 5px;
+  }
+  .manabar {
+    padding-block: 2px;
+    font-size: 0.95rem;
+  }
+  .pips i {
+    width: 15px;
+    height: 15px;
+  }
+  .spell {
+    min-height: 44px;
+    padding-block: 1px;
+  }
+  .crest {
+    width: 24px;
+    height: 34px;
+  }
+  .hint {
+    height: calc(2lh + 8px);
+    margin-top: 0;
+    font-size: 0.88rem;
+  }
+  .side-btns {
+    padding: 2px 8px 9px;
+  }
+  .side-btns .chunk,
+  #btnWait {
+    height: 44px;
+  }
+}
+/* Tablet in piedi: quattro magie in fila */
+@media (min-width: 600px) and (max-width: 1150px) and (orientation: portrait) {
+  .spell-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .board-wrap {
+    min-height: calc((100vw - 8px) * 557 / 893 + 36px);
+    padding-top: 36px;
+  }
+  .arms {
+    width: 60px;
+    height: 86px;
+  }
+}
+/* Telefono sdraiato: le colonne restano, più strette */
+@media (max-height: 500px) and (orientation: landscape) {
+  .scene {
+    --column: 172px;
+  }
+  .team {
+    gap: 4px;
+    padding: 21px 6px 6px;
+  }
+  .team-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 7px;
+  }
+  .arms {
+    grid-row: 1/3;
+    align-self: center;
+    width: 25px;
+    height: 35px;
+  }
+  .team-num {
+    width: 16px;
+    height: 16px;
+    border-width: 1px;
+    font-size: 0.7rem;
+  }
+  .house {
+    overflow: hidden;
+    font-size: 0.8rem;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .queue {
+    justify-content: flex-start;
+    height: 20px;
+    padding-left: 2px;
+  }
+  .queue li {
+    flex-basis: 14px;
+  }
+  .queue li.active {
+    flex-basis: 17px;
+  }
+  .reserve {
+    grid-column: 1/-1;
+    margin-top: 3px;
+    padding-block: 1px;
+    font-size: 0.8rem;
+  }
+  .reserve .pips i {
+    width: 9px;
+    height: 9px;
+  }
+  .unit-card {
+    gap: 1px 6px;
+    padding: 4px 8px;
+  }
+  .pic {
+    display: none;
+  }
+  .unit-card h2 {
+    grid-column: 1/-1;
+    display: block;
+    min-height: 1lh;
+    overflow: hidden;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .stats {
+    gap: 2px;
+    font-size: 0.8rem;
+  }
+  .stats .ico {
+    width: 14px;
+    height: 14px;
+  }
+  .manabar {
+    padding: 2px 10px;
+    font-size: 0.9rem;
+  }
+  .pips i {
+    width: 13px;
+    height: 13px;
+  }
+  .spells,
+  .spell-row {
+    gap: 4px;
+  }
+  .spell {
+    min-height: 44px;
+    padding: 1px 0 1px 7px;
+  }
+  .spell-txt {
+    font-size: 0.85rem;
+  }
+  .crest {
+    width: 23px;
+    height: 33px;
+  }
+  .forze {
+    padding: 0 8px 8px;
+    font-size: 0.8rem;
+  }
+  .forze .chunk {
+    height: 25px;
+  }
+  /* in due, la seconda colonna ha anche i comandi: le magie si riconoscono dallo scudo */
+  .team.b .spell-row:has(> :nth-child(3)) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .team.b .spell-row:has(> :nth-child(3)) .spell-txt {
+    display: none;
+  }
+  .side-btns {
+    gap: 8px 6px;
+  }
+  #btnWait {
+    height: 38px;
+    font-size: 1rem;
+  }
+  .side-btns .chunk:not(#btnWait) {
+    height: 32px;
+  }
+  .board-wrap {
+    padding: 38px 4px 44px;
+  }
+  .round {
+    top: 21px;
+    font-size: 0.85rem;
+  }
+  .hint {
+    width: calc(100% - 12px);
+    height: calc(2lh + 6px);
+    margin-bottom: 3px;
+    padding: 0 8px;
+    font-size: 0.82rem;
+    line-height: 1.15;
+  }
+}
+@media (max-width: 1150px) and (orientation: portrait), (max-width: 760px), (max-height: 500px) {
+  .info-panel {
+    display: block;
+  }
+  .details {
+    display: none;
+  }
+}
+/* in piedi copre il suggerimento e le schede: le «i» delle magie restano a portata di dito */
+@media (max-width: 1150px) and (orientation: portrait), (max-width: 760px) and (min-height: 501px) {
+  .info-panel {
+    grid-row: hint-start / carda-end;
+    grid-column: 1/-1;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .info-panel {
+    grid-area: hint;
+    inset: auto 6px 4px;
+  }
+}
+/* Sui telefoni si ingrandisce con le dita: resta solo il pulsante per tornare a vedere tutto, quando serve */
+@media (max-width: 760px), (max-height: 500px) {
+  .zoom {
+    top: -4px;
+    right: 8px;
+    bottom: auto;
+  }
+  #zoomIn,
+  #zoomOut,
+  #zoomFit:disabled {
+    display: none;
+  }
+  .zoom .chunk {
+    height: 26px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .zoom {
+    top: 19px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .base,
+  .change,
+  .overlay {
+    animation: none;
+  }
+  .ov-card {
+    animation-duration: 1ms;
+  }
+  .base.active {
+    stroke-width: 11;
+  }
+  .change {
+    opacity: 0.6;
+  }
+  * {
+    transition: none !important;
   }
 }

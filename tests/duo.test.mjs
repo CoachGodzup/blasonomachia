@@ -15,14 +15,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* La pagina con i gesti di chi gioca: clic col mouse, o tocco sui telefoni */
 async function player(opts) {
   const page = await browser.newPage(opts);
+  page.touch = !!opts.touch;
   const press = (x, y) => (opts.touch ? page.tapAt(x, y) : page.clickAt(x, y));
   page.press = async selector => {
     await page.settle();
     const at = await page.eval(sel => {
       const el = document.querySelector(sel);
       if (!el) throw new Error('manca ' + sel);
-      // le magie scorrono di lato nella loro fila
-      el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      el.scrollIntoView({ block: 'nearest' });
       const b = el.getBoundingClientRect(),
         x = b.x + b.width / 2,
         y = b.y + b.height / 2;
@@ -130,6 +130,10 @@ async function move(page, side) {
   if (plan.target && (await mine())) {
     const before = await page.log();
     await page.cell(plan.target);
+    if (page.touch) {
+      assert.equal(await page.log(), before, 'il primo tocco mostra solo il colpo, ' + what);
+      await page.cell(plan.target);
+    }
     assert.notEqual(await page.log(), before, 'il colpo parte, ' + what);
     did = 'colpo';
   }
