@@ -819,7 +819,7 @@ function hintText(): string {
     if (o.mute) bits.push(T.battle.silences);
     if (o.ret) bits.push(fill(T.battle.answers, { damage: o.ret }));
     if (o.heal) bits.push(fill(T.battle.recovers, { amount: o.heal }));
-    return `${ui.show ? fill(T.battle.attacker, { unit: nameOf(a.act) }) : ''}${nameOf(foe)}: ${bits.join(', ')}`;
+    return `${ui.show ? `${fill(T.battle.attacker, { unit: nameOf(a.act) })} ` : ''}${nameOf(foe)}: ${bits.join(', ')}`;
   }
   if (!act) return T.battle.chooseUnit + siteNote();
   if (a.step) {

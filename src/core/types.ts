@@ -64,7 +64,6 @@ export interface CreatureSpec {
   cura?: number;
   pietrifica?: boolean;
   ricarica?: boolean;
-  /** The Italian name is feminine. */
 }
 
 export interface ChiefSpec {

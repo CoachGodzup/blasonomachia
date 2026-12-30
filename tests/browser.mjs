@@ -23,6 +23,8 @@ const TYPES = {
 };
 let base;
 export const pageUrl = (name, hash = '') => base + name + hash;
+/** A browser language for each language of the game. */
+export const LANGUAGES = ['it-IT', 'en-GB'];
 async function serve() {
   if (!existsSync(join(DIST, 'index.html'))) throw new Error('manca dist/: lancia npm run build');
   const server = createServer(async (req, res) => {

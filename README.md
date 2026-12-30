@@ -71,7 +71,7 @@ DESIGN.md                        # design document
 BALANCE.md                       # balance measurements
 CREDITS.md                       # credits and licences of the assets
 index.html, scudo.html, battle.html  # the three pages: entrance, editor and battle
-src/core/                        # the rules, without graphics: creatures, spells, maps, game, computer player
+src/core/                        # the rules, without graphics: creatures, spells, maps, game, computer player; its words come from src/i18n, which follows the browser's language
 src/menu/, src/editor/, src/battle/  # the code of each page
 src/shared/                      # coats of arms, icons, sounds and saves used by more than one page
 src/i18n/                        # every word of the game: en.json and it.json, and the few functions that fill them in

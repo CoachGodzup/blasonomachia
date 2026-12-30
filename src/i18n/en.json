@@ -83,7 +83,6 @@
   },
   "unitName": "{colour} {name}",
   "natural": "Natural",
-  "health": "{n} health",
   "hexes": {
     "one": "1 hex",
     "other": "{n} hexes"
@@ -162,7 +161,7 @@
       "text": "+10 damage to shooters"
     },
     "spinta": {
-      "name": "Push chief",
+      "name": "Ram chief",
       "text": "+1 push, giants included; 20 damage against the wall"
     },
     "luna": {
@@ -170,7 +169,7 @@
       "text": "attackers recover half the damage"
     },
     "giglio": {
-      "name": "Lily chief",
+      "name": "Fleur-de-lis chief",
       "text": "+1 mana a round"
     }
   },
@@ -195,6 +194,7 @@
   },
   "houses": {
     "player": "House of the Griffin",
+    "classic": "House of the Boar",
     "rivals": [
       "House of the Wolf",
       "House of the Eagle",
@@ -221,7 +221,7 @@
       "temple": "The temple",
       "silver": "Silver",
       "tower": "The tower",
-      "hospitaller": "The hospitaller chief",
+      "hospitaller": "The Hospitaller chief",
       "moon": "The moon chief"
     },
     "heals": "{healer} gives {amount} health back to {who}.",
@@ -298,7 +298,7 @@
       },
       {
         "title": "The colour of the figure",
-        "text": "Every colour changes the creature: red and black hit harder, green and gold last longer, blue runs, silver regenerates. Natural changes nothing."
+        "text": "Every colour changes the creature: red and black hit harder, green and gold last longer, azure runs, silver regenerates. Natural changes nothing."
       },
       {
         "title": "The background is the spell",
@@ -416,7 +416,7 @@
     "silences": "cannot strike back for this round",
     "answers": "strikes back: <b class=\"bad\">−{damage}</b>",
     "recovers": "recovers <b class=\"good\">+{amount}</b>",
-    "attacker": "{unit} attacks ",
+    "attacker": "{unit} attacks",
     "chooseUnit": "Choose which unit to move",
     "steps": "Move {n}",
     "fromThere": {
@@ -503,7 +503,7 @@
     "typeSeed": "type it here",
     "seedHelp": "Every random shield has a seed: type it again to get the same one",
     "redoSeed": "Remake the shield of this seed",
-    "whoToChallenge": "Whom do you challenge?",
+    "whoToChallenge": "Who do you challenge?",
     "vsComputer": "Against the computer",
     "vsComputerNote": "A surprise house",
     "twoPlayers": "Two players",

@@ -86,7 +86,6 @@
   },
   "unitName": "{name} {colour}",
   "natural": "al naturale",
-  "health": "{n} di salute",
   "hexes": {
     "one": "1 esagono",
     "other": "{n} esagoni"
@@ -198,6 +197,7 @@
   },
   "houses": {
     "player": "Casa del Grifone",
+    "classic": "Casa del Cinghiale",
     "rivals": [
       "Casa del Lupo",
       "Casa dell'Aquila",
@@ -419,7 +419,7 @@
     "silences": "non risponde più per questo round",
     "answers": "risponde: <b class=\"bad\">−{damage}</b>",
     "recovers": "recupera <b class=\"good\">+{amount}</b>",
-    "attacker": "{unit} attacca ",
+    "attacker": "{unit} attacca",
     "chooseUnit": "Scegli quale pedina muovere",
     "steps": "Muovi di {n}",
     "fromThere": {

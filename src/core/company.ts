@@ -45,7 +45,7 @@ export const DIFFICULTY: Record<Side, number> = { A: 1, B: 1 };
 
 export function opponentFromSeed(seed: string): Company {
   if (seed === 'classico')
-    return company(T.houses.rivals[4], 'bipartito', [
+    return company(T.houses.classic, 'bipartito', [
       { bg: 'azzurro', animal: 'argento', cre: 'grifone' },
       { bg: 'oro', animal: 'nero', cre: 'cinghiale' }
     ]);
