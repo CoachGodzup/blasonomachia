@@ -1,0 +1,9 @@
+# The secrets of the worker in local development: wrangler dev reads this file, git ignores it
+# (the map is .dev.vars.example, committed; this territory is not).
+#
+# In production the same names go to `wrangler secret put NAME`. Never a literal in a committed
+# file, and never in the `vars` of server/wrangler.jsonc: those are public, they ship with the
+# worker to anyone who asks.
+#
+# Today: nothing. When a secret arrives (phase 2: OAuth or e-mail), it lives here as NAME=value,
+# never committed.

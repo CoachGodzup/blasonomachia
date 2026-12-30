@@ -22,6 +22,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "balance": "node tools/balance.mjs",
+    "segreti": "node tools/segreti.mjs",
     "serve": "wrangler dev",
     "deploy": "wrangler deploy",
     "typecheck:server": "tsc -p server/tsconfig.json"

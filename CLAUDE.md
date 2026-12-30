@@ -8,6 +8,7 @@
 ## Tests
 
 - Before every push: `npm run check` (lint, Prettier, unit tests). The `.githooks/pre-push` hook, installed by `npm install`, runs it by itself.
+- Before every commit: the secrets sweep (always, `tools/segreti.mjs`) and, when there is code in the commit, the security agent (`.opencode/agents/sicurezza.md`) — a `VERDETTO: NO` stops the commit. Without `opencode` on the machine the agent steps aside and says so.
 - Before every pull request: all the tests. `npm run pr` runs them and, if they pass, opens the pull request to `develop`.
 - A new rule or function comes with its unit test, in `tests/unit/`.
 - Test browsers always start muted (`--mute-audio`), even in throwaway scripts.

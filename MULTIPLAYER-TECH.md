@@ -113,6 +113,7 @@ One hub service holds the presence (who has a connection, with a heartbeat), the
 - **Tokens, not links.** The invite code opens the challenge to the first who takes it; playing it takes a hundred-bit token that never travels in the address, so passing the link on after joining gives away nothing. After the join the seat is closed.
 - **Addresses never leave the server.** Players are opaque ids; no IP is shown, kept as a reference, or used as one. Nothing personal is asked: a shield is the whole player.
 - The clock ends abandoned matches; a challenge nobody takes tells its maker and deletes itself; a finished match is kept for a week, for whoever comes back to see it, and then it goes.
+- Every commit passes the security agent (`.opencode/agents/sicurezza.md`) and the secrets sweep (`tools/segreti.mjs`): nothing that looks like a key, a token or a private key gets in, and `.env`/`.dev.vars` never leave the machine. The map of where secrets live is `.env.example`.
 
 What is still open in the beta, on purpose — the first games are between friends, by link:
 

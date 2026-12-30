@@ -1,0 +1,51 @@
+#!/bin/sh
+# Prima di ogni commit: la scopa dei segreti (sempre, senza scappatoie) e poi, se c'è codice
+# in scena, l'agente della sicurezza (.opencode/agents/sicurezza.md): OWASP Top 10 e difetti
+# base, con verdetto. SICUREZZA_SKIP=1 salta l'agente ma non la scopa; SICUREZZA_STRICT=1
+# blocca anche quando opencode manca o non parte. Un falso positivo della scopa si dichiara
+# nel codice: una riga con 'segreto-ok' scusa quella dopo.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+# 1. I segreti non saliscono, ovunque: file vietati e righe sospette della differenza in scena.
+node tools/segreti.mjs --scena || exit 1
+
+# 2. L'agente, sul codice in scena: i documenti e i disegni li guardano gli occhi di chi li scrive.
+staged=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(ts|mjs|js|cjs|html|sh|jsonc|py)$' | grep -vE '^(assets/|dist/|tests/golden/)' || true)
+[ -z "$staged" ] && exit 0
+[ "$SICUREZZA_SKIP" = 1 ] && {
+  echo 'sicurezza: agente saltato (SICUREZZA_SKIP=1)'
+  exit 0
+}
+if ! command -v opencode >/dev/null 2>&1; then
+  echo "sicurezza: opencode manca su questa macchina, l'agente salta (SICUREZZA_STRICT=1 per bloccare)"
+  [ "$SICUREZZA_STRICT" = 1 ] && exit 1
+  exit 0
+fi
+echo "sicurezza: l'agente guarda $(printf '%s\n' "$staged" | wc -l | tr -d ' ') file in scena…"
+# L'agente guarda la scena: la scena non si tocca mentre lui guarda.
+scena_prima=$(git diff --cached | shasum)
+if ! esito=$(opencode run --standalone --auto --archived --agent sicurezza 'Pre-commit security review: review the staged difference of this repository (git diff --cached) following your instructions, then close with the verdict.' 2>&1); then
+  printf '%s\n' "$esito"
+  echo "sicurezza: l'agente non è partito (SICUREZZA_STRICT=1 per bloccare)"
+  [ "$SICUREZZA_STRICT" = 1 ] && exit 1
+  exit 0
+fi
+printf '%s\n' "$esito"
+if [ "$scena_prima" != "$(git diff --cached | shasum)" ]; then
+  echo "sicurezza: la scena è cambiata mentre l'agente guardava. Rimetterla in ordine e riprovare."
+  exit 1
+fi
+# Il verdetto sta nell'ultima riga che lo porta, non in tutto il resoconto: il resoconto cita le
+# regole, e le regole contengono anche l'altro verdetto; e dopo il verdetto può esserci altro testo.
+verdetto=$(printf '%s\n' "$esito" | grep 'VERDETTO' | tail -n 1)
+case "$verdetto" in
+  *VERDETTO:*NO*)
+    echo 'sicurezza: commit fermato. Sistemare i difetti elencati, o dichiarare perché non lo sono.'
+    exit 1
+    ;;
+  *VERDETTO*) ;;
+  *)
+    echo "sicurezza: l'agente non ha chiuso col verdetto (SICUREZZA_STRICT=1 per bloccare)"
+    [ "$SICUREZZA_STRICT" = 1 ] && exit 1
+    ;;
+esac

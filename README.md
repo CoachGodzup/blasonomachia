@@ -53,6 +53,12 @@ node tools/online.mjs                      # a whole match between two fake play
 
 Then open the battle page in two tabs: **Sfida via link** in the menu makes the challenge, and the link opens it for the other player. The clock is a chess clock — 10 minutes each, 15 seconds back per move — reopening the link takes a player back into the match, and **Abbandona la sfida** in the menu ends it. To the world: `npm run deploy`, then the address it prints goes in `src/battle/online.ts`.
 
+## The security agent
+
+Every commit is looked at twice before it exists. First the secrets sweep (`tools/segreti.mjs`, always): it refuses `.env`, `.dev.vars` and `*.pem` outright, and looks for keys, tokens and private keys in the staged difference — by hand, `npm run segreti` sweeps the repository and the built site. Then, if there is code in the commit, the security agent (`.opencode/agents/sicurezza.md`) reviews it: OWASP Top 10 and the basic defects of this stack, ending with `VERDETTO: OK` or `VERDETTO: NO` — a NO stops the commit. It needs `opencode` on the machine; without it, it steps aside and says so (`SICUREZZA_STRICT=1` to be strict, `SICUREZZA_SKIP=1` to skip one review).
+
+Secrets have a map: [`.env.example`](.env.example). The short of it — local development keeps them in `.dev.vars` (the worker) and `.env` with `node --env-file` (the tools); production keeps them in `wrangler secret put`; CI in the repository secrets; and the client has none at all, because everything under `src/` ships to every browser, `VITE_` variables included.
+
 ## Documents
 
 - [`CHANGELOG.md`](CHANGELOG.md) — what went into each version.
@@ -93,9 +99,11 @@ tools/build-ui.py                # prepares frames, buttons and icons from the K
 tools/build-fx.py                # prepares spell animations and sounds from the original packs
 tools/balance.mjs                # measures the balance of creatures, forms, colours, chiefs and spells by simulating games
 tools/online.mjs                 # plays a whole online match over the wire, as a smoke test
+tools/segreti.mjs                # the secrets sweep: nothing that smells of a key gets in
 assets/audio/                    # music (Frank Schröter, CC BY 4.0) and sounds (CC0)
 tests/                           # automated tests (Node + Chrome)
 .opencode/agents/sodacan.md      # recolouring agent
+.opencode/agents/sicurezza.md    # security agent: OWASP Top 10, basic defects, secrets
 .claude/agents/bilanciamento.md  # balancing agent (creatures and spells, with tools/balance.mjs)
 ```
 
