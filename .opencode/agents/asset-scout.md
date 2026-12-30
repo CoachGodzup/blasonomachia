@@ -1,5 +1,6 @@
 ---
 name: asset-scout
+mode: subagent
 description: Finds, checks and selects freely licensed assets (images and sounds) for Blasonomachia, and hands over a folder of candidates with a brief. Use it when the game needs a new drawing, icon, effect or sound. It does not write game code; recolouring heraldic figures is the job of the sodacan agent.
 model: opus
 tools: Read, Write, Bash, Glob, Grep, WebSearch, WebFetch

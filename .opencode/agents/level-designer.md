@@ -1,5 +1,6 @@
 ---
 name: level-designer
+mode: subagent
 description: Designs and reviews the battle maps of Blasonomachia (src/core/map.ts). Use it when a map is added or changed, or when a map plays badly - breaks the rhythm, gives nothing to decide, or lets one side stall.
 tools: Read, Edit, Bash, Glob, Grep
 ---

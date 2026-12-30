@@ -45,7 +45,7 @@ npm run balance    # balance simulator
 - [`DESIGN.md`](DESIGN.md) — rules, creatures, spells, interface and sources of the drawings.
 - [`BALANCE.md`](BALANCE.md) — win rates measured with the simulator.
 - [`CREDITS.md`](CREDITS.md) — authors, sources and **licences of the artwork** (Sodacan-style bestiary: CC BY-SA, CC0, CC BY).
-- [`CLAUDE.md`](CLAUDE.md) — working rules: branches, tests, changelog, language.
+- [`AGENTS.md`](AGENTS.md) — working rules for the coding agents: branches, tests, changelog, language (`CLAUDE.md` is a link to it).
 
 ## Contents
 
@@ -76,9 +76,7 @@ tools/build-fx.py                # prepares spell animations and sounds from the
 tools/balance.mjs                # measures the balance of creatures, forms, colours, chiefs and spells by simulating games
 assets/audio/                    # music (Frank Schröter, CC BY 4.0) and sounds (CC0)
 tests/                           # automated tests (Node + Chrome)
-.opencode/agents/sodacan.md      # recolouring agent
-.claude/agents/bilanciamento.md  # balancing agent (creatures and spells, with tools/balance.mjs)
-.claude/agents/level-designer.md  # map design agent (src/core/map.ts)
+.opencode/agents/                # the agents (balancing, map design, assets); .claude/agents links here
 ```
 
 ## Tests

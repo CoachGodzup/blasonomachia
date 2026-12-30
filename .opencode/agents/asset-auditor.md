@@ -1,5 +1,6 @@
 ---
 name: asset-auditor
+mode: subagent
 description: Checks that the assets of Blasonomachia are consistent - every file used exists and every file present is used, credits and licences cover everything, SVGs are safe, the style holds together. Use it after assets change, after asset-scout or sodacan, and before merging a branch that touches `assets/`. Read only - it reports and does not fix.
 model: opus
 tools: Read, Glob, Grep, Bash
