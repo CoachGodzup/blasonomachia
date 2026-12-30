@@ -85,7 +85,7 @@ function achievementFrame(o: {
 export const defeatSvg = () =>
   achievementFrame({
     label: 'Stemma della sconfitta: uno scheletro d’oro annoiato, su nero',
-    motto: 'Londonderry joy',
+    motto: 'Gaudium Derriense',
     mantle: '<rect width="960" height="1212" fill="#9a9a9e"/>',
     shield: `<rect x="230" y="556" width="504" height="590" fill="${LOOKS.nero.hex}"/><image class="ov-skeleton" href="${skeleton}" x="352" y="612" width="260" height="432"/>`,
     torse: 'nero',
@@ -99,7 +99,7 @@ export const drawSvg = () => {
   const { rosso, azzurro } = LOOKS;
   return achievementFrame({
     label: 'Stemma del pareggio: due mani che si stringono, su rosso e azzurro',
-    motto: 'Pari e patta',
+    motto: 'Aequo Marte',
     mantle: `<rect width="480" height="1212" fill="${rosso.hex}"/><rect x="480" width="480" height="1212" fill="${azzurro.hex}"/>`,
     shield: `<rect x="230" y="556" width="252" height="590" fill="${rosso.hex}"/><rect x="482" y="556" width="252" height="590" fill="${azzurro.hex}"/><image class="ov-hands" href="${hands}" x="212" y="718" width="540" height="213"/>`,
     torse: 'pari',

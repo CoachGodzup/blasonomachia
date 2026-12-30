@@ -437,7 +437,7 @@ test('sconfitta contro il computer: lo scheletro annoiato, dentro lo schermo, e 
       {
         title: 'Sconfitta',
         label: 'Stemma della sconfitta: uno scheletro d’oro annoiato, su nero',
-        motto: 'Londonderry joy',
+        motto: 'Gaudium Derriense',
         skeleton: 1,
         hands: 0,
         crest: ['braccio-bandiera'],
@@ -582,7 +582,7 @@ for (const [how, { round, hp, fire, why }] of Object.entries(DRAWS))
       assert.deepEqual(await result(p), {
         title: 'Pareggio',
         label: 'Stemma del pareggio: due mani che si stringono, su rosso e azzurro',
-        motto: 'Pari e patta',
+        motto: 'Aequo Marte',
         skeleton: 0,
         hands: 1,
         crest: ['piume', 'corona-ducale'],
