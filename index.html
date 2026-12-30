@@ -1,34 +1,35 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="license"
-      content="Bestiario in stile Sodacan (Wikimedia Commons): Ashoppio, Sodacan, LuminousityLotusWiki, Eugenio Hansen OFS, CoachGodzup — CC BY-SA 3.0/4.0, CC0, CC BY 4.0; vedi CREDITS.md"
+      content="Sodacan-style bestiary (Wikimedia Commons): Ashoppio, Sodacan, LuminousityLotusWiki, Eugenio Hansen OFS, CoachGodzup — CC BY-SA 3.0/4.0, CC0, CC BY 4.0; see CREDITS.md"
     />
     <meta
       name="description"
-      content="Gioco tattico a turni gratis nel browser: disegna il tuo scudo araldico, diventa il tuo esercito. Contro il computer o in due, su PC e telefono."
+      content="Free turn-based tactics game in the browser: draw your heraldic shield and it becomes your army. Against the computer or for two, on computers and phones."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://coachgodzup.github.io/blasonomachia/" />
-    <meta property="og:title" content="Blasonomachia: il tuo stemma è il tuo esercito" />
+    <meta property="og:title" content="Blasonomachia: your coat of arms is your army" />
     <meta
       property="og:description"
-      content="Gioco tattico a turni gratis nel browser: disegna il tuo scudo araldico, diventa il tuo esercito. Contro il computer o in due, su PC e telefono."
+      content="Free turn-based tactics game in the browser: draw your heraldic shield and it becomes your army. Against the computer or for two, on computers and phones."
     />
     <meta property="og:image" content="https://coachgodzup.github.io/blasonomachia/social.png" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="640" />
     <meta
       property="og:image:alt"
-      content="Uno scudo araldico con cinghiali e grifoni accanto a un campo di battaglia a esagoni con un lago"
+      content="A heraldic shield with boars and griffins next to a hexagonal battlefield with a lake"
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://coachgodzup.github.io/blasonomachia/" />
     <meta property="og:site_name" content="Blasonomachia" />
-    <meta property="og:locale" content="it_IT" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="it_IT" />
     <meta name="theme-color" content="#2c1734" />
     <link rel="icon" type="image/png" href="/assets/tokens/leone-rosso.png" />
     <script type="application/ld+json">
@@ -37,10 +38,10 @@
         "@type": "VideoGame",
         "name": "Blasonomachia",
         "url": "https://coachgodzup.github.io/blasonomachia/",
-        "description": "Gioco tattico a turni gratis nel browser: disegna il tuo scudo araldico, diventa il tuo esercito. Contro il computer o in due, su PC e telefono.",
+        "description": "Free turn-based tactics game in the browser: draw your heraldic shield and it becomes your army. Against the computer or for two, on computers and phones.",
         "image": "https://coachgodzup.github.io/blasonomachia/social.png",
-        "inLanguage": "it",
-        "genre": ["Strategia a turni", "Tattico"],
+        "inLanguage": ["en", "it"],
+        "genre": ["Turn-based strategy", "Tactics"],
         "gamePlatform": "Web browser",
         "applicationCategory": "Game",
         "operatingSystem": "Any",
@@ -60,37 +61,41 @@
     </script>
     <!-- The mantle is a CSS background: announced here, it arrives with the page. Low screens do not show it. -->
     <link rel="preload" as="image" href="/assets/menu/manto.webp" media="(min-height: 601px)" fetchpriority="high" />
-    <title>Blasonomachia: il tuo stemma è il tuo esercito</title>
+    <title>Blasonomachia: your coat of arms is your army</title>
     <script type="module" src="/src/menu/main.ts"></script>
   </head>
   <body>
     <div class="valance"></div>
     <main class="ingresso">
       <h1><img src="/assets/menu/titolo.svg" alt="Blasonomachia" /></h1>
-      <nav class="manto" aria-label="Menu">
-        <a class="chunk gold" id="goShield" data-ico="scudo" href="scudo.html">Gioca</a>
-        <a class="chunk" id="goBattle" data-ico="attacco" href="battle.html">Battaglia veloce</a>
-        <div class="toggles" role="group" aria-label="Audio">
+      <nav class="manto" aria-label="{menu}">
+        <a class="chunk gold" id="goShield" data-ico="scudo" href="scudo.html">{play}</a>
+        <a class="chunk" id="goBattle" data-ico="attacco" href="battle.html">{quickBattle}</a>
+        <div class="toggles" role="group" aria-label="{audio}">
           <button type="button" class="chunk" data-audio="music">
             <img class="on" src="/assets/kenney/ui/musicOn.png" alt="" /><img
               class="off"
               src="/assets/kenney/ui/musicOff.png"
               alt=""
-            />Musica</button
+            />{music}</button
           ><button type="button" class="chunk" data-audio="sfx">
             <img class="on" src="/assets/kenney/ui/audioOn.png" alt="" /><img
               class="off"
               src="/assets/kenney/ui/audioOff.png"
               alt=""
-            />Suoni
+            />{sounds}
           </button>
         </div>
-        <div class="toggles" role="group" aria-label="Difficoltà">
-          <button type="button" class="chunk" data-diff="facile">Facile</button
-          ><button type="button" class="chunk" data-diff="normale">Normale</button
-          ><button type="button" class="chunk" data-diff="difficile">Difficile</button>
+        <div class="toggles" role="group" aria-label="{difficulty}">
+          <button type="button" class="chunk" data-diff="facile">{easy}</button
+          ><button type="button" class="chunk" data-diff="normale">{normal}</button
+          ><button type="button" class="chunk" data-diff="difficile">{hard}</button>
         </div>
-        <a href="https://github.com/CoachGodzup/blasonomachia/blob/main/CREDITS.md">Crediti</a>
+        <div class="toggles" role="group" aria-label="{language}">
+          <button type="button" class="chunk" data-lang="en" lang="en">English</button
+          ><button type="button" class="chunk" data-lang="it" lang="it">Italiano</button>
+        </div>
+        <a href="https://github.com/CoachGodzup/blasonomachia/blob/main/CREDITS.md">{credits}</a>
       </nav>
     </main>
   </body>

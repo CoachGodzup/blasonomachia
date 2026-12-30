@@ -1,4 +1,5 @@
 /* The coats of arms of the battle: the small shield on the tower and the achievements of the result screen. */
+import { T, fill } from '../i18n/index.ts';
 import { COMP, FORMS } from '../core/company.ts';
 import type { Side, Tincture } from '../core/types.ts';
 import { tokenSvgUrl, tokenUrl } from '../shared/assets.ts';
@@ -84,7 +85,7 @@ function achievementFrame(o: {
 /* Sconfitta contro il computer: di nero, allo scheletro d'oro seduto ad annoiarsi, dallo stemma di Derry */
 export const defeatSvg = () =>
   achievementFrame({
-    label: 'Stemma della sconfitta: uno scheletro d’oro annoiato, su nero',
+    label: T.battle.defeatArms,
     motto: 'Gaudium Derriense',
     mantle: '<rect width="960" height="1212" fill="#9a9a9e"/>',
     shield: `<rect x="230" y="556" width="504" height="590" fill="${LOOKS.nero.hex}"/><image class="ov-skeleton" href="${skeleton}" x="352" y="612" width="260" height="432"/>`,
@@ -98,7 +99,7 @@ export const defeatSvg = () =>
 export const drawSvg = () => {
   const { rosso, azzurro } = LOOKS;
   return achievementFrame({
-    label: 'Stemma del pareggio: due mani che si stringono, su rosso e azzurro',
+    label: T.battle.drawArms,
     motto: 'Aequo Marte',
     mantle: `<rect width="480" height="1212" fill="${rosso.hex}"/><rect x="480" width="480" height="1212" fill="${azzurro.hex}"/>`,
     shield: `<rect x="230" y="556" width="252" height="590" fill="${rosso.hex}"/><rect x="482" y="556" width="252" height="590" fill="${azzurro.hex}"/><image class="ov-hands" href="${hands}" x="212" y="718" width="540" height="213"/>`,
@@ -150,7 +151,7 @@ export function achievementSvg(side: Side): string {
   /* con il capo, campi e figure scendono sotto la fascia (da y 661) */
   const low = (y: number) => (K ? 661 + (y - 556) * 0.82 : y);
   return achievementFrame({
-    label: 'Stemma di ' + nome,
+    label: fill(T.battle.arms, { house: nome }),
     motto: nome,
     mantle: `<rect width="960" height="1212" fill="${LOOKS[fs[0].bg].hex}"/>`,
     torse: fs[0].bg,

@@ -8,6 +8,7 @@
 ## Tests
 
 - Before every push: `npm run check` (lint, Prettier, unit tests). The `.githooks/pre-push` hook, installed by `npm install`, runs it by itself.
+- Before every commit the `.githooks/pre-commit` hook checks that the translations match (`tests/unit/i18n.test.mjs`).
 - Before every pull request: all the tests. `npm run pr` runs them and, if they pass, opens the pull request to `develop`.
 - A new rule or function comes with its unit test, in `tests/unit/`.
 - Test browsers always start muted (`--mute-audio`), even in throwaway scripts.
@@ -20,4 +21,7 @@
 ## Language
 
 - All documents are written in English: every `.md` file, changelog included.
-- The game itself is in Italian for now and will be internationalised later. Until then new game text stays in Italian; documents quote it as it appears in the game, with the English meaning next to it when it helps.
+- The game speaks English, its main language, and Italian. Every word the player sees or hears is in `src/i18n/en.json` and `src/i18n/it.json`, both updated in the same change: never a sentence in the code or in the HTML. Ids in the code and in saved shields stay Italian.
+- What search engines and social networks read (page titles, descriptions, `public/social.png`) is written in English.
+- Documents quote game text in English.
+- In English the tinctures keep their heraldic names, to tell them apart from plain colours: *Or*, *argent*, *gules*, *azure*, *sable*, *vert*. In a unit name the tincture follows the figure (*Lion Or*).

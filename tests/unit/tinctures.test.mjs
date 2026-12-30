@@ -24,9 +24,9 @@ test('a figure in natural colours has no effect', () => {
 });
 
 test('the text says what changes', () => {
-  assert.equal(tintFor('rosso').text, '+10 danni, −10 salute');
-  assert.equal(tintFor('azzurro').text, '+1 passo');
-  assert.equal(tintFor('argento').text, '−1 passo, +10 salute a round');
+  assert.equal(tintFor('rosso').text, '+10 damage, −10 health');
+  assert.equal(tintFor('azzurro').text, '+1 step');
+  assert.equal(tintFor('argento').text, '−1 step, +10 health a round');
 });
 
 test('steps add up colour and chief, never below 1, and the tower stays still', () => {

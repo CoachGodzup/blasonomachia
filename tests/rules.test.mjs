@@ -387,7 +387,7 @@ test('dopo 20 round: vince la torre messa meglio, poi chi ha più salute in camp
   };
   const even = end(() => {});
   assert.equal(even.over, 'draw');
-  assert.equal(even.why, 'Dopo 20 round le due casate sono pari.');
+  assert.equal(even.why, 'After 20 rounds the two houses are even.');
   assert.equal(even.active, null);
   assert.equal(end(tower => (tower.hp -= 10)).over, 'lose', 'la torre conta prima di tutto');
   assert.equal(end((tower, u) => (u.hp -= 10)).over, 'lose');
@@ -409,7 +409,7 @@ test('pareggio se le ultime due pedine, o le due torri, cadono insieme; al vente
     { kind: 'rogo', side: 'A', cells: [[7, 5]], until: 9 }
   );
   lastMove(S, u, 5);
-  assert.deepEqual([S.over, S.why], ['draw', 'Le due casate sono cadute insieme.']);
+  assert.deepEqual([S.over, S.why], ['draw', 'The two houses fell together.']);
 
   const towers = alone();
   for (const s of ['A', 'B']) {
@@ -518,7 +518,7 @@ test('si vince abbattendo la torre, eliminando le pedine, o resistendo meglio qu
   tower.novice = false;
   g.attack(d.u, tower);
   assert.equal(d.S.over, 'win');
-  assert.match(d.S.why, /torre/i);
+  assert.match(d.S.why, /tower/i);
   d = duel('leone', [3, 4], 'leone', [4, 4]);
   for (const x of g.alive('B')) if (x !== d.e) x.hp = 0;
   d.e.hp = 10;
