@@ -1,0 +1,8 @@
+#!/bin/sh
+# Before every commit: the translations must match. It checks what is going to be committed, not the files on disk,
+# so a sentence added to one language and left unstaged in the other does not slip through.
+set -e
+staged=$(mktemp -d)
+trap 'rm -rf "$staged"' EXIT
+git ls-files -z -- package.json src tests/unit/i18n.test.mjs '*.html' | git checkout-index -z --stdin --prefix="$staged/"
+node --test --test-reporter=spec "$staged/tests/unit/i18n.test.mjs"

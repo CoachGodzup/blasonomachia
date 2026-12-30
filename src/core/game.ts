@@ -1,4 +1,5 @@
 /* A game in progress: rounds, moves, attacks and spells. */
+import { T, fill, plural } from '../i18n/index.ts';
 import { CAPO_COSTO } from './chiefs.ts';
 import { COMP, FORMS, PER_FIGURA, capoOf, magie } from './company.ts';
 import { CREATURES, MINIMO } from './creatures.ts';
@@ -72,7 +73,9 @@ export const canAct = (u: Unit | null): boolean => {
 };
 export const ready = (side: Side) => alive(side).filter(canAct);
 export const activeUnit = () => (S.active == null ? null : unitById(S.active));
-export const hearts = (n: number) => `${n} di salute`;
+/* A line of the log that follows from the one above */
+const then = (side: Side, line: string) => on.log(side, '&nbsp;&nbsp;↳ ' + line);
+const team = (side: Side) => (side === 'A' ? 1 : 2);
 
 /** A field of the shield, or the tower. */
 type Recruit = Partial<Omit<Field, 'cre'>> & Pick<Unit, 'cre'>;
@@ -84,7 +87,7 @@ function muster(side: Side, f: Recruit, at: Hex, recruit = false): Unit {
   const M = tower || f.nat ? NO_EFFECT : tintFor(f.animal ?? null) || NO_EFFECT;
   const lama = D.range ? 0 : (K.lama || 0) + (M.lama || 0);
   const cuori = Math.max(MINIMO, D.cuori + (M.salute || 0));
-  const full = Math.max(MINIMO, cuori - (K.text ? CAPO_COSTO : 0)),
+  const full = Math.max(MINIMO, cuori - (!tower && COMP[side].capo ? CAPO_COSTO : 0)),
     hp = full + ((recruit && K.recluta) || 0); // le reclute escono sempre con tutta la salute
   const u: Unit = {
     id: S.units.length + 1,
@@ -148,12 +151,12 @@ export function startRound(n: number): void {
     S.late = true;
     return finish(
       d > 0 ? 'win' : d < 0 ? 'lose' : 'draw',
-      `Dopo ${MAX_ROUNDS} round ${d ? 'ha resistito meglio chi ha vinto' : 'le due casate sono pari'}.`
+      fill(d ? T.log.lastRoundWon : T.log.lastRoundEven, { rounds: MAX_ROUNDS })
     );
   }
   S.round = n;
   S.active = null;
-  on.log('sys', `— Round ${n} —`, 'sep');
+  on.log('sys', fill(T.log.round, { n }), 'sep');
   S.zones = S.zones.filter(z => z.until >= n);
   for (const c of S.map.cells.values())
     if (c.wall === 'voragine' && c.until! < n) {
@@ -181,24 +184,24 @@ export function startRound(n: number): void {
     });
     if (u.tower) u.novice = n === 1; // al primo round le torri sono al riparo
   }
-  if (n === 1) on.log('sys', 'Nel primo round le torri sono al riparo.');
+  if (n === 1) on.log('sys', T.log.towersSafe);
   for (const u of S.units)
     if (u.hp > 0 && burning(u)) {
-      on.log(u.side, `Il fuoco brucia ${label(u)}.`);
+      on.log(u.side, fill(T.log.burns, { who: label(u) }));
       hurt(u, FUOCO, 100);
     }
   if (checkOver()) return;
   for (const u of S.units) {
     const s = !u.tower && u.hp > 0 && siteAt(u.q, u.r);
-    if (s && s.cura) heal(u, s.cura, 'Il tempio');
+    if (s && s.cura) heal(u, s.cura, T.log.healers.temple);
     const regen = u.tid && u.hp > 0 && tintFor(u.tid)?.cura;
-    if (regen) heal(u, regen, "L'argento");
+    if (regen) heal(u, regen, T.log.healers.silver);
   }
   for (const side of ['A', 'B'] as const) {
     const t = towerOf(side);
-    for (const u of alive(side)) if (hexDist(u.q, u.r, t.q, t.r) === 1) heal(u, CURA_TORRE, 'La torre');
+    for (const u of alive(side)) if (hexDist(u.q, u.r, t.q, t.r) === 1) heal(u, CURA_TORRE, T.log.healers.tower);
     const { cura = 0, ogni = RECRUIT_EVERY } = capoOf(side);
-    if (cura) for (const u of alive(side)) heal(u, cura, 'Il capo di ospedaliere');
+    if (cura) for (const u of alive(side)) heal(u, cura, T.log.healers.hospitaller);
     if (n % ogni === 0) recruit(side, n / ogni - 1);
   }
   for (const side of [S.first, sideOf(S.first)]) {
@@ -209,7 +212,7 @@ export function startRound(n: number): void {
       .sort((a, b) => d(a) - d(b) || a.hp - b.hp || a.id - b.id)[0];
     if (!e) continue;
     on.clash(t, e, true);
-    on.log(side, `La <b>torre</b> tira a ${label(e)}.`);
+    on.log(side, fill(T.log.towerShoots, { who: label(e) }));
     hurt(e, C(t).danno, 260);
     if (checkOver()) return;
   }
@@ -224,13 +227,13 @@ function recruit(side: Side, k: number): void {
   const at = neighbors(t.q, t.r)
     .filter(([q, r]) => inBoard(q, r) && !isWall(q, r) && !unitAt(q, r))
     .sort((a, b) => hexDist(...a, foe.q, foe.r) - hexDist(...b, foe.q, foe.r) || a[1] - b[1])[0];
-  if (!at) return on.log(side, 'La torre è circondata: nessuna recluta.');
+  if (!at) return on.log(side, T.log.surrounded);
   const u = muster(side, f, { q: at[0], r: at[1] }, true);
   u.novice = true;
   on.fx(u, 'cura');
-  on.log(side, `Dalla torre esce una recluta: ${label(u)}, ${hearts(u.hp)}. Per questo round è al riparo.`);
+  on.log(side, fill(T.log.recruit, { who: label(u), hp: u.hp }));
 }
-const label = (u: Unit) => `<b>${u.tower ? 'Torre' : CREATURES[u.cre].name} (squadra ${u.side === 'A' ? 1 : 2})</b>`;
+const label = (u: Unit) => fill(T.log.unit, { name: T.creatures[u.cre].name, team: team(u.side) });
 
 function heal(u: Unit, n: number, who: string): void {
   const gain = Math.min(n, u.maxHp - u.hp);
@@ -238,24 +241,21 @@ function heal(u: Unit, n: number, who: string): void {
   u.hp += gain;
   on.float(u, `+${gain}`, 'heal');
   on.fx(u, 'cura');
-  on.log(u.side, `${who} ridà ${hearts(gain)} a ${label(u)}.`);
+  on.log(u.side, fill(T.log.heals, { healer: who, amount: gain, who: label(u) }));
 }
 function hurt(u: Unit, n: number, wait = 0): void {
   if (u.tower && u.novice) return; // né urti né magie
   if (n > 0 && warded(u)) {
     on.float(u, '0', 'ward');
     on.fx(u, 'scudo', wait);
-    on.log(u.side, `&nbsp;&nbsp;↳ ${label(u)} è <b>al riparo nella cupola</b>.`);
+    then(u.side, fill(T.log.sheltered, { who: label(u) }));
     return;
   }
   const loss = Math.min(n, u.hp);
   u.hp -= loss;
   on.float(u, `-${loss}`, 'dmg');
   on.fx(u, u.hp ? 'colpo' : 'ko', wait);
-  on.log(
-    u.side,
-    `&nbsp;&nbsp;↳ ${label(u)} perde ${hearts(loss)}${u.hp ? `, gliene resta ${u.hp}` : ': <b>fuori gioco</b>'}.`
-  );
+  then(u.side, fill(u.hp ? T.log.loses : T.log.dies, { who: label(u), loss, left: u.hp }));
 }
 
 /* ---------- Mosse ---------- */
@@ -451,7 +451,7 @@ export function move(u: Unit, q: number, r: number, d: number): void {
   u.r = r;
   u.moved += d;
   on.step(u);
-  on.log(u.side, `${label(u)} si sposta in <b>${hexLabel(q, r)}</b>.`);
+  on.log(u.side, fill(T.log.moves, { who: label(u), hex: hexLabel(q, r) }));
   if (d > 0) stomp(u);
 }
 /* Il terremoto: una volta per mossa, dove il gigante arriva o dove resta */
@@ -465,17 +465,10 @@ function stomp(u: Unit): void {
     .filter(c => c?.tree);
   if (!foes.length && !trees.length) return;
   u.stomped = true;
-  if (foes.length)
-    on.log(
-      u.side,
-      `&nbsp;&nbsp;↳ <b>Terremoto</b>: ${foes.length === 1 ? label(foes[0]) : `${foes.length} nemici`} ${foes.length === 1 ? 'perde' : 'perdono'} ${hearts(n)}.`
-    );
+  if (foes.length) then(u.side, plural(T.log.quake, foes.length, { who: label(foes[0]), damage: n }));
   if (trees.length) {
     for (const c of trees) fellTree(c);
-    on.log(
-      u.side,
-      `&nbsp;&nbsp;↳ <b>Terremoto</b>: ${trees.length === 1 ? 'un albero viene sradicato' : `${trees.length} alberi vengono sradicati`}.`
-    );
+    then(u.side, plural(T.log.uproots, trees.length));
   }
   for (const e of foes) if (e.hp > 0) hurt(e, n, 160);
   checkOver();
@@ -484,7 +477,7 @@ function stomp(u: Unit): void {
 function root(e: Unit): void {
   e.rooted = true;
   e.rootedRound = S.round + (e.done ? 1 : 0);
-  on.log(e.side, `&nbsp;&nbsp;↳ ${label(e)} <b>resta immobile</b>.`);
+  then(e.side, fill(T.log.rooted, { who: label(e) }));
 }
 /* Chi viene intimorito dal ruggito, se la pedina chiude qui la mossa: deve essersi mossa e non aver colpito */
 export const roarTargets = (u: Unit) =>
@@ -508,19 +501,13 @@ function settle(def: Unit, o: Shove): void {
   if (o.fall) {
     def.hp = 0;
     on.fx(def, 'ko', 260);
-    on.log(def.side, `&nbsp;&nbsp;↳ ${label(def)} cade nel vuoto: <b>fuori gioco</b>.`);
+    then(def.side, fill(T.log.fallsOff, { who: label(def) }));
   } else if (o.drown) {
     def.hp = 0;
     on.fx(def, o.pit ? 'nero' : o.lava ? 'rosso' : 'azzurro', 260);
-    on.log(
-      def.side,
-      `&nbsp;&nbsp;↳ ${label(def)} ${o.pit ? 'cade nella voragine' : o.lava ? 'finisce nella lava' : 'finisce in acqua'}: <b>fuori gioco</b>.`
-    );
+    then(def.side, fill(T.log.sinks[o.pit ? 'chasm' : o.lava ? 'lava' : 'water'], { who: label(def) }));
   } else if (o.rock || o.crash) {
-    on.log(
-      def.side,
-      `&nbsp;&nbsp;↳ <b>Urto</b> contro ${o.edge ? 'il muro' : o.rock ? 'una roccia' : label(o.crash!)}.`
-    );
+    then(def.side, fill(T.log.crash, { into: o.edge ? T.log.wall : o.rock ? T.log.rock : label(o.crash!) }));
     hurt(def, o.bump, 320);
     if (o.crash) hurt(o.crash, URTO, 320);
   }
@@ -530,27 +517,27 @@ export function attack(att: Unit, def: Unit): Outcome {
   const o = outcome(att, def);
   att.attacked = true;
   on.clash(att, def, o.far);
-  on.log(att.side, `${label(att)} ${o.far ? 'tira a' : 'attacca'} ${label(def)}.`);
+  on.log(att.side, fill(o.far ? T.log.shoots : T.log.attacks, { who: label(att), target: label(def) }));
   hurt(def, o.dmg, o.far ? 260 : 120);
   settle(def, o);
   const { fugge } = C(att);
   if (o.near.length) {
-    on.log(att.side, '&nbsp;&nbsp;↳ <b>Scoppio</b>');
+    then(att.side, T.log.burst);
     for (const e of o.near) if (e.hp > 0) hurt(e, o.blast, 320);
   }
   if (o.mute) def.answered = true;
   if (fugge) att.moved = Math.min(att.moved, att.vel - fugge);
   if (o.ret) {
     def.answered = true;
-    on.log(def.side, `&nbsp;&nbsp;↳ <b>Risposta</b> di ${label(def)}.`);
+    then(def.side, fill(T.log.answers, { who: label(def) }));
     hurt(att, o.ret, 420);
   }
-  if (o.heal) heal(att, o.heal, 'Il capo di luna');
+  if (o.heal) heal(att, o.heal, T.log.healers.moon);
   if (o.stun) {
     // se deve ancora muovere perde questa mossa, se no la prossima
     if (def.done) def.stunned = true;
     else Object.assign(def, { done: true, awake: true, idle: 'pietra' });
-    on.log(def.side, `&nbsp;&nbsp;↳ ${label(def)} <b>diventa pietra</b> e perde la mossa.`);
+    then(def.side, fill(T.log.petrified, { who: label(def) }));
   }
   if (C(att).ricarica) att.reload = true;
   checkOver();
@@ -619,6 +606,7 @@ export function cast(u: Unit, bg: Tincture, tgt: SpellTarget, forza = bestStreng
   if (!SPELLS[bg] || !canCast(u, bg, forza)) return null;
   const m = { bg, forza, costo: forza },
     sp = SPELLS[bg],
+    name = T.spells[bg].name,
     i = m.forza - 1,
     side = u.side,
     other = unitAt(tgt.q, tgt.r);
@@ -631,26 +619,25 @@ export function cast(u: Unit, bg: Tincture, tgt: SpellTarget, forza = bestStreng
   const cells = spellCells(bg, m.forza, tgt),
     foes = alive(sideOf(side)).concat(towerOf(sideOf(side))),
     inside = (list: Unit[]) => list.filter(e => e.hp > 0 && cells.some(([q, r]) => q === e.q && r === e.r));
-  on.log(side, `${label(u)} lancia <b>${sp.name}</b>, forza ${m.forza}.`);
-  on.banner(sp.name, bg);
+  on.log(side, fill(T.log.casts, { who: label(u), spell: name, strength: m.forza }));
+  on.banner(name, bg);
   cells.forEach(([q, r], k) => on.fx({ q, r }, sp.fx, k * 40, k > 0));
   if (bg === 'oro') S.zones.push({ kind: 'cupola', side, cells, until: S.round + SPELLS.oro.dura[i] });
   else if (bg === 'argento') {
     const { cura, vicini } = SPELLS.argento,
       mate = other!;
-    heal(mate, cura[i], sp.name);
-    for (const v of inside(alive(side))) if (v !== mate && vicini[i]) heal(v, vicini[i], sp.name);
+    heal(mate, cura[i], name);
+    for (const v of inside(alive(side))) if (v !== mate && vicini[i]) heal(v, vicini[i], name);
     if (m.forza === 3 && isStone(mate)) {
       mate.stunned = false;
       if (mate.idle === 'pietra') Object.assign(mate, { idle: '', done: false, awake: false });
-      on.log(side, `&nbsp;&nbsp;↳ ${label(mate)} <b>torna di carne</b>.`);
+      then(side, fill(T.log.flesh, { who: label(mate) }));
     }
   } else if (bg === 'rosso') {
     S.zones.push({ kind: 'rogo', side, cells, until: S.round + SPELLS.rosso.brucia[i] });
     let burned = 0;
     for (const [q, r] of cells) if (fellTree(S.map.cells.get(key(q, r)))) burned++;
-    if (burned)
-      on.log(side, `&nbsp;&nbsp;↳ <b>Rogo</b>: ${burned === 1 ? 'un albero brucia' : `${burned} alberi bruciano`}.`);
+    if (burned) then(side, plural(T.log.blaze, burned));
     for (const e of inside(foes)) hurt(e, SPELLS.rosso.danno[i], 250);
   } else if (bg === 'azzurro') {
     const { spinta, danno } = SPELLS.azzurro,
@@ -701,7 +688,7 @@ export function endMove(u: Unit): void {
   if (S.over) return;
   const cowed = u.hp > 0 ? roarTargets(u).filter(e => !warded(e)) : [];
   if (cowed.length) {
-    on.log(u.side, `${label(u)} <b>ruggisce</b>.`);
+    on.log(u.side, fill(T.log.roars, { who: label(u) }));
     on.fx(u, 'ruggito');
     cowed.forEach(root);
   }
@@ -713,7 +700,7 @@ export function endMove(u: Unit): void {
     if (a) heal(a, cura, label(u));
   }
   if (u.hp > 0 && !u.tower && burning(u)) {
-    on.log(u.side, `Il fuoco brucia ${label(u)}.`);
+    on.log(u.side, fill(T.log.burns, { who: label(u) }));
     hurt(u, FUOCO, 100);
     if (checkOver()) return;
   }
@@ -726,11 +713,7 @@ function finish(over: Result, why: string): void {
   S.over = over;
   S.why = why;
   S.active = null;
-  on.log(
-    'sys',
-    `<b>${over === 'draw' ? 'Pareggio' : 'Vince ' + (over === 'win' ? 'la squadra 1' : 'la squadra 2')}.</b> ${why}`,
-    'sep'
-  );
+  on.log('sys', fill(over === 'draw' ? T.log.draw : T.log.wins, { team: over === 'win' ? 1 : 2, why }), 'sep');
 }
 function checkOver(): boolean {
   if (S.over) return true;
@@ -742,10 +725,10 @@ function checkOver(): boolean {
   finish(
     a && b ? 'draw' : a ? 'lose' : 'win',
     a && b
-      ? 'Le due casate sono cadute insieme.'
+      ? T.log.bothFell
       : towerOf(a ? 'A' : 'B').hp
-        ? `Le pedine della squadra ${n} sono state eliminate.`
-        : `La torre della squadra ${n} è caduta.`
+        ? fill(T.log.unitsGone, { team: n })
+        : fill(T.log.towerFell, { team: n })
   );
   return true;
 }

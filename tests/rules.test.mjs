@@ -464,7 +464,7 @@ test('si vince abbattendo la torre, eliminando le pedine, o resistendo meglio qu
   tower.novice = false;
   g.attack(d.u, tower);
   assert.equal(d.S.over, 'win');
-  assert.match(d.S.why, /torre/i);
+  assert.match(d.S.why, /tower/i);
   d = duel('leone', [3, 4], 'leone', [4, 4]);
   for (const x of g.alive('B')) if (x !== d.e) x.hp = 0;
   d.e.hp = 10;

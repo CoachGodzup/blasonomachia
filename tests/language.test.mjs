@@ -1,0 +1,101 @@
+/* The game in English, the main language, and the choice of the language. */
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { launch, pageUrl } from './browser.mjs';
+
+let chrome;
+before(async () => {
+  chrome = await launch();
+});
+after(() => chrome.close());
+
+/* Words that would betray an untranslated sentence */
+const ITALIAN =
+  /\b(di|il|la|le|gli|un|una|con|che|per|nel|della|squadra|salute|danni|scudo|mossa|pedin\w|torre|casa|seme|forza|passi|tocca|perde|chiudi|capo|muro|campo)\b/i;
+/** Everything written or read aloud on the page. */
+const read = async p => {
+  await p.settle();
+  return p.eval(() =>
+    [
+      document.title,
+      document.body.innerText,
+      ...[...document.querySelectorAll('[aria-label],[title],[placeholder]')].flatMap(el =>
+        ['aria-label', 'title', 'placeholder'].map(a => el.getAttribute(a) || '')
+      ),
+      ...[...document.querySelectorAll('svg text, svg title')].map(el => el.textContent)
+    ].join('\n')
+  );
+};
+const english = async (p, where) => {
+  const found = (await read(p)).split('\n').filter(line => ITALIAN.test(line) || line.includes('{'));
+  assert.deepEqual(found, [], where);
+};
+const click = (p, selector) =>
+  p.eval(s => document.querySelector(s).dispatchEvent(new MouseEvent('click', { bubbles: true })), selector);
+
+test('a browser in another language gets the editor in English', async () => {
+  const p = await chrome.newPage({ lang: 'fr-FR' });
+  await p.goto(pageUrl('scudo.html'));
+  assert.equal(await p.eval(() => document.documentElement.lang), 'en');
+  for (let i = 0; i < 4; i++) {
+    await english(p, 'tutorial ' + i);
+    await click(p, '#tut .go');
+  }
+  await click(p, '.field[data-i="0"]');
+  await english(p, 'field');
+  await click(p, '.chief');
+  await english(p, 'chiefs');
+  await click(p, '[data-key="k:croce"]');
+  await click(p, '#btnPlay');
+  await english(p, 'opponent');
+  assert.deepEqual(p.errors, []);
+  await p.close();
+});
+
+test('an English browser gets the battle in English, log included', async () => {
+  const p = await chrome.newPage({ lang: 'en-GB', speed: 100 });
+  await p.goto(pageUrl('battle.html', '#seed=classico'));
+  await english(p, 'start');
+  await p.eval(() => {
+    const G = window.blasonomachia.rules;
+    document.querySelector(`[data-chip="${G.alive(G.S.turn).find(G.canAct).id}"]`).click();
+  });
+  await english(p, 'unit chosen');
+  // the computer moves both sides to the end of the game
+  await p.eval(() => {
+    const G = window.blasonomachia.rules;
+    G.S.active = null;
+    for (let n = 0; !G.S.over && n < 2000; n++) {
+      const { u, dest, target, spell } = G.plan(G.S.turn);
+      G.select(u);
+      if (dest.d) G.move(u, dest.q, dest.r, dest.d);
+      if (G.S.over) break;
+      if (spell) G.cast(u, spell.bg, spell.tgt, spell.forza);
+      else {
+        const foe = target && target.hp > 0 ? target : G.targetsOf(u)[0];
+        if (foe) G.attack(u, foe);
+      }
+      if (!G.S.over) G.endMove(u);
+    }
+  });
+  await p.key('1'); // picks a spell: the page draws again
+  await p.waitFor(() => document.querySelector('.ov-card'));
+  await english(p, 'end of the game');
+  assert.deepEqual(p.errors, []);
+  await p.close();
+});
+
+test('the language chosen on the title page stays, on the other pages too', async () => {
+  const p = await chrome.newPage();
+  await p.goto(pageUrl('index.html'));
+  assert.equal(await p.eval(() => document.getElementById('goShield').textContent), 'Gioca');
+  const reloaded = p.nextLoad();
+  await p.click('[data-lang="en"]');
+  await reloaded;
+  assert.equal(await p.eval(() => document.getElementById('goShield').textContent), 'Play');
+  await english(p, 'title page');
+  await p.goto(pageUrl('scudo.html'));
+  assert.equal(await p.eval(() => document.getElementById('btnPlay').textContent), 'Play');
+  assert.deepEqual(p.errors, []);
+  await p.close();
+});

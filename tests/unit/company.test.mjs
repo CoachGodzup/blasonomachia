@@ -36,7 +36,7 @@ test('a company without a chief has no chief bonus', () => {
 test('a seed always gives the same opponent, and "classico" never changes', () => {
   for (const seed of SEEDS.slice(0, 20)) assert.deepEqual(g.opponentFromSeed(seed), g.opponentFromSeed(seed));
   const classic = g.opponentFromSeed('classico');
-  assert.equal(classic.name, 'Casa del Cinghiale');
+  assert.equal(classic.name, 'House of the Boar');
   assert.deepEqual(
     classic.fields.map(f => f.cre),
     ['grifone', 'cinghiale']
