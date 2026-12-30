@@ -1,8 +1,17 @@
 # Changelog
 
-What went into each version, newest first. The game text is in Italian for now, so names in the game are given in Italian where it helps.
+What went into each version, newest first. Up to 0.10.0 the game was in Italian only, so the names of that time are given in Italian where it helps.
 
 ## Unreleased
+
+### Added
+
+- **English**, now the main language of the game: a browser set to Italian still gets Italian, every other one gets English. The title page has the two buttons to choose, and the choice stays.
+- The page titles, the descriptions for search engines and the social preview are in English.
+
+### Fixed
+
+- In the maps with a wall around them, the first line of the log showed `${G.URTO}` instead of the damage.
 
 ## 0.10.0 — 2026-12-29
 

@@ -1,4 +1,5 @@
 /* The heraldic tinctures: what the colour of a figure does. */
+import { T, fill, plural } from '../i18n/index.ts';
 import type { ChiefSpec, Tincture, TinctureEffect } from './types.ts';
 
 export const TINTS: Tincture[] = ['oro', 'argento', 'rosso', 'azzurro', 'nero', 'verde'];
@@ -16,10 +17,10 @@ const signed = (n: number) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
 const tintText = (M: TinctureEffect): string => {
   const p: string[] = [],
     danni = (M.danno || 0) + (M.lama || 0);
-  if (danni) p.push(`${signed(danni)} danni`);
-  if (M.salute) p.push(`${signed(M.salute)} salute`);
-  if (M.vel) p.push(`${signed(M.vel)} ${Math.abs(M.vel) === 1 ? 'passo' : 'passi'}`);
-  if (M.cura) p.push(`${signed(M.cura)} salute a round`);
+  if (danni) p.push(fill(T.effects.damage, { value: signed(danni) }));
+  if (M.salute) p.push(fill(T.effects.health, { value: signed(M.salute) }));
+  if (M.vel) p.push(plural(T.effects.steps, Math.abs(M.vel), { value: signed(M.vel) }));
+  if (M.cura) p.push(fill(T.effects.healthPerRound, { value: signed(M.cura) }));
   return p.join(', ');
 };
 export const tintFor = (tint: Tincture | null): (TinctureEffect & { text: string }) | null =>

@@ -39,12 +39,10 @@ export interface Step extends Hex {
 }
 
 export interface CreatureSpec {
-  name: string;
   ruolo: Role;
   cuori: number;
   danno: number;
   vel: number;
-  abil: string;
   /** Damage of a shooter against an adjacent enemy. */
   vicino?: number;
   range?: number;
@@ -67,11 +65,9 @@ export interface CreatureSpec {
   pietrifica?: boolean;
   ricarica?: boolean;
   /** The Italian name is feminine. */
-  fem?: boolean;
 }
 
 export interface ChiefSpec {
-  text: string;
   lama?: number;
   passi?: number;
   cura?: number;
@@ -99,12 +95,10 @@ export interface TinctureEffect {
 export type SpellKind = 'zona' | 'amico' | 'nemico' | 'linea';
 /** Every list has three values, for strength 1, 2 and 3. */
 export interface SpellSpec {
-  name: string;
   kind: SpellKind;
   fx: FxKind;
   /** Defensive spell. */
   dif?: boolean;
-  text(strength: number): string;
   /** Hexes around the target, damage, healing... each spell uses its own. */
   raggio?: number[];
   dura?: number[];
@@ -149,6 +143,7 @@ export type Terrain = 'verde' | 'terra' | 'rosso' | 'pietra' | 'nero' | 'bianco'
 export type Wall = 'roccia' | 'acqua' | 'voragine';
 export type SiteId = 'tempio' | 'vedetta';
 export type Edge = 'vuoto' | 'muro';
+export type MapId = 'rocche' | 'cava' | 'lande' | 'laghi' | 'lago' | 'ossidiana' | 'neve';
 export interface MapCell extends Hex {
   tile: Terrain;
   wall?: Wall | null;

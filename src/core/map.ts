@@ -1,7 +1,8 @@
 /* Maps: every seed draws half a board, the other half is the same turned by 180°. */
 import { COLS, ROWS, hexDist, inBoard, key, neighbors } from './hex.ts';
 import { hashSeed, mulberry32 } from './random.ts';
-import type { Edge, GameMap, MapCell, Pair, SiteId, Terrain, Wall } from './types.ts';
+import { T } from '../i18n/index.ts';
+import type { Edge, GameMap, MapCell, MapId, Pair, SiteId, Terrain, Wall } from './types.ts';
 
 /* ---------- Mappe ----------
    Ogni seed ha la sua mappa. Si disegna metà plancia e l'altra metà è la stessa girata di 180°, così nessuno è avvantaggiato.
@@ -9,7 +10,6 @@ import type { Edge, GameMap, MapCell, Pair, SiteId, Terrain, Wall } from './type
    Rocce e acqua fermano chi cammina e nessuno ci si ferma sopra; chi vola le scavalca. Le rocce fermano anche i tiri, l'acqua no.
    Il tipo di terreno è solo estetico, tranne i liquidi: la lava ferma, affoga e si scavalca come l'acqua (stesso muro). */
 interface MapSpec {
-  name: string;
   base: Terrain;
   zone: Terrain | null;
   rocks: Pair;
@@ -30,11 +30,10 @@ export const TERRAIN: Record<Terrain, string> = {
   acqua: '#5B8FB5',
   lava: '#E2641E'
 };
-const MAPS: Record<string, MapSpec> = {
-  rocche: { name: 'Passo delle Rocche', base: 'verde', zone: null, rocks: [4, 6], edge: 'vuoto' },
-  cava: { name: 'Cava di Pietra', base: 'verde', zone: 'pietra', rocks: [4, 6], edge: 'muro' },
+const MAPS: Record<MapId, MapSpec> = {
+  rocche: { base: 'verde', zone: null, rocks: [4, 6], edge: 'vuoto' },
+  cava: { base: 'verde', zone: 'pietra', rocks: [4, 6], edge: 'muro' },
   lande: {
-    name: 'Lande Rosse',
     base: 'rosso',
     zone: 'pietra',
     rocks: [3, 4],
@@ -42,10 +41,10 @@ const MAPS: Record<string, MapSpec> = {
     liquid: 'lava',
     edge: 'muro'
   },
-  laghi: { name: 'Laghi Gemelli', base: 'verde', zone: null, rocks: [3, 4], lake: [4, 6], edge: 'vuoto' },
-  lago: { name: "Lago dell'Isola", base: 'verde', zone: null, rocks: [2, 3], isle: true, edge: 'vuoto' },
-  ossidiana: { name: "Gola d'Ossidiana", base: 'nero', zone: 'pietra', rocks: [4, 6], edge: 'muro' },
-  neve: { name: 'Piana di Neve', base: 'bianco', zone: null, rocks: [3, 4], edge: 'vuoto' }
+  laghi: { base: 'verde', zone: null, rocks: [3, 4], lake: [4, 6], edge: 'vuoto' },
+  lago: { base: 'verde', zone: null, rocks: [2, 3], isle: true, edge: 'vuoto' },
+  ossidiana: { base: 'nero', zone: 'pietra', rocks: [4, 6], edge: 'muro' },
+  neve: { base: 'bianco', zone: null, rocks: [3, 4], edge: 'vuoto' }
 };
 /* L'isola del lago (riga centrale) e, per la sola metà alta, l'acqua che la circonda: l'altra metà è speculare */
 export const ISLE: Pair[] = [
@@ -62,9 +61,9 @@ const MOAT: Pair[] = [
 ];
 const twin = (q: number, r: number): Pair => [COLS - 1 - (r & 1) - q, ROWS - 1 - r];
 /* Bonus delle caselle (SITE) e dove stanno nella mappa 'classico' */
-export const SITE: Record<SiteId, { name: string; text: string; cura?: number; mira?: number }> = {
-  tempio: { name: 'Tempio', cura: 20, text: 'chi ci sta a inizio round recupera 20 di salute' },
-  vedetta: { name: 'Torre di guardia', mira: 10, text: 'chi tira da qui fa +10 danni' }
+export const SITE: Record<SiteId, { cura?: number; mira?: number }> = {
+  tempio: { cura: 20 },
+  vedetta: { mira: 10 }
 };
 const SITES: [SiteId, number, number][] = [
   ['tempio', 2, 1],
@@ -85,7 +84,7 @@ export function makeMap(seed: string): GameMap {
   const rnd = mulberry32(hashSeed('mappa:' + seed)),
     int = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1)),
     of = <T>(a: T[]): T => a[int(0, a.length - 1)];
-  const type = seed === 'classico' ? 'rocche' : of(Object.keys(MAPS)),
+  const type = seed === 'classico' ? 'rocche' : of(Object.keys(MAPS) as MapId[]),
     M = MAPS[type],
     [cq, cr] = [4, 4];
   const open = (q: number, r: number) => inBoard(q, r) && q >= 2 && twin(q, r)[0] >= 2; // fuori dagli schieramenti
@@ -261,6 +260,6 @@ export function makeMap(seed: string): GameMap {
                               ? 'sassi'
                               : '';
     }
-    return { type, name: M.name, edge: M.edge, cells };
+    return { type, name: T.maps[type], edge: M.edge, cells };
   }
 }

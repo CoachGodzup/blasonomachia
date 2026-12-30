@@ -1,46 +1,47 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="license"
-      content="Bestiario in stile Sodacan (Wikimedia Commons, CC BY-SA 3.0/4.0, CC0, CC BY 4.0); scenografia ed effetti Kenney (CC0); vedi CREDITS.md"
+      content="Sodacan-style bestiary (Wikimedia Commons, CC BY-SA 3.0/4.0, CC0, CC BY 4.0); Kenney scenery and effects (CC0); see CREDITS.md"
     />
     <meta
       name="description"
-      content="Schieramento, spinte, magie e torri: la battaglia a turni su esagoni fra due casate araldiche, contro il computer o in due sullo stesso schermo."
+      content="Deployment, pushes, spells and towers: turn-based battle on hexagons between two heraldic houses, against the computer or for two on the same screen."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://coachgodzup.github.io/blasonomachia/battle.html" />
-    <meta property="og:title" content="Battaglia a esagoni: Blasonomachia" />
+    <meta property="og:title" content="Hex battle: Blasonomachia" />
     <meta
       property="og:description"
-      content="Schieramento, spinte, magie e torri: la battaglia a turni su esagoni fra due casate araldiche, contro il computer o in due sullo stesso schermo."
+      content="Deployment, pushes, spells and towers: turn-based battle on hexagons between two heraldic houses, against the computer or for two on the same screen."
     />
     <meta property="og:image" content="https://coachgodzup.github.io/blasonomachia/social.png" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="640" />
     <meta
       property="og:image:alt"
-      content="Uno scudo araldico con cinghiali e grifoni accanto a un campo di battaglia a esagoni con un lago"
+      content="A heraldic shield with boars and griffins next to a hexagonal battlefield with a lake"
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://coachgodzup.github.io/blasonomachia/battle.html" />
     <meta property="og:site_name" content="Blasonomachia" />
-    <meta property="og:locale" content="it_IT" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="it_IT" />
     <meta name="theme-color" content="#2c1734" />
     <link rel="icon" type="image/png" href="/assets/tokens/leone-rosso.png" />
-    <title>Battaglia a esagoni: Blasonomachia</title>
+    <title>Hex battle: Blasonomachia</title>
     <script type="module" src="/src/battle/main.ts"></script>
   </head>
   <body>
     <div class="valance"></div>
     <main class="scene">
-      <h1 class="sr">Schermaglia</h1>
+      <h1 class="sr">{skirmish}</h1>
       <header class="top">
         <div class="side a">
-          <span class="team-num" role="img" aria-label="Squadra 1">1</span>
+          <span class="team-num" role="img" aria-label="{team1}">1</span>
           <div class="side-txt">
             <div class="house" id="houseA"></div>
             <div class="rival" id="ownMagic"></div>
@@ -50,13 +51,12 @@
         <div class="mid">
           <div class="turns">
             <span class="round" id="roundLabel"></span>
-            <ol class="queue" id="initiative" aria-label="Ordine dei turni"></ol>
+            <ol class="queue" id="initiative" aria-label="{turnOrder}"></ol>
           </div>
           <div class="balance" id="balanceBar"></div>
         </div>
         <div class="side b">
-          <span class="insegna" id="capoB"></span
-          ><span class="team-num team-2" role="img" aria-label="Squadra 2">2</span>
+          <span class="insegna" id="capoB"></span><span class="team-num team-2" role="img" aria-label="{team2}">2</span>
           <div class="side-txt">
             <div class="house" id="houseB"></div>
             <div class="rival" id="rivalMagic"></div>
@@ -67,23 +67,16 @@
       <section class="board-wrap">
         <div id="banner" aria-hidden="true"></div>
         <!-- viewBox: the same as camera.ts, so the board has its place before the script draws it -->
-        <svg
-          id="board"
-          viewBox="14.0 12.0 893.0 557.0"
-          role="img"
-          aria-label="Plancia di gioco esagonale, 9 colonne per 9 righe"
-        ></svg>
-        <div class="zoom" role="group" aria-label="Zoom della plancia">
-          <button type="button" class="chunk" id="zoomIn" aria-label="Ingrandisci" title="Ingrandisci (+ o rotellina)">
-            +
-          </button>
-          <button type="button" class="chunk" id="zoomOut" aria-label="Riduci" title="Riduci (−)">−</button>
+        <svg id="board" viewBox="14.0 12.0 893.0 557.0" role="img" aria-label="{board}"></svg>
+        <div class="zoom" role="group" aria-label="{zoom}">
+          <button type="button" class="chunk" id="zoomIn" aria-label="{zoomIn}" title="{zoomInHelp}">+</button>
+          <button type="button" class="chunk" id="zoomOut" aria-label="{zoomOut}" title="{zoomOutHelp}">−</button>
           <button
             type="button"
             class="chunk"
             id="zoomFit"
-            aria-label="Mostra tutta la plancia"
-            title="Tutta la plancia (0)"
+            aria-label="{zoomFit}"
+            title="{zoomFitHelp}"
             data-ico="plancia"
           ></button>
         </div>
@@ -96,53 +89,47 @@
         <div class="card unit-card" id="unitCard"></div>
         <div class="card abil" id="abil"></div>
         <div class="side-btns">
-          <button
-            type="button"
-            class="chunk gold"
-            id="btnWait"
-            data-ico="attendi"
-            title="Finisci la mossa di questa pedina (Spazio)"
-          >
-            Fine mossa
+          <button type="button" class="chunk gold" id="btnWait" data-ico="attendi" title="{endMoveHelp}">
+            {endMove}
           </button>
-          <button type="button" class="chunk" popovertarget="logPanel" data-ico="registro">Registro</button>
-          <button type="button" class="chunk" popovertarget="menu" data-ico="menu">Menu</button>
+          <button type="button" class="chunk" popovertarget="logPanel" data-ico="registro">{log}</button>
+          <button type="button" class="chunk" popovertarget="menu" data-ico="menu">{menu}</button>
         </div>
       </section>
     </main>
 
-    <aside class="cornice" id="logPanel" popover="manual" aria-label="Registro degli eventi">
-      <h2 class="titolo">Registro</h2>
+    <aside class="cornice" id="logPanel" popover="manual" aria-label="{logLabel}">
+      <h2 class="titolo">{log}</h2>
       <div class="log-list" id="logList"></div>
     </aside>
-    <nav id="menu" class="manto" popover aria-label="Menu">
-      <button type="button" class="chunk gold" popovertarget="menu" popovertargetaction="hide">Continua</button>
-      <button type="button" class="chunk" id="btnNew" data-ico="attacco">Nuova battaglia</button>
-      <button type="button" class="chunk" id="btnRematch" data-ico="ancora">Stesso avversario</button>
-      <a class="chunk" id="btnEdit" data-ico="scudo" href="index.html">Modifica scudo</a>
-      <div class="toggles" role="group" aria-label="Audio">
+    <nav id="menu" class="manto" popover aria-label="{menu}">
+      <button type="button" class="chunk gold" popovertarget="menu" popovertargetaction="hide">{resume}</button>
+      <button type="button" class="chunk" id="btnNew" data-ico="attacco">{newBattle}</button>
+      <button type="button" class="chunk" id="btnRematch" data-ico="ancora">{sameOpponent}</button>
+      <a class="chunk" id="btnEdit" data-ico="scudo" href="index.html">{editShield}</a>
+      <div class="toggles" role="group" aria-label="{audio}">
         <button type="button" class="chunk" data-audio="music">
           <img class="on" src="/assets/kenney/ui/musicOn.png" alt="" /><img
             class="off"
             src="/assets/kenney/ui/musicOff.png"
             alt=""
-          />Musica</button
+          />{music}</button
         ><button type="button" class="chunk" data-audio="sfx">
           <img class="on" src="/assets/kenney/ui/audioOn.png" alt="" /><img
             class="off"
             src="/assets/kenney/ui/audioOff.png"
             alt=""
-          />Suoni
+          />{sounds}
         </button>
       </div>
-      <div class="toggles" role="group" aria-label="Difficoltà">
-        <button type="button" class="chunk" data-diff="facile">Facile</button
-        ><button type="button" class="chunk" data-diff="normale">Normale</button
-        ><button type="button" class="chunk" data-diff="difficile">Difficile</button>
+      <div class="toggles" role="group" aria-label="{difficulty}">
+        <button type="button" class="chunk" data-diff="facile">{easy}</button
+        ><button type="button" class="chunk" data-diff="normale">{normal}</button
+        ><button type="button" class="chunk" data-diff="difficile">{hard}</button>
       </div>
       <p id="seedLine"></p>
-      <a href="https://github.com/CoachGodzup/blasonomachia/blob/main/CREDITS.md">Crediti</a>
-      <a href="index.html">Torna all'ingresso</a>
+      <a href="https://github.com/CoachGodzup/blasonomachia/blob/main/CREDITS.md">{credits}</a>
+      <a href="index.html">{toEntrance}</a>
     </nav>
   </body>
 </html>

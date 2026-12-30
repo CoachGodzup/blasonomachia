@@ -1,4 +1,5 @@
 /* The coats of arms of the battle: the small shield on the tower and the winner's achievement. */
+import { T, fill } from '../i18n/index.ts';
 import { COMP, FORMS } from '../core/company.ts';
 import type { Side } from '../core/types.ts';
 import { tokenSvgUrl, tokenUrl } from '../shared/assets.ts';
@@ -80,7 +81,7 @@ export function achievementSvg(side: Side): string {
   const cut = { 1: '', 2: 'M482 556 V1138', 4: 'M482 556 V1138 M230 795 H734' }[count];
   /* con il capo, campi e figure scendono sotto la fascia (da y 661) */
   const low = (y: number) => (K ? 661 + (y - 556) * 0.82 : y);
-  return `<svg class="ov-arms" viewBox="0 165 960 1095" role="img" aria-label="Stemma di ${esc(COMP[side].name)}">
+  return `<svg class="ov-arms" viewBox="0 165 960 1095" role="img" aria-label="${fill(T.battle.arms, { house: esc(COMP[side].name) })}">
     <defs><clipPath id="ovShield"><path d="${shield}"/></clipPath><clipPath id="ovHelm"><path d="M380 520 H585 L546 552 Q520 566 481 602 Q442 566 418 552 Z"/></clipPath><clipPath id="ovResto"><path d="M0 0 H350 V320 H605 V0 H960 V1112 H0 Z"/></clipPath></defs><g clip-path="url(#ovResto)">${img}
     <defs><mask id="ovMantle" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="1212"><image href="${mantling}" width="960" height="1212"/></mask></defs>
     <rect width="960" height="1212" fill="${tint}" mask="url(#ovMantle)"/></g>

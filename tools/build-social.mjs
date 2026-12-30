@@ -1,8 +1,10 @@
 /* Disegna l'anteprima per i social, public/social.png (1280×640): lo scudo, la scritta della pagina d'ingresso e una battaglia.
+   In inglese, la lingua principale.
    Scudo e plancia sono quelli veri del gioco, presi dal sito costruito. Uso: npx vite build && node tools/build-social.mjs */
 import { readFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { launch, pageUrl } from '../tests/browser.mjs';
+import en from '../src/i18n/en.json' with { type: 'json' };
 
 const path = p => fileURLToPath(new URL('../' + p, import.meta.url));
 const pack = o => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -41,9 +43,13 @@ const SCENE = {
 };
 const BOARD = path('dist/_social-board.png');
 
+// the second half of the title of the entrance: «Your coat of arms is your army»
+const motto = en.page.menuTitle.split(': ')[1];
+const tagline = motto[0].toUpperCase() + motto.slice(1);
+
 const chrome = await launch();
 try {
-  const battle = await chrome.newPage({ width: 1440, height: 900 });
+  const battle = await chrome.newPage({ width: 1440, height: 900, lang: 'en-GB' });
   // in due (due=1): il computer non muove mentre si prepara la scena
   await battle.goto(pageUrl('battle.html', `#stemma=${ours}&stemma2=${theirs}&seed=lago2&due=1`));
   await battle.key('Escape');
@@ -75,13 +81,13 @@ try {
   const ground = await menu.eval(() => getComputedStyle(document.body).background);
   await menu.close();
 
-  const card = await chrome.newPage({ width: 1280, height: 640 });
+  const card = await chrome.newPage({ width: 1280, height: 640, lang: 'en-GB' });
   await card.goto(pageUrl('scudo.html', `#stemma=${ours}`));
   await card.key('Escape');
   await new Promise(r => setTimeout(r, 800));
   const title = 'data:image/svg+xml;base64,' + readFileSync(path('assets/menu/titolo.svg')).toString('base64');
   await card.eval(
-    async (title, b, ground) => {
+    async (title, b, ground, tagline, addChief) => {
       const k = Math.min(680 / b.w, 370 / b.h),
         box = document.createElement('div');
       box.innerHTML = `<style>
@@ -95,14 +101,14 @@ try {
         .social .field-of-battle img { position: absolute; max-width: none; width: ${1440 * k}px; left: ${-b.x * k}px; top: ${-b.y * k}px; }
       </style>
       <img class="title" src="${title}" alt="">
-      <p>Il tuo stemma è il tuo esercito</p>
+      <p>${tagline}</p>
       <div class="field-of-battle"><img src="_social-board.png" alt=""></div>`;
       box.className = 'social';
       box.style.background = ground;
       const shield = document.getElementById('shield');
       // fuori la targhetta che invita ad aggiungere il capo
       [...shield.querySelectorAll('text')]
-        .find(t => t.textContent === 'Aggiungi un capo')
+        .find(t => t.textContent === addChief)
         ?.closest('[role]')
         .remove();
       box.append(shield);
@@ -114,7 +120,9 @@ try {
     },
     title,
     board,
-    ground
+    ground,
+    tagline,
+    en.editor.addChief
   );
   await new Promise(r => setTimeout(r, 500));
   await card.screenshot(path('public/social.png'));

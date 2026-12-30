@@ -3,9 +3,9 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/battle.css';
 import '../styles/components.css';
+import { T, fill, houseName, plural, translatePage, unitName } from '../i18n/index.ts';
 import * as G from '../core/rules.ts';
 import {
-  CAPI,
   CAPO_COSTO,
   COLS,
   COMP,
@@ -20,7 +20,6 @@ import {
   TERRAIN,
   activeUnit,
   company,
-  hearts,
   hexCenter,
   inBoard,
   isStone,
@@ -35,6 +34,7 @@ import {
   ready,
   sideOf,
   spellCells,
+  spellText,
   targetsOf,
   towerOf,
   unitAt,
@@ -133,8 +133,8 @@ const shields: Record<Side, SavedShield | null> = { A: null, B: null };
 const seeds: Record<Side, string | null> = { A: null, B: null };
 const tokenId = (u: Unit) => `tk-${drawingOf(u.cre, u.donna)}-${u.tid || 'nat'}`;
 const siteNote = (): string => {
-  const site = ui.hover && G.siteAt(...ui.hover);
-  return site ? ` · ${site.name}: ${site.text}` : '';
+  const site = ui.hover && S.map.cells.get(key(...ui.hover))?.site;
+  return site ? ` · ${T.sites[site].name}: ${T.sites[site].text}` : '';
 };
 
 const BASE_FACE_RIGHT: Record<string, boolean> = {
@@ -186,10 +186,8 @@ const now = () => performance.now();
 const ui: Interface = { hover: null, show: null, spell: null, note: null }; // note: magia che non si può lanciare, spiegata nel suggerimento         // spell: magia scelta, in attesa del bersaglio         // show: colpo che il computer sta per dare
 const seat = (): Side => (duo ? S.turn : 'A');
 const mine = () => !S.over && S.turn === seat() && now() >= lockUntil;
-const unitName = (u: Unit) =>
-  u.tower
-    ? 'Torre'
-    : `${CREATURES[u.cre].name} ${u.tid ? LOOKS[u.tid][CREATURES[u.cre].fem ? 'adjF' : 'adjM'] : 'al naturale'}`;
+const nameOf = (u: Unit) => (u.tower ? T.creatures.torre.name : unitName(u.cre, u.tid));
+const teamOf = (side: Side) => (side === 'A' ? 1 : 2);
 
 function applyShield(o: SavedShield | null, side: Side = 'A'): boolean {
   if (!o || !isForm(o.forma) || !Array.isArray(o.campi)) return false;
@@ -211,13 +209,7 @@ function applyShield(o: SavedShield | null, side: Side = 'A'): boolean {
     .replace(/\s+/g, ' ')
     .slice(0, 24);
   COMP[side] = company(
-    !raw
-      ? duo
-        ? `Squadra ${side === 'A' ? 1 : 2}`
-        : 'Casa senza nome'
-      : /^casa(\s|$)/i.test(raw)
-        ? raw
-        : 'Casa ' + raw,
+    raw ? houseName(raw) : duo ? fill(T.battle.team, { n: teamOf(side) }) : T.houses.nameless,
     o.forma,
     fields,
     chiefFrom(o.capo)
@@ -278,24 +270,22 @@ function newGame(seed?: string | null): void {
   anims.clear();
   lastPos.clear();
   S = Object.assign(G.newGame(currentSeed), { fx: [] });
-  on.log(
-    'sys',
-    `<b>${S.map.name}</b>: ${esc(COMP.A.name)} contro ${esc(COMP.B.name)}. Abbatti la torre nemica o elimina tutte le pedine. Ai bordi: ${S.map.edge === 'vuoto' ? '<b>il vuoto</b>, chi viene spinto fuori è eliminato' : '<b>un muro</b>, chi vi viene spinto perde ${G.URTO} di salute'}.`
-  );
+  const edge = S.map.edge === 'vuoto' ? T.battle.edgeVoid : fill(T.battle.edgeWall, { damage: G.URTO });
+  on.log('sys', `${fill(T.battle.intro, { map: S.map.name, a: esc(COMP.A.name), b: esc(COMP.B.name) })} ${edge}`);
   for (const s of ['A', 'B'] as const) {
     const { capo } = COMP[s],
       K = capo && CHIEF_LOOKS[capo],
-      text = capo && `${CHIEF_LOOKS[capo].name}: ${CAPI[capo].text}. Costa ${CAPO_COSTO} di salute a ogni pedina`;
+      text = capo && fill(T.battle.chief, { name: T.chiefs[capo].name, text: T.chiefs[capo].text, cost: CAPO_COSTO });
     $('house' + s).textContent = COMP[s].name;
     $('capo' + s).innerHTML = K
       ? `<svg viewBox="0 0 40 40" role="img" aria-label="${esc(text)}"><title>${esc(text)}</title><rect x="1.5" y="1.5" width="37" height="37" fill="${K.bg}" stroke="#e9b93c" stroke-width="3"/>${badge(K, 20, 20, 29)}</svg>`
       : '';
   }
   $<HTMLAnchorElement>('btnEdit').href = editHref;
-  $('btnRematch').lastChild!.textContent = duo ? 'Stessa mappa' : 'Stesso avversario';
+  $('btnRematch').lastChild!.textContent = duo ? T.battle.sameMap : T.battle.sameOpponent;
   const seme = (side: Side, text: string) => (seeds[side] ? `${text}: <code>${seeds[side]}</code><br>` : '');
   $('seedLine').innerHTML =
-    `Lo sfondo di ogni campo dà una magia.<br>${duo ? seme('A', 'Seme dello scudo 1') + seme('B', 'Seme dello scudo 2') : seme('A', 'Seme del tuo scudo')}${duo ? 'Mappa' : 'Avversario'}: <code>#seed=${esc(currentSeed)}</code>`;
+    `${T.battle.spellHelp}<br>${duo ? seme('A', fill(T.battle.seedOfTeam, { n: 1 })) + seme('B', fill(T.battle.seedOfTeam, { n: 2 })) : seme('A', T.battle.seedOfShield)}${duo ? T.battle.map : T.battle.opponent}: <code>#seed=${esc(currentSeed)}</code>`;
   buildBoard();
   G.startRound(1);
   setAddress('#seed=' + encodeURIComponent(currentSeed) + (duo ? '&due=1' : ''));
@@ -315,7 +305,7 @@ function endMove(u: Unit): void {
 
 /* ---------- In alto: round, torri, chi deve ancora muovere ---------- */
 function renderStatus() {
-  $('roundLabel').textContent = `Round ${S.round}`;
+  $('roundLabel').textContent = fill(T.battle.round, { n: S.round });
   const a = towerOf('A'),
     b = towerOf('B');
   $('balanceBar').innerHTML =
@@ -324,12 +314,11 @@ function renderStatus() {
   for (const s of ['A', 'B'] as const) {
     const n = ready(s).length;
     $(s === 'A' ? 'ownMagic' : 'rivalMagic').textContent =
-      `Mana ${S.mana[s]}/${MANA_MAX} · ` +
-      (n ? `${n === 1 ? 'resta 1 pedina' : `restano ${n} pedine`}` : 'ha finito il round');
+      `${T.battle.mana} ${S.mana[s]}/${MANA_MAX} · ${plural(T.battle.unitsLeft, n)}`;
   }
   const chip = (u: Unit) => {
     const stuck = !u.done && !G.canAct(u),
-      t = `${unitName(u)}, squadra ${u.side === 'A' ? 1 : 2}, ${hearts(u.hp)}${u.done ? ', ha già mosso' : stuck ? ', intrappolata: perde il turno' : ''}`;
+      t = `${fill(T.battle.chip, { unit: nameOf(u), team: teamOf(u.side), hp: u.hp })}${u.done ? T.battle.chipMoved : stuck ? T.battle.chipTrapped : ''}`;
     return `<li class="${u.id === S.active ? 'active' : u.done || stuck ? 'done' : ''}" data-chip="${u.id}" style="--c:${SIDE_COL[u.side]}" title="${t}" aria-label="${t}"><img src="${tokenUrl(drawingOf(u.cre, u.donna), u.tid)}" alt="" draggable="false"${artFlip(drawingOf(u.cre, u.donna), u.side) ? ' style="transform:scaleX(-1)"' : ''}></li>`;
   };
   paint(
@@ -345,7 +334,7 @@ function renderStatus() {
     draw = S.over === 'draw',
     side = S.over === 'lose' ? 'B' : 'A';
   if (ov.innerHTML) return;
-  ov.innerHTML = `<div class="overlay"><div class="cornice ov-card">${draw ? '' : achievementSvg(side)}<div class="ov-txt">${draw ? '' : `<div class="ov-segno">${icon(lost ? 'sconfitta' : 'vittoria')}</div>`}<h2 class="titolo">${draw ? 'Pareggio' : lost ? 'Sconfitta' : 'Vittoria!'}</h2><p>${draw ? '' : `${esc(COMP[side].name)} vince in ${S.round} round. `}${S.why}</p><div class="ov-btns"><button type="button" class="chunk gold" id="btnAgain">${icon('attacco')}Nuova battaglia</button><a class="chunk" href="${editHref}">${icon('scudo')}${duo ? 'Modifica scudi' : 'Modifica scudo'}</a></div></div></div></div>`;
+  ov.innerHTML = `<div class="overlay"><div class="cornice ov-card">${draw ? '' : achievementSvg(side)}<div class="ov-txt">${draw ? '' : `<div class="ov-segno">${icon(lost ? 'sconfitta' : 'vittoria')}</div>`}<h2 class="titolo">${draw ? T.battle.draw : lost ? T.battle.defeat : T.battle.victory}</h2><p>${draw ? '' : `${plural(T.battle.wins, S.round, { house: esc(COMP[side].name) })} `}${S.why}</p><div class="ov-btns"><button type="button" class="chunk gold" id="btnAgain">${icon('attacco')}${T.battle.again}</button><a class="chunk" href="${editHref}">${icon('scudo')}${duo ? T.battle.editShields : T.battle.editShield}</a></div></div></div></div>`;
 }
 
 function buildBoard() {
@@ -442,15 +431,15 @@ function unitUiSvg(u: Unit): string {
   const pct = u.hp / u.maxHp,
     col = pct > 0.5 ? '#5cb85c' : pct > 0.25 ? '#e0a02a' : '#d64535';
   const row = u.tower
-    ? disc(0, 24, 17, SIDE_COL[u.side], '#fff4e2', u.hp, 'Salute della torre')
+    ? disc(0, 24, 17, SIDE_COL[u.side], '#fff4e2', u.hp, T.battle.towerHealth)
     : `<rect x="-27" y="15" width="54" height="12" rx="6" fill="${SIDE_COL[u.side]}" stroke="#160f08" stroke-width="1.5"/><rect x="-23.500" y="18" width="47" height="6" rx="3" fill="#160f08"/><rect x="-23.500" y="18" width="${(47 * pct).toFixed(1)}" height="6" rx="3" fill="${col}"/>`;
   const x = u.side === 'A' ? 26 : -26,
     st = isStone(u)
-      ? ['P', '#d5d5d0', 'Di pietra: perde la mossa']
+      ? [T.battle.stone.mark, '#d5d5d0', T.battle.stone.title]
       : u.reload || u.idle === 'ricarica'
-        ? ['R', '#e3d3b4', 'Ricarica: perde la mossa']
+        ? [T.battle.reload.mark, '#e3d3b4', T.battle.reload.title]
         : !u.tower && !u.done && !G.canAct(u)
-          ? ['!', '#c9a86a', 'Intrappolata: perde il turno']
+          ? [T.battle.trapped.mark, '#c9a86a', T.battle.trapped.title]
           : null;
   return `<g class="unit" ${at(u)}><g data-u="${u.id}">${row}${st ? disc(x, -24, 10, st[1], '#2a2118', st[0], st[2]) : ''}</g></g>`;
 }
@@ -606,7 +595,7 @@ function renderBoard() {
   );
   const units = S.units.filter(u => u.hp > 0).sort((a, b) => a.r - b.r || a.q - b.q);
   units.forEach(trackMove);
-  if (units.some(u => !document.getElementById(tokenId(u)))) throw new Error('manca il disegno di una pedina');
+  if (units.some(u => !document.getElementById(tokenId(u)))) throw new Error('a unit has no drawing');
   const rocks = [...S.map.cells.values()]
     .filter(c => c.wall === 'roccia')
     .map(({ q, r, rock, prop = '' }) => {
@@ -743,7 +732,7 @@ function spellPreview(): string {
       .join('');
   if (bg === 'oro')
     return inside(mates)
-      .map(u => bub(u, 'al riparo', '#b98a12'))
+      .map(u => bub(u, T.battle.shelter, '#b98a12'))
       .join('');
   if (bg === 'azzurro')
     return inside(foes.filter(u => !u.tower && !CREATURES[u.cre].fermo))
@@ -781,6 +770,8 @@ function renderPreview() {
   if (ui.spell) html = spellPreview();
   $('board').querySelector('.prevlayer')!.innerHTML = html ? `<g pointer-events="none" fill="none">${html}</g>` : '';
 }
+/** The name of the unit, when there is only one. */
+const only = (list: Unit[]) => (list.length === 1 ? nameOf(list[0]) : '');
 function hintText(): string {
   if (S.over) return '';
   const act = activeUnit(),
@@ -788,70 +779,70 @@ function hintText(): string {
   if (ui.spell) {
     const { bg, forza, start: st } = ui.spell,
       sp: SpellSpec = SPELLS[bg];
-    const ask =
-      sp.kind === 'amico'
-        ? 'tocca un alleato'
-        : sp.kind === 'nemico'
-          ? 'tocca un nemico'
-          : sp.kind === 'linea'
-            ? st
-              ? "tocca l'esagono accanto che dà la direzione dell'onda"
-              : "tocca l'esagono da cui parte l'onda"
-            : "tocca l'esagono centrale";
-    return `<b>${sp.name}</b> (forza ${forza}): ${sp.text(forza)}. ${ask[0].toUpperCase() + ask.slice(1)} (Esc annulla)`;
+    const ask = T.battle.ask[sp.kind === 'linea' ? (st ? 'waveDirection' : 'waveStart') : sp.kind];
+    return fill(T.battle.aiming, {
+      spell: T.spells[bg].name,
+      strength: forza,
+      text: spellText(bg, forza),
+      ask: ask[0].toUpperCase() + ask.slice(1)
+    });
   }
   const note = ui.note && magie(seat()).find(x => x.bg === ui.note);
-  if (note) return `<b>${SPELLS[note.bg].name}</b>: ${SPELLS[note.bg].text(note.forza)}. ${spellWhy()}`;
-  if (!duo && S.turn === 'B' && !a.foe) return 'Tocca al nemico';
+  if (note) return `<b>${T.spells[note.bg].name}</b>: ${spellText(note.bg, note.forza)}. ${spellWhy()}`;
+  if (!duo && S.turn === 'B' && !a.foe) return T.battle.enemyTurn;
   if (a.act && a.foe && a.o) {
     const { o, foe } = a,
       bits = [
         o.fall
-          ? '<b class="good">cade nel vuoto, fuori gioco</b>'
+          ? T.battle.fallsOff
           : o.drown
-            ? `<b class="good">finisce ${o.lava ? 'nella lava' : 'in acqua'}, fuori gioco</b>`
+            ? T.battle.sinks[o.lava ? 'lava' : 'water']
             : o.kill
-              ? `<b class="good">${foe.tower ? 'la torre cade' : 'fuori gioco'}</b>`
-              : `perde <b>${hearts(o.lost)}</b>`
+              ? T.battle.kills[foe.tower ? 'tower' : 'unit']
+              : fill(T.battle.loses, { amount: o.lost })
       ];
     if (o.rock || o.crash)
       bits.push(
-        `urta ${o.edge ? 'il muro' : o.rock ? 'la roccia' : o.crash!.side === a.act.side && !ui.show ? `<b class="bad">${unitName(o.crash!)}, della tua squadra</b>` : unitName(o.crash!)}`
+        fill(T.battle.hits, {
+          into: o.edge
+            ? T.battle.wall
+            : o.rock
+              ? T.battle.rock
+              : o.crash!.side === a.act.side && !ui.show
+                ? fill(T.battle.friend, { unit: nameOf(o.crash!) })
+                : nameOf(o.crash!)
+        })
       );
-    else if (o.land && !o.drown && !o.fall) bits.push('arretra');
-    if (o.near.length)
-      bits.push(
-        `scoppio: <b>${o.blast}</b> a ${o.near.length === 1 ? unitName(o.near[0]) : `${o.near.length} vicini`}`
-      );
-    if (o.stun) bits.push('diventa pietra');
-    if (o.mute) bits.push('non risponde più per questo round');
-    if (o.ret) bits.push(`risponde: <b class="bad">−${o.ret}</b>`);
-    if (o.heal) bits.push(`recupera <b class="good">+${o.heal}</b>`);
-    return `${ui.show ? `${unitName(a.act)} attacca ` : ''}${unitName(foe)}: ${bits.join(', ')}`;
+    else if (o.land && !o.drown && !o.fall) bits.push(T.battle.pushed);
+    if (o.near.length) bits.push(plural(T.battle.blast, o.near.length, { damage: o.blast, who: only(o.near) }));
+    if (o.stun) bits.push(T.battle.petrifies);
+    if (o.mute) bits.push(T.battle.silences);
+    if (o.ret) bits.push(fill(T.battle.answers, { damage: o.ret }));
+    if (o.heal) bits.push(fill(T.battle.recovers, { amount: o.heal }));
+    return `${ui.show ? fill(T.battle.attacker, { unit: nameOf(a.act) }) : ''}${nameOf(foe)}: ${bits.join(', ')}`;
   }
-  if (!act) return 'Scegli quale pedina muovere' + siteNote();
+  if (!act) return T.battle.chooseUnit + siteNote();
   if (a.step) {
     const n = fromThere(act, a.step, () => targetsOf(act).length),
       tr = G.quake(act),
       shakes = tr && a.step.d ? G.stompTargets(act, a.step.q, a.step.r).filter(e => !G.warded(e)) : [];
-    return `Muovi di ${a.step.d}${n ? `: da qui colpisci ${n === 1 ? 'un nemico' : n + ' nemici'}` : ''}${shakes.length ? `. Terremoto: −${tr} a ${shakes.length === 1 ? unitName(shakes[0]) : shakes.length + ' nemici'}` : ''}${siteNote()}`;
+    const quake = shakes.length ? `. ${plural(T.battle.quake, shakes.length, { damage: tr, who: only(shakes) })}` : '';
+    return `${fill(T.battle.steps, { n: a.step.d })}${n ? plural(T.battle.fromThere, n) : ''}${quake}${siteNote()}`;
   }
   const shaken = G.quake(act) && !act.stomped ? G.stompTargets(act, act.q, act.r).filter(e => !G.warded(e)) : [];
-  if (shaken.length)
-    return `Fine mossa: terremoto, −${G.quake(act)} a ${shaken.length === 1 ? unitName(shaken[0]) : shaken.length + ' nemici'}`;
+  if (shaken.length) return plural(T.battle.endQuake, shaken.length, { damage: G.quake(act), who: only(shaken) });
   const cowed = G.roarTargets(act).filter(e => !G.warded(e));
-  if (cowed.length && !targetsOf(act).length)
-    return `Fine mossa: ruggito, ${cowed.length === 1 ? unitName(cowed[0]) + ' resta immobile' : cowed.length + ' nemici restano immobili'}`;
+  if (cowed.length && !targetsOf(act).length) return plural(T.battle.endRoar, cowed.length, { who: only(cowed) });
   const n = targetsOf(act).length,
     go = [...reachable(act).values()].some(x => x.d);
   return (
     (n
       ? go
-        ? 'Attacca un nemico rosso o muovi'
-        : 'Attacca un nemico rosso'
+        ? T.battle.attackOrMove
+        : T.battle.attack
       : go
-        ? `Muovi ${unitName(act)}`
-        : 'Nessuna mossa: premi Fine mossa') + (act.moved && !act.attacked ? ' (Esc torna indietro)' : '')
+        ? fill(T.battle.move, { unit: nameOf(act) })
+        : T.battle.noMove) + (act.moved && !act.attacked ? T.battle.canUndo : '')
   );
 }
 function renderHint() {
@@ -859,10 +850,20 @@ function renderHint() {
     tip = hintText();
   h.className = 'hint' + (ui.spell ? ' spellmode' : !S.over && !duo && S.turn === 'B' ? ' ai' : '');
   h.innerHTML =
-    tip && duo ? `<span class="turno t${S.turn === 'A' ? 1 : 2}">Squadra ${S.turn === 'A' ? 1 : 2}</span>${tip}` : tip;
+    tip && duo
+      ? `<span class="turno t${teamOf(S.turn)}">${fill(T.battle.team, { n: teamOf(S.turn) })}</span>${tip}`
+      : tip;
   h.style.visibility = tip ? '' : 'hidden';
   renderPreview();
   renderUnitCard();
+}
+function unitState(u: Unit): string {
+  const W = T.battle.state;
+  if (isStone(u)) return W.stone;
+  if (u.reload || u.idle === 'ricarica') return W.reload;
+  if (u.tower) return '';
+  if (!u.done && !G.canAct(u)) return W.trapped;
+  return u.done ? W.moved : u.rooted ? W.rooted : W.waiting;
 }
 function renderUnitCard() {
   const u = (ui.hover && unitAt(...ui.hover)) || activeUnit(),
@@ -874,10 +875,10 @@ function renderUnitCard() {
     stat = (i: IconName, label: string, v: string | number) =>
       `<span title="${label}"><i class="i-${i}">${icon(i, label)}</i>${v}</span>`;
   el.style.setProperty('--c', SIDE_COL[u.side]);
-  el.innerHTML = `<span class="pic"><img src="${tokenUrl(drawingOf(u.cre, u.donna), u.tid)}" alt=""${artFlip(drawingOf(u.cre, u.donna), u.side) ? ' style="transform:scaleX(-1)"' : ''}></span><div><h2>${unitName(u)}${u.recruit ? ', recluta' : ''}</h2><div class="stats">${stat('salute', 'Salute', `${u.hp}/${u.maxHp}`)}${stat('attacco', 'Danno', u.danno + (C.range ? 0 : u.lama))}${u.tower ? '' : stat('velocita', 'Passi', u.vel)}${C.range ? stat('tiro', 'Gittata', C.range) : ''}</div><div class="state">${isStone(u) ? 'di pietra: perde la mossa' : u.reload || u.idle === 'ricarica' ? 'ricarica: perde la mossa' : u.tower ? '' : !u.done && !G.canAct(u) ? 'intrappolata: perde il turno' : u.done ? 'ha già mosso' : u.rooted ? 'immobile: può solo attaccare o lanciare' : 'deve ancora muovere'}</div></div>`;
+  el.innerHTML = `<span class="pic"><img src="${tokenUrl(drawingOf(u.cre, u.donna), u.tid)}" alt=""${artFlip(drawingOf(u.cre, u.donna), u.side) ? ' style="transform:scaleX(-1)"' : ''}></span><div><h2>${nameOf(u)}${u.recruit ? T.battle.recruit : ''}</h2><div class="stats">${stat('salute', T.battle.stats.health, `${u.hp}/${u.maxHp}`)}${stat('attacco', T.battle.stats.damage, u.danno + (C.range ? 0 : u.lama))}${u.tower ? '' : stat('velocita', T.battle.stats.steps, u.vel)}${C.range ? stat('tiro', T.battle.stats.range, C.range) : ''}</div><div class="state">${unitState(u)}</div></div>`;
   const mod = G.tintFor(u.tid);
   ab.innerHTML =
-    C.abil + (C.fly ? ' Vola sopra rocce, acqua, lava e pedine.' : '') + (mod ? ` · Colore: ${mod.text}.` : '');
+    T.creatures[u.cre].ability + (C.fly ? T.battle.flies : '') + (mod ? fill(T.battle.colour, { text: mod.text }) : '');
 }
 /* ---------- Magie della squadra di turno ---------- */
 const SPELL_ICON: Record<Tincture, string> = {
@@ -896,36 +897,26 @@ function strengthPicker(): string {
   if (max < 2) return '';
   const button = (n: number) =>
     `<button type="button" class="chunk" data-forza="${n}" aria-pressed="${n === forza}"${n > S.mana[seat()] ? ' disabled' : ''}>${n}</button>`;
-  return `<span class="forze" role="group" aria-label="Forza della magia">Forza${Array.from({ length: max }, (_, i) => button(i + 1)).join('')}</span>`;
+  return `<span class="forze" role="group" aria-label="${T.battle.strengthLabel}">${T.battle.strength}${Array.from({ length: max }, (_, i) => button(i + 1)).join('')}</span>`;
 }
 /* Perché questa magia ora non si può lanciare ('' se si può) */
 function spellWhy(): string {
   const side = seat(),
     mana = S.mana[side],
     act = activeUnit()?.side === side ? activeUnit() : null;
-  return S.over
-    ? 'La partita è finita'
-    : !mine()
-      ? 'Aspetta il tuo turno'
-      : mana < 1
-        ? 'Non hai mana'
-        : !act
-          ? 'Scegli prima una pedina: la magia prende il posto del suo attacco'
-          : act.attacked
-            ? 'Questa pedina ha già agito'
-            : '';
+  const W = T.battle.why;
+  return S.over ? W.over : !mine() ? W.wait : mana < 1 ? W.noMana : !act ? W.noUnit : act.attacked ? W.acted : '';
 }
 function spellButton(m: KnownSpell): string {
-  const sp = SPELLS[m.bg],
-    armed = !!ui.spell && ui.spell.bg === m.bg,
+  const armed = !!ui.spell && ui.spell.bg === m.bg,
     forza = armed ? ui.spell!.forza : G.bestStrength(seat(), m.bg) || m.forza,
     why = spellWhy();
   const ready = armed || !why,
     dark = m.bg === 'argento' || m.bg === 'oro';
   return `<button type="button" class="card spell${armed ? ' armed' : ''}${ready ? ' ready' : ''}" data-spell="${m.bg}" aria-pressed="${armed}" aria-disabled="${!ready}">
     <svg class="crest" viewBox="30 12 240 342" aria-hidden="true"><path d="${SHIELD_PATH}" fill="${LOOKS[m.bg].hex}" stroke="#8d6414" stroke-width="16" stroke-linejoin="round"/><image href="${vfxUrl(SPELL_ICON[m.bg])}" x="50" y="50" width="200" height="200"${dark ? ' style="filter:brightness(0) opacity(.6)"' : ''}/></svg>
-    <span class="spell-txt"><b>${sp.name}</b><span class="eff">forza ${forza} · ${forza} mana</span></span>
-    <span class="tip">${why ? `<em>${why}</em>` : ''}${sp.text(forza)}.</span></button>`;
+    <span class="spell-txt"><b>${T.spells[m.bg].name}</b><span class="eff">${fill(T.battle.spellCost, { strength: forza })}</span></span>
+    <span class="tip">${why ? `<em>${why}</em>` : ''}${spellText(m.bg, forza)}.</span></button>`;
 }
 function renderSpells() {
   const side = seat(),
@@ -938,7 +929,7 @@ function renderSpells() {
   const scrolled = box.querySelector('.spell-row')?.scrollLeft || 0; // sui telefoni le magie scorrono: ridisegnando si resta dov'eri
   paint(
     box,
-    `<span class="mana-row"><span class="manabar" title="+1 mana a round, al massimo ${MANA_MAX}. Una magia costa tanto mana quanto la sua forza">Mana<span class="pips" role="img" aria-label="Mana ${mana} su ${MANA_MAX}">${Array.from({ length: MANA_MAX }, (_, i) => `<i${i < mana ? ' class="on"' : ''}></i>`).join('')}</span></span>${strengthPicker()}</span><div class="spell-row">${magie(side).map(spellButton).join('')}</div>`
+    `<span class="mana-row"><span class="manabar" title="${fill(T.battle.manaHelp, { max: MANA_MAX })}">${T.battle.mana}<span class="pips" role="img" aria-label="${fill(T.battle.manaLeft, { n: mana, max: MANA_MAX })}">${Array.from({ length: MANA_MAX }, (_, i) => `<i${i < mana ? ' class="on"' : ''}></i>`).join('')}</span></span>${strengthPicker()}</span><div class="spell-row">${magie(side).map(spellButton).join('')}</div>`
   );
   box.querySelector('.spell-row')!.scrollLeft = scrolled;
   if (focused) box.querySelector<HTMLElement>(`[data-spell="${focused}"]`)?.focus({ preventScroll: true });
@@ -1058,7 +1049,7 @@ function back(): void {
   const u = activeUnit();
   if (!u || !mine()) return;
   if (u.moved && !u.attacked) {
-    if (G.undo(u)) on.log(u.side, 'Torna indietro.');
+    if (G.undo(u)) on.log(u.side, T.log.undone);
   } else if (!u.attacked) S.active = null;
   render();
 }
@@ -1197,6 +1188,7 @@ function init() {
   newGame(seed);
 }
 
+translatePage(T.battle.title);
 drawIcons();
 audio.initAudio();
 /* Handle for the browser console and for the tests, which drive the real page */

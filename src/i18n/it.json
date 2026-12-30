@@ -1,0 +1,535 @@
+{
+  "creatures": {
+    "leone": {
+      "name": "Leone",
+      "ability": "Assalto: +10 danni se prima fa almeno 2 passi. Ruggito: se si muove e non attacca, i nemici accanto non si muovono al loro turno."
+    },
+    "cinghiale": {
+      "name": "Cinghiale",
+      "ability": "Spinta: sposta di 1 chi colpisce."
+    },
+    "cavallo": {
+      "name": "Cavallo",
+      "ability": "Carica: spinge di 1 se prima fa almeno 2 passi."
+    },
+    "gigante": {
+      "name": "Gigante",
+      "ability": "Colosso: non attacca e non risponde. Terremoto: a ogni mossa colpisce tutti i nemici accanto e abbatte gli alberi."
+    },
+    "aquila": {
+      "name": "Aquila",
+      "fem": true,
+      "ability": "Mordi e fuggi: il nemico colpito non risponde più per il round, e lei può scappare di 3 passi."
+    },
+    "grifone": {
+      "name": "Grifone",
+      "ability": "Artigli: spinge di 1 chi colpisce."
+    },
+    "angelo": {
+      "name": "Angelo",
+      "ability": "Benedizione: a fine mossa ridà 10 di salute al vicino più ferito."
+    },
+    "viverna": {
+      "name": "Viverna",
+      "fem": true,
+      "ability": "Sguardo di pietra: chi è colpito non risponde e perde la prossima mossa."
+    },
+    "arciere": {
+      "name": "Arciere",
+      "ability": "Tira senza risposta. Da vicino fa 10 danni."
+    },
+    "centauro": {
+      "name": "Centauro",
+      "ability": "Tira senza risposta, e corre."
+    },
+    "fuciliere": {
+      "name": "Fuciliere",
+      "ability": "Tira, poi ricarica per un round. Da vicino fa 10 danni."
+    },
+    "torre": {
+      "name": "Torre",
+      "fem": true,
+      "ability": "Chi la perde è sconfitto. A inizio round tira al nemico più vicino e ridà 10 di salute agli amici accanto."
+    }
+  },
+  "tinctures": {
+    "oro": {
+      "name": "oro",
+      "m": "d'oro",
+      "f": "d'oro"
+    },
+    "argento": {
+      "name": "argento",
+      "m": "d'argento",
+      "f": "d'argento"
+    },
+    "rosso": {
+      "name": "rosso",
+      "m": "rosso",
+      "f": "rossa"
+    },
+    "azzurro": {
+      "name": "azzurro",
+      "m": "azzurro",
+      "f": "azzurra"
+    },
+    "nero": {
+      "name": "nero",
+      "m": "nero",
+      "f": "nera"
+    },
+    "verde": {
+      "name": "verde",
+      "m": "verde",
+      "f": "verde"
+    }
+  },
+  "unitName": "{name} {colour}",
+  "natural": "al naturale",
+  "health": "{n} di salute",
+  "hexes": {
+    "one": "1 esagono",
+    "other": "{n} esagoni"
+  },
+  "effects": {
+    "damage": "{value} danni",
+    "health": "{value} salute",
+    "steps": {
+      "one": "{value} passo",
+      "other": "{value} passi"
+    },
+    "healthPerRound": "{value} salute a round"
+  },
+  "spells": {
+    "oro": {
+      "name": "Cupola d'Aurora",
+      "thisRound": "Fino alla fine del round, niente danni né spinte agli alleati su {cells}",
+      "nextRound": "Fino alla fine del prossimo round, niente danni né spinte agli alleati su {cells}"
+    },
+    "argento": {
+      "name": "Rugiada Lunare",
+      "texts": [
+        "Cura 30 a un alleato",
+        "Cura 50 a un alleato e 20 ai vicini",
+        "Guarisce del tutto un alleato, anche dalla pietra, e cura 30 ai vicini"
+      ]
+    },
+    "rosso": {
+      "name": "Rogo",
+      "text": {
+        "one": "{damage} danni su {cells}; il fuoco resta {n} round e toglie {fire} a chi è dentro",
+        "other": "{damage} danni su {cells}; il fuoco resta {n} round e toglie {fire} a chi è dentro"
+      }
+    },
+    "azzurro": {
+      "name": "Maremoto",
+      "line": "Un'onda di {cells} spinge i nemici di {push}",
+      "row": "Un'onda su tutta la riga spinge i nemici di {push}",
+      "andDamage": " e fa {damage} danni"
+    },
+    "nero": {
+      "name": "Abisso",
+      "texts": ["20 danni a un nemico", "40 danni a un nemico", "Un nemico muore e lì si apre una voragine per 2 round"]
+    },
+    "verde": {
+      "name": "Bosco Vivo",
+      "text": {
+        "one": "{n} albero: i nemici accanto perdono {damage} di salute e saltano il prossimo movimento",
+        "other": "{n} alberi: i nemici accanto perdono {damage} di salute e saltano il prossimo movimento"
+      }
+    }
+  },
+  "chiefs": {
+    "spada": {
+      "name": "Capo di spada",
+      "text": "+10 danni da vicino"
+    },
+    "aquila": {
+      "name": "Capo d'aquila",
+      "text": "+2 passi a tutti"
+    },
+    "croce": {
+      "name": "Capo di ospedaliere",
+      "text": "a inizio round ogni pedina recupera 20 di salute"
+    },
+    "cannone": {
+      "name": "Capo di cannone",
+      "text": "10 danni anche ai nemici accanto al bersaglio"
+    },
+    "api": {
+      "name": "Capo delle api",
+      "text": "una recluta ogni 2 round invece di 3, con +10 salute"
+    },
+    "arco": {
+      "name": "Capo d'arco",
+      "text": "+10 danni a chi tira"
+    },
+    "spinta": {
+      "name": "Capo di spinta",
+      "text": "+1 spinta, anche ai giganti; contro il muro 20 danni"
+    },
+    "luna": {
+      "name": "Capo di luna",
+      "text": "chi attacca recupera metà del danno"
+    },
+    "giglio": {
+      "name": "Capo del giglio",
+      "text": "+1 mana a round"
+    }
+  },
+  "sites": {
+    "tempio": {
+      "name": "Tempio",
+      "text": "chi ci sta a inizio round recupera 20 di salute"
+    },
+    "vedetta": {
+      "name": "Torre di guardia",
+      "text": "chi tira da qui fa +10 danni"
+    }
+  },
+  "maps": {
+    "rocche": "Passo delle Rocche",
+    "cava": "Cava di Pietra",
+    "lande": "Lande Rosse",
+    "laghi": "Laghi Gemelli",
+    "lago": "Lago dell'Isola",
+    "ossidiana": "Gola d'Ossidiana",
+    "neve": "Piana di Neve"
+  },
+  "houses": {
+    "player": "Casa del Grifone",
+    "rivals": [
+      "Casa del Lupo",
+      "Casa dell'Aquila",
+      "Casa del Serpente",
+      "Casa della Viverna",
+      "Casa del Cinghiale",
+      "Casa del Leone",
+      "Casa del Drago",
+      "Casa del Falco",
+      "Casa del Cervo",
+      "Casa del Corvo",
+      "Casa dell'Orso",
+      "Casa del Cigno"
+    ],
+    "nameless": "Casa senza nome",
+    "named": "Casa {name}"
+  },
+  "log": {
+    "unit": "<b>{name} (squadra {team})</b>",
+    "round": "— Round {n} —",
+    "towersSafe": "Nel primo round le torri sono al riparo.",
+    "burns": "Il fuoco brucia {who}.",
+    "healers": {
+      "temple": "Il tempio",
+      "silver": "L'argento",
+      "tower": "La torre",
+      "hospitaller": "Il capo di ospedaliere",
+      "moon": "Il capo di luna"
+    },
+    "heals": "{healer} ridà {amount} di salute a {who}.",
+    "towerShoots": "La <b>torre</b> tira a {who}.",
+    "surrounded": "La torre è circondata: nessuna recluta.",
+    "recruit": "Dalla torre esce una recluta: {who}, {hp} di salute. Per questo round è al riparo.",
+    "sheltered": "{who} è <b>al riparo nella cupola</b>.",
+    "loses": "{who} perde {loss} di salute, gliene resta {left}.",
+    "dies": "{who} perde {loss} di salute: <b>fuori gioco</b>.",
+    "moves": "{who} si sposta in <b>{hex}</b>.",
+    "quake": {
+      "one": "<b>Terremoto</b>: {who} perde {damage} di salute.",
+      "other": "<b>Terremoto</b>: {n} nemici perdono {damage} di salute."
+    },
+    "uproots": {
+      "one": "<b>Terremoto</b>: un albero viene sradicato.",
+      "other": "<b>Terremoto</b>: {n} alberi vengono sradicati."
+    },
+    "rooted": "{who} <b>resta immobile</b>.",
+    "roars": "{who} <b>ruggisce</b>.",
+    "fallsOff": "{who} cade nel vuoto: <b>fuori gioco</b>.",
+    "sinks": {
+      "chasm": "{who} cade nella voragine: <b>fuori gioco</b>.",
+      "lava": "{who} finisce nella lava: <b>fuori gioco</b>.",
+      "water": "{who} finisce in acqua: <b>fuori gioco</b>."
+    },
+    "wall": "il muro",
+    "rock": "una roccia",
+    "crash": "<b>Urto</b> contro {into}.",
+    "attacks": "{who} attacca {target}.",
+    "shoots": "{who} tira a {target}.",
+    "burst": "<b>Scoppio</b>",
+    "answers": "<b>Risposta</b> di {who}.",
+    "petrified": "{who} <b>diventa pietra</b> e perde la mossa.",
+    "casts": "{who} lancia <b>{spell}</b>, forza {strength}.",
+    "flesh": "{who} <b>torna di carne</b>.",
+    "blaze": {
+      "one": "<b>Rogo</b>: un albero brucia.",
+      "other": "<b>Rogo</b>: {n} alberi bruciano."
+    },
+    "undone": "Torna indietro.",
+    "wins": "<b>Vince la squadra {team}.</b> {why}",
+    "draw": "<b>Pareggio.</b> {why}",
+    "lastRoundWon": "Dopo {rounds} round ha resistito meglio chi ha vinto.",
+    "lastRoundEven": "Dopo {rounds} round le due casate sono pari.",
+    "bothFell": "Le due casate sono cadute insieme.",
+    "unitsGone": "Le pedine della squadra {team} sono state eliminate.",
+    "towerFell": "La torre della squadra {team} è caduta."
+  },
+  "editor": {
+    "title": "Blasonomachia: il tuo scudo",
+    "roles": {
+      "terra": "Terra",
+      "volo": "Volo",
+      "tiro": "Tiro"
+    },
+    "forms": {
+      "semplice": "Un campo, una figura (8 pedine) e una magia forte",
+      "bipartito": "Due campi, 2 figure ciascuno (4 pedine) e due magie",
+      "quadripartito": "Quattro campi, 1 figura ciascuno (2 pedine) e quattro magie"
+    },
+    "fields": {
+      "1": ["Scudo"],
+      "2": ["Campo sinistro", "Campo destro"],
+      "4": ["In alto a sinistra", "In alto a destra", "In basso a sinistra", "In basso a destra"]
+    },
+    "fieldLabel": "{field}: {figure}, sfondo {background}",
+    "addChief": "Aggiungi un capo",
+    "addChiefLabel": "Aggiungi un capo allo scudo",
+    "tutorial": [
+      {
+        "title": "Lo scudo è il tuo esercito",
+        "text": "Ogni figura che disegni scende in campo come due pedine. Scegli una forma: tre figure uguali, due coppie o quattro figure diverse."
+      },
+      {
+        "title": "Il colore della figura",
+        "text": "Ogni colore cambia la creatura: rosso e nero colpiscono più forte, verde e oro resistono di più, azzurro corre, argento si rigenera. Al naturale non cambia nulla."
+      },
+      {
+        "title": "Lo sfondo è la magia",
+        "text": "I metalli proteggono, gli smalti attaccano. Più scudo occupa un colore, più la sua magia è forte: costa quanto la sua forza e si lancia al posto dell'attacco di una pedina. Guadagni 1 mana a round."
+      },
+      {
+        "title": "Abbatti la torre",
+        "text": "Vinci se cade la torre nemica o se elimini tutte le pedine. La torre tira a chi si avvicina, cura le pedine accanto e ogni tre round manda una recluta."
+      }
+    ],
+    "step": "{n} di {total}",
+    "skip": "Salta",
+    "next": "Avanti",
+    "done": "Ho capito",
+    "chiefTitle": "Il capo",
+    "close": "Chiudi",
+    "chiefNote": "Un vantaggio per tutto l'esercito. Costa sempre {cost} di salute a ogni pedina.",
+    "costs": "costa {cost} di salute",
+    "chiefCost": "−{cost} salute",
+    "noChief": "Nessun capo",
+    "noChiefNote": "Nessun vantaggio, salute piena",
+    "stats": {
+      "health": "Salute",
+      "damage": "Danno",
+      "steps": "Passi",
+      "range": "Gittata"
+    },
+    "colour": "Colore",
+    "plain": "al naturale, nessun effetto",
+    "natural": "Natura",
+    "naturalTitle": "Al naturale: nessun effetto",
+    "background": "Sfondo e magia",
+    "groundLabel": "Sfondo {colour}, magia {spell}",
+    "sameColour": "È già il colore dell'animale",
+    "level": "livello {n} su {total}",
+    "cost": "forza {strength} · {strength} mana"
+  },
+  "battle": {
+    "title": "Battaglia a esagoni: Blasonomachia",
+    "team": "Squadra {n}",
+    "intro": "<b>{map}</b>: {a} contro {b}. Abbatti la torre nemica o elimina tutte le pedine.",
+    "edgeVoid": "Ai bordi: <b>il vuoto</b>, chi viene spinto fuori è eliminato.",
+    "edgeWall": "Ai bordi: <b>un muro</b>, chi vi viene spinto perde {damage} di salute.",
+    "chief": "{name}: {text}. Costa {cost} di salute a ogni pedina",
+    "sameMap": "Stessa mappa",
+    "sameOpponent": "Stesso avversario",
+    "spellHelp": "Lo sfondo di ogni campo dà una magia.",
+    "seedOfShield": "Seme del tuo scudo",
+    "seedOfTeam": "Seme dello scudo {n}",
+    "map": "Mappa",
+    "opponent": "Avversario",
+    "round": "Round {n}",
+    "unitsLeft": {
+      "zero": "ha finito il round",
+      "one": "resta 1 pedina",
+      "other": "restano {n} pedine"
+    },
+    "chip": "{unit}, squadra {team}, {hp} di salute",
+    "chipMoved": ", ha già mosso",
+    "chipTrapped": ", intrappolata: perde il turno",
+    "draw": "Pareggio",
+    "defeat": "Sconfitta",
+    "victory": "Vittoria!",
+    "wins": {
+      "one": "{house} vince in {n} round.",
+      "other": "{house} vince in {n} round."
+    },
+    "again": "Nuova battaglia",
+    "editShield": "Modifica scudo",
+    "editShields": "Modifica scudi",
+    "arms": "Stemma di {house}",
+    "towerHealth": "Salute della torre",
+    "stone": {
+      "mark": "P",
+      "title": "Di pietra: perde la mossa"
+    },
+    "reload": {
+      "mark": "R",
+      "title": "Ricarica: perde la mossa"
+    },
+    "trapped": {
+      "mark": "!",
+      "title": "Intrappolata: perde il turno"
+    },
+    "shelter": "al riparo",
+    "ask": {
+      "amico": "tocca un alleato",
+      "nemico": "tocca un nemico",
+      "waveDirection": "tocca l'esagono accanto che dà la direzione dell'onda",
+      "waveStart": "tocca l'esagono da cui parte l'onda",
+      "zona": "tocca l'esagono centrale"
+    },
+    "aiming": "<b>{spell}</b> (forza {strength}): {text}. {ask} (Esc annulla)",
+    "enemyTurn": "Tocca al nemico",
+    "fallsOff": "<b class=\"good\">cade nel vuoto, fuori gioco</b>",
+    "sinks": {
+      "lava": "<b class=\"good\">finisce nella lava, fuori gioco</b>",
+      "water": "<b class=\"good\">finisce in acqua, fuori gioco</b>"
+    },
+    "kills": {
+      "tower": "<b class=\"good\">la torre cade</b>",
+      "unit": "<b class=\"good\">fuori gioco</b>"
+    },
+    "loses": "perde <b>{amount} di salute</b>",
+    "wall": "il muro",
+    "rock": "la roccia",
+    "friend": "<b class=\"bad\">{unit}, della tua squadra</b>",
+    "hits": "urta {into}",
+    "pushed": "arretra",
+    "blast": {
+      "one": "scoppio: <b>{damage}</b> a {who}",
+      "other": "scoppio: <b>{damage}</b> a {n} vicini"
+    },
+    "petrifies": "diventa pietra",
+    "silences": "non risponde più per questo round",
+    "answers": "risponde: <b class=\"bad\">−{damage}</b>",
+    "recovers": "recupera <b class=\"good\">+{amount}</b>",
+    "attacker": "{unit} attacca ",
+    "chooseUnit": "Scegli quale pedina muovere",
+    "steps": "Muovi di {n}",
+    "fromThere": {
+      "one": ": da qui colpisci un nemico",
+      "other": ": da qui colpisci {n} nemici"
+    },
+    "quake": {
+      "one": "Terremoto: −{damage} a {who}",
+      "other": "Terremoto: −{damage} a {n} nemici"
+    },
+    "endQuake": {
+      "one": "Fine mossa: terremoto, −{damage} a {who}",
+      "other": "Fine mossa: terremoto, −{damage} a {n} nemici"
+    },
+    "endRoar": {
+      "one": "Fine mossa: ruggito, {who} resta immobile",
+      "other": "Fine mossa: ruggito, {n} nemici restano immobili"
+    },
+    "attackOrMove": "Attacca un nemico rosso o muovi",
+    "attack": "Attacca un nemico rosso",
+    "move": "Muovi {unit}",
+    "noMove": "Nessuna mossa: premi Fine mossa",
+    "canUndo": " (Esc torna indietro)",
+    "recruit": ", recluta",
+    "stats": {
+      "health": "Salute",
+      "damage": "Danno",
+      "steps": "Passi",
+      "range": "Gittata"
+    },
+    "state": {
+      "stone": "di pietra: perde la mossa",
+      "reload": "ricarica: perde la mossa",
+      "trapped": "intrappolata: perde il turno",
+      "moved": "ha già mosso",
+      "rooted": "immobile: può solo attaccare o lanciare",
+      "waiting": "deve ancora muovere"
+    },
+    "flies": " Vola sopra rocce, acqua, lava e pedine.",
+    "colour": " · Colore: {text}.",
+    "strengthLabel": "Forza della magia",
+    "strength": "Forza",
+    "why": {
+      "over": "La partita è finita",
+      "wait": "Aspetta il tuo turno",
+      "noMana": "Non hai mana",
+      "noUnit": "Scegli prima una pedina: la magia prende il posto del suo attacco",
+      "acted": "Questa pedina ha già agito"
+    },
+    "spellCost": "forza {strength} · {strength} mana",
+    "manaHelp": "+1 mana a round, al massimo {max}. Una magia costa tanto mana quanto la sua forza",
+    "mana": "Mana",
+    "manaLeft": "Mana {n} su {max}"
+  },
+  "page": {
+    "menuTitle": "Blasonomachia: il tuo stemma è il tuo esercito",
+    "loading": "Caricamento",
+    "menu": "Menu",
+    "audio": "Audio",
+    "music": "Musica",
+    "sounds": "Suoni",
+    "language": "Lingua",
+    "difficulty": "Difficoltà",
+    "easy": "Facile",
+    "normal": "Normale",
+    "hard": "Difficile",
+    "credits": "Crediti",
+    "play": "Gioca",
+    "quickBattle": "Battaglia veloce",
+    "toEntrance": "Torna all'ingresso",
+    "entrance": "Ingresso",
+    "close": "Chiudi",
+    "createShield": "Blasonomachia: crea il tuo scudo",
+    "drawSecondShield": "Squadra 2, disegna il tuo scudo",
+    "backToFirst": "Torna alla 1",
+    "yourShield": "Il tuo scudo",
+    "nameYourHouse": "Dai un nome alla casata",
+    "houseName": "Nome della casata",
+    "shieldForm": "Forma dello scudo",
+    "randomShield": "Scudo a caso",
+    "howShieldWorks": "Come funziona lo scudo",
+    "howItWorks": "Come funziona",
+    "seed": "Seme",
+    "typeSeed": "scrivilo qui",
+    "seedHelp": "Ogni scudo a caso ha un seme: riscrivilo per riaverlo uguale",
+    "redoSeed": "Rifai lo scudo di questo seme",
+    "whoToChallenge": "Chi sfidi?",
+    "vsComputer": "Contro il computer",
+    "vsComputerNote": "Una casata a sorpresa",
+    "twoPlayers": "In due",
+    "twoPlayersNote": "A turno, su questo schermo",
+    "skirmish": "Schermaglia",
+    "team1": "Squadra 1",
+    "team2": "Squadra 2",
+    "turnOrder": "Ordine dei turni",
+    "board": "Plancia di gioco esagonale, 9 colonne per 9 righe",
+    "zoom": "Zoom della plancia",
+    "zoomIn": "Ingrandisci",
+    "zoomInHelp": "Ingrandisci (+ o rotellina)",
+    "zoomOut": "Riduci",
+    "zoomOutHelp": "Riduci (−)",
+    "zoomFit": "Mostra tutta la plancia",
+    "zoomFitHelp": "Tutta la plancia (0)",
+    "endMoveHelp": "Finisci la mossa di questa pedina (Spazio)",
+    "endMove": "Fine mossa",
+    "log": "Registro",
+    "logLabel": "Registro degli eventi",
+    "resume": "Continua",
+    "newBattle": "Nuova battaglia",
+    "sameOpponent": "Stesso avversario",
+    "editShield": "Modifica scudo"
+  }
+}
