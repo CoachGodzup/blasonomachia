@@ -85,6 +85,7 @@
     }
   },
   "unitName": "{name} {colour}",
+  "naturalUnitName": "{name} {colour}",
   "natural": "al naturale",
   "hexes": {
     "one": "1 esagono",

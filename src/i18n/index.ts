@@ -56,7 +56,9 @@ export function plural(
 /** «Red Lion», «Aquila al naturale»: the colour agrees with the creature and takes its place in the language. */
 export function unitName(cre: CreatureId, tint: Tincture | null): string {
   const { name, fem } = T.creatures[cre];
-  return fill(T.unitName, { name, colour: tint ? T.tinctures[tint][fem ? 'f' : 'm'] : T.natural });
+  return tint
+    ? fill(T.unitName, { name, colour: T.tinctures[tint][fem ? 'f' : 'm'] })
+    : fill(T.naturalUnitName, { name, colour: T.natural });
 }
 /** The name the player typed, as a house: «York» becomes «House York». */
 export const houseName = (typed: string): string =>

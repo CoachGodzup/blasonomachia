@@ -51,19 +51,19 @@
   },
   "tinctures": {
     "oro": {
-      "name": "gold",
-      "m": "Gold",
-      "f": "Gold"
+      "name": "Or",
+      "m": "Or",
+      "f": "Or"
     },
     "argento": {
-      "name": "silver",
-      "m": "Silver",
-      "f": "Silver"
+      "name": "argent",
+      "m": "Argent",
+      "f": "Argent"
     },
     "rosso": {
-      "name": "red",
-      "m": "Red",
-      "f": "Red"
+      "name": "gules",
+      "m": "Gules",
+      "f": "Gules"
     },
     "azzurro": {
       "name": "azure",
@@ -71,17 +71,18 @@
       "f": "Azure"
     },
     "nero": {
-      "name": "black",
-      "m": "Black",
-      "f": "Black"
+      "name": "sable",
+      "m": "Sable",
+      "f": "Sable"
     },
     "verde": {
-      "name": "green",
-      "m": "Green",
-      "f": "Green"
+      "name": "vert",
+      "m": "Vert",
+      "f": "Vert"
     }
   },
-  "unitName": "{colour} {name}",
+  "unitName": "{name} {colour}",
+  "naturalUnitName": "{colour} {name}",
   "natural": "Natural",
   "hexes": {
     "one": "1 hex",
@@ -219,7 +220,7 @@
     "burns": "The fire burns {who}.",
     "healers": {
       "temple": "The temple",
-      "silver": "Silver",
+      "silver": "Argent",
       "tower": "The tower",
       "hospitaller": "The Hospitaller chief",
       "moon": "The moon chief"
@@ -298,7 +299,7 @@
       },
       {
         "title": "The colour of the figure",
-        "text": "Every colour changes the creature: red and black hit harder, green and gold last longer, azure runs, silver regenerates. Natural changes nothing."
+        "text": "Every colour changes the creature: gules and sable hit harder, vert and Or last longer, azure runs, argent regenerates. Natural changes nothing."
       },
       {
         "title": "The background is the spell",

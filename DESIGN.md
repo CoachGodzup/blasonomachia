@@ -36,12 +36,12 @@ Health and damage go in steps of 10 and never drop below 10; steps never drop be
 
 | Colour | Bonus | Penalty |
 |---|---|---|
-| Red | +10 damage up close, or at range for whoever has a range (not when answering) | −10 health |
-| Green | +20 health | −10 damage |
-| Black | +10 damage | −2 steps |
-| Gold | +10 health | −1 step |
+| Gules | +10 damage up close, or at range for whoever has a range (not when answering) | −10 health |
+| Vert | +20 health | −10 damage |
+| Sable | +10 damage | −2 steps |
+| Or | +10 health | −1 step |
 | Azure | +1 step | – |
-| Silver | +10 health back at the start of every round | −1 step |
+| Argent | +10 health back at the start of every round | −1 step |
 | Natural | – | – |
 
 The bonus does not depend on the enemy: colours are never compared with each other, neither for attacks nor for spells.

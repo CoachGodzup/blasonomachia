@@ -40,12 +40,12 @@ Each colour against the same shield in natural colours.
 
 | Colour | Wins |
 |---|---:|
-| Red | 44.1 |
-| Green | 45.5 |
-| Black | 56.6 |
-| Gold | 50.3 |
+| Gules | 44.1 |
+| Vert | 45.5 |
+| Sable | 56.6 |
+| Or | 50.3 |
 | Azure | 41.1 |
-| Silver | 44.5 |
+| Argent | 44.5 |
 | Natural | 50 |
 
 ## Chiefs
@@ -94,6 +94,6 @@ From the run on the creatures (4400 games):
 - **Giant** still very strong (62.1 in a squad, 75.3 with three, 85 with three and the eagle chief; measured on 28 December 2026, with 40 health and no more exceptions for colours and Abyss). Three giants against a whole shield of one colour: 76 against the Living Wood, 80 against the Abyss, from 72 to 85 against the others. Played by the computer, those two spells are not enough to stop them. This is fine: some combinations are meant to be stronger than others.
 - **Griffin** (33.8), **Fusilier** (32.4) and **Archer** (37.8) are weak. On the plain shield the Eagle rises to 64.8.
 - **Chiefs**: the Moon is the weakest on average (34); Cannon (39.8) and Bees (40.3) are borderline.
-- **Colours**: Black is above (56.6).
+- **Colours**: Sable is above (56.6).
 - **Defensive spells** at strength 3 are low (Dome 37.5, Dew 34.3): in part because the AI uses them badly.
 - The **tower** decides 32.2% of the games, just under the third we want; games that run out of rounds are 1.5%, above 1%.

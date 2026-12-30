@@ -7,6 +7,7 @@ What went into each version, newest first. Up to 0.10.0 the game was in Italian 
 ### Added
 
 - **English**, now the main language of the game: a browser set to Italian still gets Italian, every other one gets English. The title page has the two buttons to choose, and the choice stays.
+- In English the tinctures have their heraldic names (*Or*, *argent*, *gules*, *azure*, *sable*, *vert*) and follow the figure: *Lion Or*, *Eagle Gules*.
 - The page titles, the descriptions for search engines and the social preview are in English.
 
 ### Fixed

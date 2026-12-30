@@ -24,3 +24,4 @@
 - The game speaks English, its main language, and Italian. Every word the player sees or hears is in `src/i18n/en.json` and `src/i18n/it.json`, both updated in the same change: never a sentence in the code or in the HTML. Ids in the code and in saved shields stay Italian.
 - What search engines and social networks read (page titles, descriptions, `public/social.png`) is written in English.
 - Documents quote game text in English.
+- In English the tinctures keep their heraldic names, to tell them apart from plain colours: *Or*, *argent*, *gules*, *azure*, *sable*, *vert*. In a unit name the tincture follows the figure (*Lion Or*).
