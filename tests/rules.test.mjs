@@ -371,6 +371,60 @@ test('senza movimento, bersagli né magie una pedina non ha più azioni', () => 
   assert.equal(g.canAct(d.u), true, 'con un bersaglio alla portata può ancora attaccare');
 });
 
+/* L'ultima mossa del round `round`: tutti hanno già mosso tranne `u` */
+function lastMove(S, u, round) {
+  S.round = round;
+  for (const x of S.units) x.done = x !== u;
+  g.endMove(u);
+}
+
+test('dopo 20 round: vince la torre messa meglio, poi chi ha più salute in campo; se no è pareggio', () => {
+  const end = change => {
+    const { S, u, e } = duel('leone', [3, 4], 'leone', [7, 5]);
+    change(g.towerOf('A'), u, e);
+    lastMove(S, u, g.MAX_ROUNDS);
+    return S;
+  };
+  const even = end(() => {});
+  assert.equal(even.over, 'draw');
+  assert.equal(even.why, 'After 20 rounds the two houses are even.');
+  assert.equal(even.active, null);
+  assert.equal(end(tower => (tower.hp -= 10)).over, 'lose', 'la torre conta prima di tutto');
+  assert.equal(end((tower, u) => (u.hp -= 10)).over, 'lose');
+  assert.equal(end((tower, u, e) => (e.hp -= 10)).over, 'win');
+});
+
+test('pareggio se le ultime due pedine, o le due torri, cadono insieme; al ventesimo round si gioca ancora', () => {
+  const alone = () => {
+    const d = duel('leone', [3, 4], 'leone', [7, 5]);
+    for (const x of d.S.units) if (!x.tower && x !== d.u && x !== d.e) x.hp = 0;
+    return d;
+  };
+  const { S, u, e } = alone();
+  // il fuoco brucia chi ha appena mosso, e poi tutti a inizio round
+  u.hp = 20;
+  e.hp = 10;
+  S.zones.push(
+    { kind: 'rogo', side: 'B', cells: [[3, 4]], until: 9 },
+    { kind: 'rogo', side: 'A', cells: [[7, 5]], until: 9 }
+  );
+  lastMove(S, u, 5);
+  assert.deepEqual([S.over, S.why], ['draw', 'The two houses fell together.']);
+
+  const towers = alone();
+  for (const s of ['A', 'B']) {
+    const t = g.towerOf(s);
+    Object.assign(t, { hp: 10, novice: false });
+    towers.S.zones.push({ kind: 'rogo', side: s === 'A' ? 'B' : 'A', cells: [[t.q, t.r]], until: 9 });
+  }
+  lastMove(towers.S, towers.u, 5);
+  assert.equal(towers.S.over, 'draw');
+
+  const going = alone();
+  lastMove(going.S, going.u, g.MAX_ROUNDS - 1);
+  assert.deepEqual([going.S.over, going.S.round], [null, 20]);
+});
+
 test('cento partite tra IA finiscono, quasi mai a tempo', () => {
   const rnd = random(3),
     st = newStats(),

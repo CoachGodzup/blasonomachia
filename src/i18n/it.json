@@ -355,11 +355,6 @@
     "map": "Mappa",
     "opponent": "Avversario",
     "round": "Round {n}",
-    "unitsLeft": {
-      "zero": "ha finito il round",
-      "one": "resta 1 pedina",
-      "other": "restano {n} pedine"
-    },
     "chip": "{unit}, squadra {team}, {hp} di salute",
     "chipMoved": ", ha già mosso",
     "chipTrapped": ", intrappolata: perde il turno",
@@ -395,7 +390,7 @@
       "waveStart": "tocca l'esagono da cui parte l'onda",
       "zona": "tocca l'esagono centrale"
     },
-    "aiming": "<b>{spell}</b> (forza {strength}): {text}. {ask} (Esc annulla)",
+    "aiming": "<b>{spell}</b> (forza {strength}): {ask} (Esc annulla)",
     "enemyTurn": "Tocca al nemico",
     "fallsOff": "<b class=\"good\">cade nel vuoto, fuori gioco</b>",
     "sinks": {
@@ -451,17 +446,8 @@
       "steps": "Passi",
       "range": "Gittata"
     },
-    "state": {
-      "stone": "di pietra: perde la mossa",
-      "reload": "ricarica: perde la mossa",
-      "trapped": "intrappolata: perde il turno",
-      "moved": "ha già mosso",
-      "rooted": "immobile: può solo attaccare o lanciare",
-      "waiting": "deve ancora muovere"
-    },
-    "flies": " Vola sopra rocce, acqua, lava e pedine.",
-    "colour": " · Colore: {text}.",
-    "strengthLabel": "Forza della magia",
+    "flies": "<b>Volo</b>: passa sopra rocce, acqua, lava e pedine.",
+    "colour": "<b>Colore</b>: {text}.",
     "strength": "Forza",
     "why": {
       "over": "La partita è finita",
@@ -470,10 +456,17 @@
       "noUnit": "Scegli prima una pedina: la magia prende il posto del suo attacco",
       "acted": "Questa pedina ha già agito"
     },
-    "spellCost": "forza {strength} · {strength} mana",
     "manaHelp": "+1 mana a round, al massimo {max}. Una magia costa tanto mana quanto la sua forza",
     "mana": "Mana",
-    "manaLeft": "Mana {n} su {max}"
+    "manaLeft": "Mana {n} su {max}",
+    "defeatArms": "Stemma della sconfitta: uno scheletro d’oro annoiato, su nero",
+    "drawArms": "Stemma del pareggio: due mani che si stringono, su rosso e azzurro",
+    "tapAgain": ". Tocca di nuovo per colpire",
+    "detailsOf": "Dettagli: {name}",
+    "rooted": "Immobile: può solo attaccare o lanciare",
+    "maxHealth": "Salute massima {n}.",
+    "strengthOf": "Forza di {spell}",
+    "manaCost": "{n} mana"
   },
   "page": {
     "menuTitle": "Blasonomachia: il tuo stemma è il tuo esercito",
@@ -515,7 +508,6 @@
     "skirmish": "Schermaglia",
     "team1": "Squadra 1",
     "team2": "Squadra 2",
-    "turnOrder": "Ordine dei turni",
     "board": "Plancia di gioco esagonale, 9 colonne per 9 righe",
     "zoom": "Zoom della plancia",
     "zoomIn": "Ingrandisci",
@@ -531,6 +523,9 @@
     "resume": "Continua",
     "newBattle": "Nuova battaglia",
     "sameOpponent": "Stesso avversario",
-    "editShield": "Modifica scudo"
+    "editShield": "Modifica scudo",
+    "units1": "Pedine della squadra 1",
+    "units2": "Pedine della squadra 2",
+    "details": "Dettagli"
   }
 }

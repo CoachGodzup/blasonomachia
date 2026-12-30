@@ -101,6 +101,22 @@ test('edifici e alberi araldici: ci sono, sono puliti e hanno i crediti', () => 
   }
 });
 
+test('schermata finale: ogni disegno è usato, pulito e citato nei crediti; un torse per tinta', () => {
+  const files = readdirSync(at('assets/victory')),
+    arms = read('src/battle/arms.ts'),
+    credits = read('CREDITS.md');
+  for (const f of files) {
+    const torse = f.startsWith('torse-');
+    assert.ok(credits.includes(torse ? '`torse-*.svg`' : f), f + ' senza crediti');
+    if (f.endsWith('.svg')) assert.doesNotMatch(read('assets/victory/' + f), /<script|<metadata|href="http/, f);
+    if (!torse && f !== 'alloro.svg') assert.ok(arms.includes('assets/victory/' + f), f + ' non è usato'); // l'alloro sta nelle icone
+  }
+  assert.deepEqual(
+    files.filter(f => f.startsWith('torse-')).sort(),
+    ['azzurro', 'nero', 'oro', 'pari', 'rosso', 'verde'].map(t => `torse-${t}.svg`)
+  );
+});
+
 test('ogni pacchetto Kenney ha licenza e voce nei crediti', () => {
   const credits = read('CREDITS.md');
   for (const d of readdirSync(at('assets/kenney'), { withFileTypes: true }).filter(d => d.isDirectory())) {

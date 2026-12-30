@@ -352,11 +352,6 @@
     "map": "Map",
     "opponent": "Opponent",
     "round": "Round {n}",
-    "unitsLeft": {
-      "zero": "done for the round",
-      "one": "1 unit left",
-      "other": "{n} units left"
-    },
     "chip": "{unit}, team {team}, {hp} health",
     "chipMoved": ", already moved",
     "chipTrapped": ", trapped: loses the turn",
@@ -392,7 +387,7 @@
       "waveStart": "tap the hex where the wave starts",
       "zona": "tap the central hex"
     },
-    "aiming": "<b>{spell}</b> (strength {strength}): {text}. {ask} (Esc cancels)",
+    "aiming": "<b>{spell}</b> (strength {strength}): {ask} (Esc cancels)",
     "enemyTurn": "Enemy turn",
     "fallsOff": "<b class=\"good\">falls into the void, out of the game</b>",
     "sinks": {
@@ -448,17 +443,8 @@
       "steps": "Steps",
       "range": "Range"
     },
-    "state": {
-      "stone": "turned to stone: loses the move",
-      "reload": "reloading: loses the move",
-      "trapped": "trapped: loses the turn",
-      "moved": "already moved",
-      "rooted": "cannot move: may only attack or cast",
-      "waiting": "still to move"
-    },
-    "flies": " Flies over rocks, water, lava and units.",
-    "colour": " · Colour: {text}.",
-    "strengthLabel": "Spell strength",
+    "flies": "<b>Flight</b>: passes over rocks, water, lava and units.",
+    "colour": "<b>Colour</b>: {text}.",
     "strength": "Strength",
     "why": {
       "over": "The game is over",
@@ -467,10 +453,17 @@
       "noUnit": "Choose a unit first: the spell takes the place of its attack",
       "acted": "This unit has already acted"
     },
-    "spellCost": "strength {strength} · {strength} mana",
     "manaHelp": "+1 mana a round, up to {max}. A spell costs as much mana as its strength",
     "mana": "Mana",
-    "manaLeft": "Mana {n} of {max}"
+    "manaLeft": "Mana {n} of {max}",
+    "defeatArms": "Arms of defeat: a bored golden skeleton on black",
+    "drawArms": "Arms of the draw: two hands shaking, on red and blue",
+    "tapAgain": ". Tap again to strike",
+    "detailsOf": "Details: {name}",
+    "rooted": "Cannot move: may only attack or cast",
+    "maxHealth": "Maximum health {n}.",
+    "strengthOf": "Strength of {spell}",
+    "manaCost": "{n} mana"
   },
   "page": {
     "menuTitle": "Blasonomachia: your coat of arms is your army",
@@ -512,7 +505,6 @@
     "skirmish": "Skirmish",
     "team1": "Team 1",
     "team2": "Team 2",
-    "turnOrder": "Turn order",
     "board": "Hexagonal game board, 9 columns by 9 rows",
     "zoom": "Board zoom",
     "zoomIn": "Zoom in",
@@ -528,6 +520,9 @@
     "resume": "Resume",
     "newBattle": "New battle",
     "sameOpponent": "Same opponent",
-    "editShield": "Edit shield"
+    "editShield": "Edit shield",
+    "units1": "Units of team 1",
+    "units2": "Units of team 2",
+    "details": "Details"
   }
 }

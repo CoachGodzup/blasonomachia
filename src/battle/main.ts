@@ -31,7 +31,6 @@ import {
   outcome,
   randomSeed,
   reachable,
-  ready,
   sideOf,
   spellCells,
   spellText,
@@ -61,7 +60,6 @@ import type {
 import { tokenHdUrl, tokenUrl, vfxUrl, type Drawing } from '../shared/assets.ts';
 import * as audio from '../shared/audio.ts';
 import { play as sound } from '../shared/audio.ts';
-import { CHIEF_LOOKS, badge } from '../shared/chief.ts';
 import { $, closest, esc } from '../shared/dom.ts';
 import { initDifficulty } from '../shared/difficulty.ts';
 import { LOOKS, OLD_CREATURES, SHIELD_PATH, drawingOf } from '../shared/heraldry.ts';
@@ -78,7 +76,7 @@ import {
   write,
   type SavedShield
 } from '../shared/storage.ts';
-import { achievementSvg, armsSvg } from './arms.ts';
+import { achievementSvg, armsSvg, defeatSvg, drawSvg } from './arms.ts';
 import { fitBoard, initZoom, zoomBy } from './camera.ts';
 import { FX_MS, VFX, calm, fxSvg, type Effect, type Shot } from './effects.ts';
 import { edgePath, hexVerts, pts, reachBorderSvg, type Vertex } from './hexes.ts';
@@ -116,6 +114,10 @@ interface Interface {
   spell: { bg: Tincture; forza: number; start: Hex | null } | null;
   /** Spell that cannot be cast, explained in the hint. */
   note: Tincture | null;
+  /** The one open sheet of details: a team's unit card or a spell. */
+  info: Side | Tincture | null;
+  /** Enemy touched once, by key: a second touch strikes. */
+  confirm: string | null;
 }
 /** Hexes to highlight, by key. */
 interface BoardContext {
@@ -175,7 +177,7 @@ const SIDE_COL = { A: '#a32a2a', B: '#27588f' };
 
 let S: Battle,
   duo = false,
-  lockUntil = 0,
+  handover = 0, // timer del cambio di mano: finché corre, i comandi sono fermi
   aiTimer = 0,
   currentSeed = 'classico',
   log: LogLine[] = [],
@@ -183,9 +185,9 @@ let S: Battle,
   trails: Trail[] = [];
 let editHref = 'scudo.html'; // link to the editor with the current shield
 const now = () => performance.now();
-const ui: Interface = { hover: null, show: null, spell: null, note: null }; // note: magia che non si può lanciare, spiegata nel suggerimento         // spell: magia scelta, in attesa del bersaglio         // show: colpo che il computer sta per dare
+const ui: Interface = { hover: null, show: null, spell: null, note: null, info: null, confirm: null }; // note: magia che non si può lanciare, spiegata nel suggerimento         // spell: magia scelta, in attesa del bersaglio         // show: colpo che il computer sta per dare
 const seat = (): Side => (duo ? S.turn : 'A');
-const mine = () => !S.over && S.turn === seat() && now() >= lockUntil;
+const mine = () => !S.over && S.turn === seat() && !handover;
 const nameOf = (u: Unit) => (u.tower ? T.creatures.torre.name : unitName(u.cre, u.tid));
 const teamOf = (side: Side) => (side === 'A' ? 1 : 2);
 
@@ -266,20 +268,20 @@ function newGame(seed?: string | null): void {
   log = [];
   floats = [];
   trails = [];
-  ui.hover = ui.show = ui.spell = ui.note = null;
+  ui.hover = ui.show = ui.spell = ui.note = ui.confirm = null;
   anims.clear();
   lastPos.clear();
   S = Object.assign(G.newGame(currentSeed), { fx: [] });
   const edge = S.map.edge === 'vuoto' ? T.battle.edgeVoid : fill(T.battle.edgeWall, { damage: G.URTO });
   on.log('sys', `${fill(T.battle.intro, { map: S.map.name, a: esc(COMP.A.name), b: esc(COMP.B.name) })} ${edge}`);
   for (const s of ['A', 'B'] as const) {
-    const { capo } = COMP[s],
-      K = capo && CHIEF_LOOKS[capo],
-      text = capo && fill(T.battle.chief, { name: T.chiefs[capo].name, text: T.chiefs[capo].text, cost: CAPO_COSTO });
-    $('house' + s).textContent = COMP[s].name;
-    $('capo' + s).innerHTML = K
-      ? `<svg viewBox="0 0 40 40" role="img" aria-label="${esc(text)}"><title>${esc(text)}</title><rect x="1.5" y="1.5" width="37" height="37" fill="${K.bg}" stroke="#e9b93c" stroke-width="3"/>${badge(K, 20, 20, 29)}</svg>`
-      : '';
+    const { capo, name } = COMP[s],
+      text = capo
+        ? fill(T.battle.chief, { name: T.chiefs[capo].name, text: T.chiefs[capo].text, cost: CAPO_COSTO })
+        : fill(T.battle.arms, { house: name });
+    $('house' + s).textContent = name;
+    $('capo' + s).innerHTML =
+      `<svg viewBox="30 12 240 342" role="img" aria-label="${esc(text)}"><title>${esc(text)}</title>${armsSvg(s, 'crest' + s)}</svg>`;
   }
   $<HTMLAnchorElement>('btnEdit').href = editHref;
   $('btnRematch').lastChild!.textContent = duo ? T.battle.sameMap : T.battle.sameOpponent;
@@ -297,34 +299,43 @@ function nextTurn() {
 }
 function endMove(u: Unit): void {
   const was = S.turn;
-  ui.spell = ui.note = null;
+  ui.spell = ui.note = ui.confirm = null;
   G.endMove(u);
-  if (duo && S.turn !== was) lockUntil = now() + 350; // cambio di mano: un doppio clic non muove la pedina dell'altro
+  if (duo && S.turn !== was) {
+    // un doppio clic non muove la pedina dell'altro
+    clearTimeout(handover);
+    handover = window.setTimeout(() => {
+      handover = 0;
+    }, 350);
+  }
   nextTurn();
 }
 
-/* ---------- In alto: round, torri, chi deve ancora muovere ---------- */
+/* ---------- Le due colonne: round, mana e pedine di ogni squadra ---------- */
+const pips = (n: number) =>
+  `<span class="pips" role="img" aria-label="${fill(T.battle.manaLeft, { n, max: MANA_MAX })}">${Array.from({ length: MANA_MAX }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span>`;
+/* Dietro la figura il colore della squadra; oro se la figura è già di quel colore */
+const backdrop = (u: Unit) => (u.tid === (u.side === 'A' ? 'rosso' : 'azzurro') ? ' plain' : '');
+const portrait = (u: Unit) => {
+  const cre = drawingOf(u.cre, u.donna);
+  return `<img src="${tokenUrl(cre, u.tid)}" alt="" draggable="false"${artFlip(cre, u.side) ? ' style="transform:scaleX(-1)"' : ''}>`;
+};
 function renderStatus() {
   $('roundLabel').textContent = fill(T.battle.round, { n: S.round });
-  const a = towerOf('A'),
-    b = towerOf('B');
-  $('balanceBar').innerHTML =
-    `<span>${icon('torre')}${a.hp}</span><span class="track"><i style="width:${(a.hp + b.hp ? (a.hp / (a.hp + b.hp)) * 100 : 50).toFixed(1)}%"></i></span><span>${b.hp}${icon('torre')}</span>`;
-  document.querySelectorAll('.team-num').forEach((el, i) => el.classList.toggle('now', !S.over && S.turn === 'AB'[i]));
-  for (const s of ['A', 'B'] as const) {
-    const n = ready(s).length;
-    $(s === 'A' ? 'ownMagic' : 'rivalMagic').textContent =
-      `${T.battle.mana} ${S.mana[s]}/${MANA_MAX} · ${plural(T.battle.unitsLeft, n)}`;
-  }
+  document.body.classList.toggle('duo', duo);
+  // in due le magie stanno nella colonna di chi muove
+  const column = $('team' + seat());
+  if ($('spells').parentElement !== column) $('card' + seat()).after($('spells'));
   const chip = (u: Unit) => {
     const stuck = !u.done && !G.canAct(u),
       t = `${fill(T.battle.chip, { unit: nameOf(u), team: teamOf(u.side), hp: u.hp })}${u.done ? T.battle.chipMoved : stuck ? T.battle.chipTrapped : ''}`;
-    return `<li class="${u.id === S.active ? 'active' : u.done || stuck ? 'done' : ''}" data-chip="${u.id}" style="--c:${SIDE_COL[u.side]}" title="${t}" aria-label="${t}"><img src="${tokenUrl(drawingOf(u.cre, u.donna), u.tid)}" alt="" draggable="false"${artFlip(drawingOf(u.cre, u.donna), u.side) ? ' style="transform:scaleX(-1)"' : ''}></li>`;
+    return `<li class="${u.id === S.active ? 'active' : u.done || stuck ? 'done' : ''}${backdrop(u)}" data-chip="${u.id}" title="${t}" aria-label="${t}">${portrait(u)}</li>`;
   };
-  paint(
-    $('initiative'),
-    G.alive('A').map(chip).join('') + '<li class="vs" aria-hidden="true"></li>' + G.alive('B').map(chip).join('')
-  );
+  for (const s of ['A', 'B'] as const) {
+    $('team' + s).classList.toggle('now', !S.over && S.turn === s);
+    paint($('mana' + s), `${T.battle.mana}${pips(S.mana[s])}`);
+    paint($('queue' + s), G.alive(s).map(chip).join(''));
+  }
   const ov = $('overlay');
   if (!S.over) {
     ov.innerHTML = '';
@@ -334,7 +345,7 @@ function renderStatus() {
     draw = S.over === 'draw',
     side = S.over === 'lose' ? 'B' : 'A';
   if (ov.innerHTML) return;
-  ov.innerHTML = `<div class="overlay"><div class="cornice ov-card">${draw ? '' : achievementSvg(side)}<div class="ov-txt">${draw ? '' : `<div class="ov-segno">${icon(lost ? 'sconfitta' : 'vittoria')}</div>`}<h2 class="titolo">${draw ? T.battle.draw : lost ? T.battle.defeat : T.battle.victory}</h2><p>${draw ? '' : `${plural(T.battle.wins, S.round, { house: esc(COMP[side].name) })} `}${S.why}</p><div class="ov-btns"><button type="button" class="chunk gold" id="btnAgain">${icon('attacco')}${T.battle.again}</button><a class="chunk" href="${editHref}">${icon('scudo')}${duo ? T.battle.editShields : T.battle.editShield}</a></div></div></div></div>`;
+  ov.innerHTML = `<div class="overlay"><div class="cornice ov-card">${draw ? drawSvg() : lost ? defeatSvg() : achievementSvg(side)}<div class="ov-txt">${draw || lost ? '' : `<div class="ov-segno">${icon('vittoria')}</div>`}<h2 class="titolo">${draw ? T.battle.draw : lost ? T.battle.defeat : T.battle.victory}</h2><p>${draw ? '' : `${plural(T.battle.wins, S.round, { house: esc(COMP[side].name) })} `}${S.why}</p><div class="ov-btns"><button type="button" class="chunk gold" id="btnAgain">${icon('attacco')}${T.battle.again}</button><a class="chunk" href="${editHref}">${icon('scudo')}${duo ? T.battle.editShields : T.battle.editShield}</a></div></div></div></div>`;
 }
 
 function buildBoard() {
@@ -420,19 +431,29 @@ function unitArtSvg(u: Unit): string {
     G.canAct(u) &&
     !activeUnit()?.moved &&
     !activeUnit()?.attacked;
-  const ring = u.id === S.active ? ['#ffd23e', 'ring'] : free ? ['#fff4d0', 'ring lieve'] : null;
-  return `<g class="unit${u.done && !S.over ? ' done' : ''}" ${at(u)}>${ring ? `<g class="${ring[1]}"><ellipse cy="5" rx="41" ry="26" stroke="#2a2118" stroke-width="7" opacity=".55"/><ellipse cy="5" rx="41" ry="26" stroke="${ring[0]}" stroke-width="4"/></g>` : ''}
-    <ellipse cy="12" rx="24" ry="9" fill="#000" opacity=".34"/><g data-u="${u.id}"${hides(u) ? ' opacity=".55"' : ''}${isStone(u) ? ' class="pietra"' : ''}>${tokenUse(u)}${u.tower ? `<g transform="translate(-18 -50) scale(.12)">${armsSvg(u.side, 'arms' + u.side)}</g>` : ''}</g></g>`;
+  const state = u.id === S.active ? ' active' : free ? ' free' : '';
+  return `<g class="unit${u.done && !S.over ? ' done' : ''}" ${at(u)}>${u.tower ? '<ellipse cy="12" rx="24" ry="9" opacity=".34"/>' : `<ellipse class="base ${u.side.toLowerCase()}${state}" cy="9" rx="37" ry="19" pathLength="96"/>`}<g data-u="${u.id}"${hides(u) ? ' opacity=".55"' : ''}${isStone(u) ? ' class="pietra"' : ''}>${tokenUse(u)}${u.tower ? `<g transform="translate(-18 -50) scale(.12)">${armsSvg(u.side, 'arms' + u.side)}</g>` : ''}</g></g>`;
 }
-/* Barra della salute sotto la pedina, con la cornice del colore della squadra */
+const SKULL = '☠';
+const label = (text: string | number) =>
+  `<text y="29" text-anchor="middle" font-size="${text === SKULL ? 17 : 14}" font-weight="700" fill="#fff" stroke="#160f08" stroke-width="2.5" paint-order="stroke">${text}</text>`;
+/* Barra della salute sotto la pedina: `from` e `to` sono la parte che lampeggia, quella che si sta per perdere o recuperare */
+function barSvg(u: Unit, from = u.hp, to = u.hp, text: string | number = u.hp): string {
+  const w = (n: number) => ((46 * n) / u.maxHp).toFixed(1),
+    low = Math.min(from, to),
+    pct = low / u.maxHp,
+    col = pct > 0.5 ? '#3f8f45' : pct > 0.25 ? '#b9791a' : '#b5382a';
+  const change =
+    from === to
+      ? ''
+      : `<rect class="change${to > from ? ' gain' : to <= 0 ? ' fatal' : ''}" x="${(-23 + (46 * low) / u.maxHp).toFixed(1)}" y="17" width="${w(Math.abs(from - to))}" height="14" rx="2"/>`;
+  return `<rect x="-25" y="15" width="50" height="18" rx="5" fill="#160f08"/><rect x="-23" y="17" width="${w(low)}" height="14" rx="3" fill="${col}"/>${change}${label(text)}`;
+}
+/* Barra sotto la pedina, disco per la torre, e il segno di chi perde la mossa */
 function unitUiSvg(u: Unit): string {
   const disc = (x: number, y: number, r: number, fill: string, ink: string, text: string | number, title: string) =>
     `<g transform="translate(${x} ${y})"><title>${title}</title><circle r="${r}" fill="${fill}" stroke="#2a2118" stroke-width="1.800"/><text y="${r * 0.38}" text-anchor="middle" font-size="${r * 1.15}" font-weight="700" fill="${ink}">${text}</text></g>`;
-  const pct = u.hp / u.maxHp,
-    col = pct > 0.5 ? '#5cb85c' : pct > 0.25 ? '#e0a02a' : '#d64535';
-  const row = u.tower
-    ? disc(0, 24, 17, SIDE_COL[u.side], '#fff4e2', u.hp, T.battle.towerHealth)
-    : `<rect x="-27" y="15" width="54" height="12" rx="6" fill="${SIDE_COL[u.side]}" stroke="#160f08" stroke-width="1.5"/><rect x="-23.500" y="18" width="47" height="6" rx="3" fill="#160f08"/><rect x="-23.500" y="18" width="${(47 * pct).toFixed(1)}" height="6" rx="3" fill="${col}"/>`;
+  const row = u.tower ? disc(0, 24, 17, SIDE_COL[u.side], '#fff4e2', u.hp, T.battle.towerHealth) : barSvg(u);
   const x = u.side === 'A' ? 26 : -26,
     st = isStone(u)
       ? [T.battle.stone.mark, '#d5d5d0', T.battle.stone.title]
@@ -636,15 +657,33 @@ function renderBoard() {
 }
 
 /* ---------- Anteprima: dove finisce chi viene colpito e quanta salute perde ---------- */
-const lossSvg = (c: Point, text: string, col = '#c62828') =>
-  `<g transform="translate(${c.x.toFixed(1)} ${(c.y - 50).toFixed(1)})"><rect x="-27" y="-14" width="54" height="27" rx="13" fill="${col}" stroke="#fff0e0" stroke-width="2.500"/><text y="7" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">${text}</text></g>`;
-function hitSvg(att: Unit, def: Unit, o: Outcome): string {
+const noteSvg = (x: number, y: number, text: string, col: string) =>
+  `<text x="${x}" y="${y}" font-size="16" font-weight="700" fill="${col}" stroke="#160f08" stroke-width="3.5" paint-order="stroke">${text}</text>`;
+const onUnit = (u: Unit, svg: string) => {
+  const c = hexCenter(u.q, u.r);
+  return `<g transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})">${svg}</g>`;
+};
+const noteOn = (u: Unit, text: string, col: string) => onUnit(u, noteSvg(29, 30, text, col));
+/** Health each unit is about to lose, by id: drawn on its bar and written on its card. */
+type Losses = Map<Unit, number>;
+let losses: Losses = new Map();
+const lose = (list: Losses, u: Unit, n: number) => list.set(u, Math.min(u.hp, (list.get(u) || 0) + n));
+const lossSvg = (u: Unit, n: number): string => {
+  const left = u.hp - n,
+    much = noteSvg(u.tower ? 21 : 29, 30, `−${n}`, '#ffd9cf');
+  return onUnit(
+    u,
+    u.tower
+      ? `<circle class="change" cy="24" r="17"/>${label(left > 0 ? u.hp : SKULL)}${much}`
+      : barSvg(u, u.hp, left, left > 0 ? u.hp : SKULL) + much
+  );
+};
+function hitSvg(att: Unit, def: Unit, o: Outcome, list: Losses): string {
   const d = hexCenter(def.q, def.r),
     bump = (o.rock || o.crash) && !o.land;
   let out = '';
   if (o.land || o.rock || o.crash) {
     let e = o.land ? hexCenter(o.land.q, o.land.r) : d;
-    const wall = o.crash ? hexCenter(o.crash.q, o.crash.r) : null;
     if (bump) {
       const a = hexCenter(att.q, att.r);
       e = { x: d.x + (d.x - a.x) * 0.45, y: d.y + (d.y - a.y) * 0.45 };
@@ -652,11 +691,11 @@ function hitSvg(att: Unit, def: Unit, o: Outcome): string {
     if (o.land && !o.drown && !o.fall)
       out += `<g transform="translate(${e.x.toFixed(1)} ${e.y.toFixed(1)})" opacity=".55">${tokenUse(def)}</g>`;
     out += `<path d="M${d.x.toFixed(1)} ${d.y.toFixed(1)} L${e.x.toFixed(1)} ${e.y.toFixed(1)}" stroke="#2a2118" stroke-width="13" stroke-linecap="round"/><path d="M${d.x.toFixed(1)} ${d.y.toFixed(1)} L${e.x.toFixed(1)} ${e.y.toFixed(1)}" stroke="#ffd23e" stroke-width="7" marker-end="url(#punta)"/>`;
-    if (wall) out += lossSvg(wall, '−' + G.URTO);
+    if (o.crash) lose(list, o.crash, G.URTO);
   }
-  for (const e of o.near) out += lossSvg(hexCenter(e.q, e.r), '−' + o.blast);
-  out += lossSvg(d, o.kill ? '✕' : '−' + o.lost, o.kill ? '#1b1b1f' : undefined);
-  if (o.ret) out += lossSvg(hexCenter(att.q, att.r), '−' + o.ret, '#8a5310');
+  for (const e of o.near) lose(list, e, o.blast);
+  lose(list, def, o.kill ? def.hp : o.lost);
+  if (o.ret) lose(list, att, o.ret);
   return out;
 }
 /* Puntando un esagono libero: chi potresti colpire da lì, e con che effetto */
@@ -710,33 +749,31 @@ function spellPreview(): string {
   const inside = (list: Unit[]) => list.filter(u => u.hp > 0 && cells.some(([q, r]) => q === u.q && r === u.r)),
     foes = [...G.alive(sideOf(act.side)), towerOf(sideOf(act.side))],
     mates = [...G.alive(act.side), towerOf(act.side)];
-  const bub = (u: Unit, t: string, col?: string) => lossSvg(hexCenter(u.q, u.r), t, col);
-  if (bg === 'rosso')
-    return inside(foes)
-      .map(u => bub(u, `−${Math.min(SPELLS.rosso.danno[i], u.hp)}`))
-      .join('');
+  if (bg === 'rosso') {
+    for (const u of inside(foes)) lose(losses, u, SPELLS.rosso.danno[i]);
+    return '';
+  }
   if (bg === 'nero') {
-    const e = unitAt(tgt.q, tgt.r)!,
-      { danno } = SPELLS.nero;
-    return bub(e, danno[i] === Infinity ? '☠' : `−${Math.min(danno[i], e.hp)}`);
+    lose(losses, unitAt(tgt.q, tgt.r)!, SPELLS.nero.danno[i]);
+    return '';
   }
   if (bg === 'argento')
     return inside(mates.filter(u => !u.tower))
-      .map(u =>
-        bub(
-          u,
-          `+${Math.min(u === unitAt(tgt.q, tgt.r) ? SPELLS.argento.cura[i] : SPELLS.argento.vicini[i], u.maxHp - u.hp)}`,
-          '#2a8a4a'
-        )
-      )
+      .map(u => {
+        const n = Math.min(
+          u === unitAt(tgt.q, tgt.r) ? SPELLS.argento.cura[i] : SPELLS.argento.vicini[i],
+          u.maxHp - u.hp
+        );
+        return n ? onUnit(u, barSvg(u, u.hp, u.hp + n)) + noteOn(u, `+${n}`, '#b6ffc5') : '';
+      })
       .join('');
   if (bg === 'oro')
     return inside(mates)
-      .map(u => bub(u, T.battle.shelter, '#b98a12'))
+      .map(u => noteOn(u, T.battle.shelter, '#ffe08a'))
       .join('');
   if (bg === 'azzurro')
     return inside(foes.filter(u => !u.tower && !CREATURES[u.cre].fermo))
-      .map(u => bub(u, '→ ' + SPELLS.azzurro.spinta[i], '#1e5aa8'))
+      .map(u => noteOn(u, '→ ' + SPELLS.azzurro.spinta[i], '#bfe0ff'))
       .join('');
   if (bg === 'verde')
     return inside(foes.filter(u => !u.tower)).length || cells.length
@@ -752,23 +789,50 @@ function spellPreview(): string {
 function renderPreview() {
   const a = ui.show || aim();
   let html = '';
-  if (a.act && a.foe && a.o) html = hitSvg(a.act, a.foe, a.o);
+  losses = new Map();
+  if (a.act && a.foe && a.o) html = hitSvg(a.act, a.foe, a.o, losses);
   else if (a.act && a.step) {
     const { act, step } = a;
     html = fromThere(act, step, () =>
       targetsOf(act)
-        .map(e => hitSvg(act, e, { ...outcome(act, e), ret: 0 }))
+        .map(e => {
+          // ogni bersaglio è una scelta a sé: di chi compare in più scelte si mostra la perdita più grande
+          const one: Losses = new Map(),
+            svg = hitSvg(act, e, { ...outcome(act, e), ret: 0 }, one);
+          for (const [u, n] of one) losses.set(u, Math.max(n, losses.get(u) || 0));
+          return svg;
+        })
         .join('')
     );
     const n = G.quake(act);
-    if (n && step.d)
-      for (const e of G.stompTargets(act, step.q, step.r).filter(e => !G.warded(e))) {
-        const c = hexCenter(e.q, e.r);
-        html += lossSvg({ x: c.x + 26, y: c.y + 8 }, '−' + n, '#6b4a1b');
-      }
+    if (n && step.d) for (const e of G.stompTargets(act, step.q, step.r).filter(e => !G.warded(e))) lose(losses, e, n);
   }
-  if (ui.spell) html = spellPreview();
+  if (ui.spell) {
+    losses = new Map();
+    html = spellPreview();
+  }
+  html += [...losses]
+    .filter(([, n]) => n > 0)
+    .map(([u, n]) => lossSvg(u, n))
+    .join('');
   $('board').querySelector('.prevlayer')!.innerHTML = html ? `<g pointer-events="none" fill="none">${html}</g>` : '';
+}
+/* Il suggerimento si vede quando dice qualcosa che la plancia non mostra; gli altri restano per chi usa un lettore di schermo */
+function hintMatters(): boolean {
+  if (ui.spell || ui.note || ui.confirm) return true;
+  if (mine() && siteNote()) return true; // tempio o torre di guardia: che cosa danno
+  const { o } = ui.show || aim();
+  if (!o && !(mine() && activeUnit())) return false; // di chi è il turno lo dicono già i cerchi e lo stemma acceso
+  if (duo || S.round === 1) return true;
+  if (o) return !!(o.fall || o.drown || o.rock || o.crash || o.near.length || o.stun || o.mute || o.heal);
+  const act = activeUnit();
+  if (!act || !mine()) return false;
+  const { step } = aim(),
+    at = step || act,
+    open = (list: Unit[]) => list.some(e => !G.warded(e));
+  if (G.quake(act) && (step?.d || !act.stomped) && open(G.stompTargets(act, at.q, at.r))) return true;
+  if (step || targetsOf(act).length) return false;
+  return open(G.roarTargets(act)) || ![...reachable(act).values()].some(x => x.d); // ruggito, o nessuna mossa
 }
 /** The name of the unit, when there is only one. */
 const only = (list: Unit[]) => (list.length === 1 ? nameOf(list[0]) : '');
@@ -783,12 +847,11 @@ function hintText(): string {
     return fill(T.battle.aiming, {
       spell: T.spells[bg].name,
       strength: forza,
-      text: spellText(bg, forza),
-      ask: ask[0].toUpperCase() + ask.slice(1)
+      ask
     });
   }
   const note = ui.note && magie(seat()).find(x => x.bg === ui.note);
-  if (note) return `<b>${T.spells[note.bg].name}</b>: ${spellText(note.bg, note.forza)}. ${spellWhy()}`;
+  if (note) return `<b>${T.spells[note.bg].name}</b>: ${spellWhy()}`;
   if (!duo && S.turn === 'B' && !a.foe) return T.battle.enemyTurn;
   if (a.act && a.foe && a.o) {
     const { o, foe } = a,
@@ -819,9 +882,9 @@ function hintText(): string {
     if (o.mute) bits.push(T.battle.silences);
     if (o.ret) bits.push(fill(T.battle.answers, { damage: o.ret }));
     if (o.heal) bits.push(fill(T.battle.recovers, { amount: o.heal }));
-    return `${ui.show ? `${fill(T.battle.attacker, { unit: nameOf(a.act) })} ` : ''}${nameOf(foe)}: ${bits.join(', ')}`;
+    return `${ui.show ? `${fill(T.battle.attacker, { unit: nameOf(a.act) })} ` : ''}${nameOf(foe)}: ${bits.join(', ')}${ui.confirm ? T.battle.tapAgain : ''}`;
   }
-  if (!act) return T.battle.chooseUnit + siteNote();
+  if (!act) return siteNote().slice(3) || T.battle.chooseUnit;
   if (a.step) {
     const n = fromThere(act, a.step, () => targetsOf(act).length),
       tr = G.quake(act),
@@ -848,37 +911,92 @@ function hintText(): string {
 function renderHint() {
   const h = $('hintbar'),
     tip = hintText();
-  h.className = 'hint' + (ui.spell ? ' spellmode' : !S.over && !duo && S.turn === 'B' ? ' ai' : '');
-  h.innerHTML =
-    tip && duo
-      ? `<span class="turno t${teamOf(S.turn)}">${fill(T.battle.team, { n: teamOf(S.turn) })}</span>${tip}`
-      : tip;
+  h.className =
+    'hint' +
+    (hintMatters() ? '' : ' quiet') +
+    (ui.spell ? ' spellmode' : !S.over && !duo && S.turn === 'B' ? ' ai' : '');
+  const who =
+    tip && duo ? `<span class="turno t${teamOf(S.turn)}">${fill(T.battle.team, { n: teamOf(S.turn) })}</span>` : '';
+  h.innerHTML = `<div>${who}${tip}</div>`;
   h.style.visibility = tip ? '' : 'hidden';
   renderPreview();
-  renderUnitCard();
+  renderCard('A');
+  renderCard('B');
+  renderInfo();
 }
-function unitState(u: Unit): string {
-  const W = T.battle.state;
-  if (isStone(u)) return W.stone;
-  if (u.reload || u.idle === 'ricarica') return W.reload;
-  if (u.tower) return '';
-  if (!u.done && !G.canAct(u)) return W.trapped;
-  return u.done ? W.moved : u.rooted ? W.rooted : W.waiting;
+const infoButton = (key: Side | Tincture, name: string) =>
+  `<button type="button" class="info" data-info="${key}" aria-expanded="${ui.info === key}" aria-label="${fill(T.battle.detailsOf, { name: esc(name) })}" title="${T.page.details}"><span>i</span></button>`;
+/* Il dettaglio aperto. Dove c'è posto sta dentro la scheda; su telefoni e tablet in piedi in un pannello solo per tutti,
+   che scivola sopra il suggerimento: la pagina non si sposta. Quale dei due si vede lo decide battle.css */
+interface Info {
+  title: string;
+  lines: string[];
 }
-function renderUnitCard() {
-  const u = (ui.hover && unitAt(...ui.hover)) || activeUnit(),
-    el = $('unitCard'),
-    ab = $('abil');
-  el.style.visibility = ab.style.visibility = u ? '' : 'hidden';
-  if (!u) return;
+const infoHtml = ({ lines }: Info) => lines.map(l => `<p>${l}</p>`).join('');
+const details = (key: Side | Tincture, info: Info) =>
+  ui.info === key ? `<div class="details">${infoHtml(info)}</div>` : '';
+/** What the open *i* explains: a unit, a spell of the side to move, or nothing. */
+function openInfo(): Info | null {
+  if (ui.info === 'A' || ui.info === 'B') return unitInfo(cardUnit(ui.info).u);
+  const spell = magie(seat()).find(m => m.bg === ui.info);
+  return spell ? spellInfo(spell) : null;
+}
+function renderInfo() {
+  const panel = $('infoPanel'),
+    info = openInfo();
+  panel.classList.toggle('open', !!info);
+  panel.inert = !info;
+  if (!info) return; // chiudendosi tiene il testo, che scivola via con lui
+  paint($('infoTitle'), esc(info.title));
+  paint($('infoText'), infoHtml(info));
+}
+function toggleInfo(key: Side | Tincture | null): void {
+  ui.info = ui.info === key ? null : key;
+  render();
+}
+/* Le abilità sono scritte «Nome: che cosa fa.», anche due di seguito */
+const abilities = (text: string) => text.split(/(?<=\.) (?=[^:.]+:)/).map(l => l.replace(/^([^:.]+):/, '<b>$1</b>:'));
+/* Ogni squadra ha la sua scheda: la pedina sotto il puntatore, se no quella che muove o che sta per essere colpita.
+   Senza nessuno da mostrare la scheda tiene il posto, nascosta: le magie sotto non si spostano */
+function cardUnit(side: Side): { u: Unit; shown: boolean } {
+  const of = (u: Unit | null | undefined) => (u?.side === side ? u : null),
+    u = of(ui.hover && unitAt(...ui.hover)) || of(activeUnit()) || of(ui.show?.foe);
+  return { u: u || G.alive(side)[0] || towerOf(side), shown: !!u };
+}
+function unitInfo(u: Unit): Info {
+  const mod = G.tintFor(u.tid);
+  const state = isStone(u)
+    ? T.battle.stone.title
+    : u.reload || u.idle === 'ricarica'
+      ? T.battle.reload.title
+      : !u.tower && !u.done && !G.canAct(u)
+        ? T.battle.trapped.title
+        : u.rooted && !u.done
+          ? T.battle.rooted
+          : '';
+  return {
+    title: nameOf(u),
+    lines: [
+      state && `<b>${state}.</b>`,
+      fill(T.battle.maxHealth, { n: u.maxHp }),
+      ...abilities(T.creatures[u.cre].ability),
+      CREATURES[u.cre].fly ? T.battle.flies : '',
+      mod ? fill(T.battle.colour, { text: mod.text }) : ''
+    ].filter(Boolean)
+  };
+}
+function renderCard(side: Side) {
+  const el = $('card' + side),
+    { u, shown } = cardUnit(side);
+  el.style.visibility = shown ? '' : 'hidden';
   const C = CREATURES[u.cre],
+    lost = losses.get(u),
     stat = (i: IconName, label: string, v: string | number) =>
       `<span title="${label}"><i class="i-${i}">${icon(i, label)}</i>${v}</span>`;
-  el.style.setProperty('--c', SIDE_COL[u.side]);
-  el.innerHTML = `<span class="pic"><img src="${tokenUrl(drawingOf(u.cre, u.donna), u.tid)}" alt=""${artFlip(drawingOf(u.cre, u.donna), u.side) ? ' style="transform:scaleX(-1)"' : ''}></span><div><h2>${nameOf(u)}${u.recruit ? T.battle.recruit : ''}</h2><div class="stats">${stat('salute', T.battle.stats.health, `${u.hp}/${u.maxHp}`)}${stat('attacco', T.battle.stats.damage, u.danno + (C.range ? 0 : u.lama))}${u.tower ? '' : stat('velocita', T.battle.stats.steps, u.vel)}${C.range ? stat('tiro', T.battle.stats.range, C.range) : ''}</div><div class="state">${unitState(u)}</div></div>`;
-  const mod = G.tintFor(u.tid);
-  ab.innerHTML =
-    T.creatures[u.cre].ability + (C.fly ? T.battle.flies : '') + (mod ? fill(T.battle.colour, { text: mod.text }) : '');
+  paint(
+    el,
+    `<span class="pic${backdrop(u)}">${portrait(u)}</span><h2>${nameOf(u)}${u.recruit ? T.battle.recruit : ''}</h2>${infoButton(side, nameOf(u))}<div class="stats">${stat('salute', T.battle.stats.health, `${u.hp}${lost ? `<em>→${u.hp - lost}</em>` : ''}`)}${stat('attacco', T.battle.stats.damage, u.danno + (C.range ? 0 : u.lama))}${u.tower ? '' : stat('velocita', T.battle.stats.steps, u.vel)}${C.range ? stat('tiro', T.battle.stats.range, C.range) : ''}</div>${details(side, unitInfo(u))}`
+  );
 }
 /* ---------- Magie della squadra di turno ---------- */
 const SPELL_ICON: Record<Tincture, string> = {
@@ -889,15 +1007,12 @@ const SPELL_ICON: Record<Tincture, string> = {
   nero: 'ombra-vortice',
   verde: 'radice-viticcio'
 };
-/* Con una magia scelta: le forze tra cui scegliere, quelle che il mana non paga sono spente */
-function strengthPicker(): string {
-  if (!ui.spell) return '';
-  const { bg, forza } = ui.spell,
-    max = magie(seat()).find(x => x.bg === bg)!.forza;
+/* Le forze tra cui scegliere, per chi ne ha più di una: quelle che il mana non paga sono spente */
+function strengthPicker({ bg, forza: max }: KnownSpell): string {
   if (max < 2) return '';
   const button = (n: number) =>
-    `<button type="button" class="chunk" data-forza="${n}" aria-pressed="${n === forza}"${n > S.mana[seat()] ? ' disabled' : ''}>${n}</button>`;
-  return `<span class="forze" role="group" aria-label="${T.battle.strengthLabel}">${T.battle.strength}${Array.from({ length: max }, (_, i) => button(i + 1)).join('')}</span>`;
+    `<button type="button" class="chunk" data-forza="${n}" data-of="${bg}" aria-pressed="${ui.spell?.bg === bg && ui.spell.forza === n}"${n > S.mana[seat()] ? ' disabled' : ''}>${n}</button>`;
+  return `<span class="forze" role="group" aria-label="${fill(T.battle.strengthOf, { spell: T.spells[bg].name })}">${T.battle.strength}${Array.from({ length: max }, (_, i) => button(i + 1)).join('')}</span>`;
 }
 /* Perché questa magia ora non si può lanciare ('' se si può) */
 function spellWhy(): string {
@@ -907,40 +1022,59 @@ function spellWhy(): string {
   const W = T.battle.why;
   return S.over ? W.over : !mine() ? W.wait : mana < 1 ? W.noMana : !act ? W.noUnit : act.attacked ? W.acted : '';
 }
+/* La forza scelta, se la magia è in mano; se no la più alta che il mana paga */
+const strengthOf = (m: KnownSpell) =>
+  ui.spell?.bg === m.bg ? ui.spell.forza : G.bestStrength(seat(), m.bg) || m.forza;
+const spellInfo = (m: KnownSpell): Info => ({
+  title: T.spells[m.bg].name,
+  lines: [spellText(m.bg, strengthOf(m)) + '.']
+});
 function spellButton(m: KnownSpell): string {
-  const armed = !!ui.spell && ui.spell.bg === m.bg,
-    forza = armed ? ui.spell!.forza : G.bestStrength(seat(), m.bg) || m.forza,
+  const armed = ui.spell?.bg === m.bg,
+    forza = strengthOf(m),
     why = spellWhy();
   const ready = armed || !why,
     dark = m.bg === 'argento' || m.bg === 'oro';
-  return `<button type="button" class="card spell${armed ? ' armed' : ''}${ready ? ' ready' : ''}" data-spell="${m.bg}" aria-pressed="${armed}" aria-disabled="${!ready}">
+  return `<div class="card spell-card${armed ? ' armed' : ''}"><button type="button" class="spell${armed ? ' armed' : ''}${ready ? ' ready' : ''}" data-spell="${m.bg}" aria-pressed="${armed}" aria-disabled="${!ready}">
     <svg class="crest" viewBox="30 12 240 342" aria-hidden="true"><path d="${SHIELD_PATH}" fill="${LOOKS[m.bg].hex}" stroke="#8d6414" stroke-width="16" stroke-linejoin="round"/><image href="${vfxUrl(SPELL_ICON[m.bg])}" x="50" y="50" width="200" height="200"${dark ? ' style="filter:brightness(0) opacity(.6)"' : ''}/></svg>
-    <span class="spell-txt"><b>${T.spells[m.bg].name}</b><span class="eff">${fill(T.battle.spellCost, { strength: forza })}</span></span>
-    <span class="tip">${why ? `<em>${why}</em>` : ''}${spellText(m.bg, forza)}.</span></button>`;
+    <span class="cost" aria-label="${fill(T.battle.manaCost, { n: forza })}">${forza}</span><span class="spell-txt">${T.spells[m.bg].name}</span></button>${infoButton(m.bg, T.spells[m.bg].name)}${strengthPicker(m)}${details(m.bg, spellInfo(m))}</div>`;
+}
+/* Ridisegnando le magie, o spostandole nell'altra colonna, il browser toglie il fuoco al pulsante: chi gioca da tastiera
+   lo ritrova sullo stesso, o sulla prima magia se l'altra squadra non ha quella */
+function keepSpellFocus(): () => void {
+  const box = $('spells'),
+    el = document.activeElement;
+  if (!(el instanceof HTMLElement) || !box.contains(el)) return () => {};
+  const { spell, info, forza, of } = el.dataset,
+    same = spell
+      ? `[data-spell="${spell}"]`
+      : info
+        ? `[data-info="${info}"]`
+        : `[data-forza="${forza}"][data-of="${of}"]:enabled`;
+  return () => {
+    if (el.isConnected && document.activeElement === el) return;
+    (box.querySelector<HTMLElement>(same) ?? box.querySelector<HTMLElement>('[data-spell]'))?.focus({
+      preventScroll: true
+    });
+  };
 }
 function renderSpells() {
   const side = seat(),
     box = $('spells'),
     mana = S.mana[side];
-  const focused =
-    document.activeElement instanceof HTMLElement && box.contains(document.activeElement)
-      ? document.activeElement.dataset.spell
-      : null;
-  const scrolled = box.querySelector('.spell-row')?.scrollLeft || 0; // sui telefoni le magie scorrono: ridisegnando si resta dov'eri
   paint(
     box,
-    `<span class="mana-row"><span class="manabar" title="${fill(T.battle.manaHelp, { max: MANA_MAX })}">${T.battle.mana}<span class="pips" role="img" aria-label="${fill(T.battle.manaLeft, { n: mana, max: MANA_MAX })}">${Array.from({ length: MANA_MAX }, (_, i) => `<i${i < mana ? ' class="on"' : ''}></i>`).join('')}</span></span>${strengthPicker()}</span><div class="spell-row">${magie(side).map(spellButton).join('')}</div>`
+    `<div class="manabar" title="${fill(T.battle.manaHelp, { max: MANA_MAX })}">${T.battle.mana}${pips(mana)}</div><div class="spell-row">${magie(side).map(spellButton).join('')}</div>`
   );
-  box.querySelector('.spell-row')!.scrollLeft = scrolled;
-  if (focused) box.querySelector<HTMLElement>(`[data-spell="${focused}"]`)?.focus({ preventScroll: true });
 }
-function toggleSpell(bg: Tincture): void {
+function toggleSpell(bg: Tincture, forza?: number): void {
   const m = magie(seat()).find(x => x.bg === bg);
   if (!m) return;
-  ui.note = null;
+  ui.note = ui.confirm = null;
   if (spellWhy())
     ui.note = bg; // non si può lanciare: il suggerimento dice che cosa fa e perché
-  else ui.spell = ui.spell && ui.spell.bg === bg ? null : { bg, forza: G.bestStrength(seat(), bg), start: null };
+  else if (forza && ui.spell?.bg === bg) ui.spell.forza = forza;
+  else ui.spell = ui.spell?.bg === bg ? null : { bg, forza: forza || G.bestStrength(seat(), bg), start: null };
   render();
 }
 function spellClick(q: number, r: number): void {
@@ -981,8 +1115,10 @@ function renderLog() {
 }
 function render(): void {
   for (const u of S.units) if (!document.getElementById(tokenId(u))) return;
+  const refocus = keepSpellFocus();
   renderStatus();
   renderSpells();
+  refocus();
   renderBoard();
   renderHint();
   renderLog();
@@ -1015,16 +1151,23 @@ function pick(u: Unit | null): void {
   G.select(u);
   render();
 }
-function boardClick(q: number, r: number): void {
+function boardClick(q: number, r: number, touch = false): void {
   if (!mine()) return;
-  ui.note = null;
+  const asked = ui.confirm;
+  ui.note = ui.confirm = null;
   if (ui.spell) return spellClick(q, r);
   const act = activeUnit(),
     tgt = unitAt(q, r);
   if (tgt && tgt.side === S.turn) return pick(tgt);
   if (!act) return;
   if (tgt) {
-    if (!targetsOf(act).includes(tgt)) return;
+    if (!targetsOf(act).includes(tgt)) return renderHint();
+    // col dito non si passa sopra: il primo tocco fa vedere che cosa succede, il secondo colpisce
+    if (touch && asked !== key(q, r)) {
+      ui.confirm = key(q, r);
+      ui.hover = [q, r];
+      return renderHint();
+    }
     return strike(act, tgt);
   }
   const step = reachable(act).get(key(q, r));
@@ -1040,7 +1183,7 @@ const pass = () => {
   if (u && mine()) endMove(u);
 };
 function back(): void {
-  ui.note = null;
+  ui.note = ui.confirm = null;
   if (ui.spell) {
     if (ui.spell.start) ui.spell.start = null;
     else ui.spell = null;
@@ -1090,7 +1233,7 @@ function aiTurn() {
         render();
       }
       later(() => endMove(p.u), to ? 300 : 60);
-    }, 320);
+    }, 700);
   }, 200);
 }
 
@@ -1104,7 +1247,7 @@ function init() {
   };
   board.addEventListener('click', e => {
     const h = hexOf(e);
-    if (h) boardClick(...h);
+    if (h) boardClick(...h, e instanceof PointerEvent && e.pointerType === 'touch');
   });
   board.addEventListener('mouseover', e => {
     const h = hexOf(e);
@@ -1129,23 +1272,33 @@ function init() {
   ).forEach(name => {
     new Image().src = vfxUrl(name);
   });
-  $('initiative').addEventListener('click', e => {
-    const c = closest(e, '[data-chip]');
-    if (c && mine()) pick(unitById(Number(c.dataset.chip)));
-  });
+  for (const s of ['A', 'B'] as const)
+    $('team' + s).addEventListener('click', e => {
+      const c = closest(e, '[data-chip]'),
+        i = closest(e, '[data-info]');
+      if (c && mine()) pick(unitById(Number(c.dataset.chip)));
+      if (i) toggleInfo(i.dataset.info as Side | Tincture);
+      // chi clicca col mouse non deve lasciare il fuoco sul pulsante: lo spazio chiude la mossa
+      if (e.detail > 0 && document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    });
   $('btnWait').addEventListener('click', pass);
   $('spells').addEventListener('click', e => {
     const f = closest(e, '[data-forza]');
-    if (f && ui.spell) {
-      ui.spell.forza = Number(f.dataset.forza);
-      return render();
-    }
+    if (f) return toggleSpell(f.dataset.of as Tincture, Number(f.dataset.forza));
     const b = closest(e, '[data-spell]');
     if (b) toggleSpell(b.dataset.spell as Tincture);
   });
-  document.querySelector<HTMLElement>('.hud')!.addEventListener('click', e => {
-    if (e.detail > 0 && document.activeElement instanceof HTMLElement) document.activeElement.blur();
-  });
+  $('infoClose').addEventListener('click', () => toggleInfo(null));
+  // il pannello si chiude anche toccando altrove; al computer il dettaglio nella scheda resta aperto mentre si gioca
+  document.addEventListener(
+    'click',
+    e => {
+      if (!ui.info || closest(e, '[data-info], #infoPanel') || !$('infoPanel').checkVisibility()) return;
+      ui.info = null;
+      render();
+    },
+    true
+  );
   $('overlay').addEventListener('click', e => {
     if (closest(e, '#btnAgain')) newGame();
   });

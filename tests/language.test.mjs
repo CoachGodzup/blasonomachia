@@ -61,6 +61,10 @@ test('an English browser gets the battle in English, log included', async () => 
     document.querySelector(`[data-chip="${G.alive(G.S.turn).find(G.canAct).id}"]`).click();
   });
   await english(p, 'unit chosen');
+  for (const key of await p.eval(() => [...document.querySelectorAll('[data-info]')].map(b => b.dataset.info))) {
+    await click(p, `[data-info="${key}"]`);
+    await english(p, 'details of ' + key);
+  }
   // the computer moves both sides to the end of the game
   await p.eval(() => {
     const G = window.blasonomachia.rules;
@@ -83,6 +87,42 @@ test('an English browser gets the battle in English, log included', async () => 
   await english(p, 'end of the game');
   assert.deepEqual(p.errors, []);
   await p.close();
+});
+
+test('defeat and draw are in English, and the result fits a small phone', async () => {
+  for (const [hp, title, motto] of [
+    [[20, 30], 'Defeat', 'Gaudium Derriense'],
+    [[30, 30], 'Draw', 'Aequo Marte']
+  ]) {
+    const p = await chrome.newPage({ lang: 'en-GB', width: 360, height: 640 });
+    await p.goto(pageUrl('battle.html', '#seed=classico'));
+    // the last move of the last round, with one unit a side
+    await p.eval(hp => {
+      const G = window.blasonomachia.rules;
+      ['A', 'B'].forEach((side, i) => {
+        const [last, ...others] = G.alive(side);
+        for (const u of others) u.hp = 0;
+        Object.assign(last, { hp: hp[i], q: i ? 7 : 3, r: 4 + i, done: !!i });
+      });
+      G.S.round = G.MAX_ROUNDS;
+    }, hp);
+    await click(p, '.hex[data-q="3"][data-r="4"]');
+    await click(p, '#btnWait');
+    await p.waitFor(() => document.querySelector('.ov-card')?.checkVisibility({ visibilityProperty: true }));
+    await english(p, title);
+    const got = await p.eval(() => {
+      const card = document.querySelector('.ov-card'),
+        b = card.getBoundingClientRect();
+      return [
+        card.querySelector('h2').textContent,
+        card.querySelector('svg text').textContent,
+        b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight
+      ];
+    });
+    assert.deepEqual(got, [title, motto, true]);
+    assert.deepEqual(p.errors, []);
+    await p.close();
+  }
 });
 
 test('the language chosen on the title page stays, on the other pages too', async () => {
