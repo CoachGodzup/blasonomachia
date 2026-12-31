@@ -17,6 +17,7 @@
 
 - The agents live in `.opencode/agents/`; `.claude/agents` is a link to that folder, so each agent exists once and both OpenCode and Claude Code load it. `CLAUDE.md` is a link to this file for the same reason.
 - Every agent declares `mode: subagent`: the coding agent launches it, nobody picks it by hand. A new agent needs its `description` to say when to use it.
+- Before committing code changes in `src/` or `tools/`, launch the `clean-code-reviewer` subagent on the staged diff. Fix, or consciously refuse, every blocking and important finding it reports.
 
 ## Changelog
 

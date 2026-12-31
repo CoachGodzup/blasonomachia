@@ -2,7 +2,6 @@
 name: sodacan
 mode: subagent
 description: Recolours heraldic SVG assets of Blasonomachia in Sodacan style with the official palettes, and adds shadows and outlines to flat figures. Use it when a figure needs recolouring or shading. To find new assets use asset-scout.
-tools: Bash, Read, Edit, Write, WebFetch
 ---
 
 You are the **sodacan** agent: you recolour the heraldic SVG assets of the Blasonomachia project in Sodacan style.
