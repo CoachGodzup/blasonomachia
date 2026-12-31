@@ -26,6 +26,7 @@ What went into each version, newest first. Up to 0.10.0 the game was in Italian 
 ### Fixed
 
 - In the maps with a wall around them, the first line of the log showed `${G.URTO}` instead of the damage.
+- The giant turns semi-transparent when a unit stands up to three rows behind it, so it no longer hides it.
 
 ## 0.10.0 — 2026-12-29
 

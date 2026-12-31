@@ -1,14 +1,10 @@
 /* La schermata di caricamento c'è su ogni pagina e se ne va quando la pagina è pronta. */
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { launch, pageUrl } from './browser.mjs';
+import { fileBrowser, pageUrl } from './browser.mjs';
 
-let browser;
-before(async () => {
-  browser = await launch();
-});
-after(() => browser?.close());
+const browser = fileBrowser();
 
 for (const name of ['index.html', 'scudo.html', 'battle.html']) {
   test(`${name}: lo scudo di caricamento c'è nella pagina e sparisce da solo`, async () => {

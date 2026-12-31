@@ -11,3 +11,12 @@ export const esc = (s: string | null): string => (s ?? '').replace(/[&<>"']/g, c
 /** The closest ancestor of the event target that matches, if any. */
 export const closest = <T extends Element = HTMLElement>(e: Event, selector: string): T | null =>
   e.target instanceof Element ? e.target.closest<T>(selector) : null;
+
+/* Riscrive un contenitore solo se è cambiato: rifarlo uguale butterebbe via l'elemento che si sta premendo, e il clic andrebbe perso */
+const painted = new WeakMap<Element, string>();
+export const paint = (el: Element, html: string): void => {
+  if (painted.get(el) !== html) {
+    el.innerHTML = html;
+    painted.set(el, html);
+  }
+};

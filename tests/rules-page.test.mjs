@@ -1,13 +1,9 @@
 /* Mosse nella pagina della battaglia: quello che le regole fanno vedere e toccare. Le regole sole sono in rules.test.mjs. */
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, pageUrl } from './browser.mjs';
+import { fileBrowser, pack, pageUrl } from './browser.mjs';
 
-let chrome;
-before(async () => {
-  chrome = await launch();
-});
-after(() => chrome.close());
+const chrome = fileBrowser();
 const shield = (cres, nome) =>
   Buffer.from(
     JSON.stringify({
@@ -101,7 +97,6 @@ test("gigante: l'anteprima dello spostamento mostra il terremoto", async () => {
 
 test('quando una pedina non ha più azioni, la mossa si chiude subito', async () => {
   const p = await chrome.newPage();
-  const pack = o => Buffer.from(JSON.stringify(o)).toString('base64url');
   const one = nome =>
     pack({ forma: 'semplice', nome, campi: [{ cre: 'leone', animale: null, nat: true, sfondo: 'oro' }] });
   await p.goto(pageUrl('battle.html', `#stemma=${one('Uno')}&stemma2=${one('Due')}&seed=classico`));

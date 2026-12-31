@@ -19,6 +19,7 @@
     "test": "node --test --test-timeout=300000 tests/*.test.mjs tests/unit/*.test.mjs",
     "typecheck": "tsc",
     "lint": "eslint .",
+    "dup": "jscpd src tests tools --ignore \"**/golden/**,**/*.json\" --threshold 0.3 --silent",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "balance": "node tools/balance.mjs"
@@ -29,6 +30,7 @@
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.1",
+    "jscpd": "^5.5.0",
     "prettier": "^3.10.3",
     "typescript": "~6.0",
     "typescript-eslint": "^8.77.0",

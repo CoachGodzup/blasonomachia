@@ -1,14 +1,10 @@
 /* La plancia e i comandi stanno fermi: né al caricamento né di turno in turno cambiano posto o misura. */
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { launch, pageUrl, LANGUAGES } from './browser.mjs';
+import { fileBrowser, pageUrl, LANGUAGES } from './browser.mjs';
 
-let browser;
-before(async () => {
-  browser = await launch();
-});
-after(() => browser?.close());
+const browser = fileBrowser();
 
 const SCREENS = [
   [360, 640],
@@ -34,11 +30,14 @@ const move = () => {
 };
 
 /* Dove stanno i pezzi della pagina: ognuno deve avere sempre lo stesso posto */
-const places = () =>
-  ['.team-head', '.b .team-head', '#board', '#hintbar', '#spells', '.side-btns'].map(s => {
+const places = () => {
+  // un colpo del computer può far tremare la plancia proprio ora: qui conta il suo posto, non il tremito
+  document.getElementById('board').classList.remove('shake');
+  return ['.team-head', '.b .team-head', '#board', '#hintbar', '#spells', '.side-btns'].map(s => {
     const b = document.querySelector(s).getBoundingClientRect();
     return `${s} ${[b.x, b.y, b.width, b.height].map(Math.round).join(' ')}`;
   });
+};
 
 test('la plancia ha il suo posto anche prima che lo script la disegni', async () => {
   const html = await readFile(new URL('../battle.html', import.meta.url), 'utf8');
