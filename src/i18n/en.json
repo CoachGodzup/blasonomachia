@@ -1,0 +1,530 @@
+{
+  "creatures": {
+    "leone": {
+      "name": "Lion",
+      "ability": "Assault: +10 damage after walking at least 2 steps. Roar: if it moves and does not attack, the enemies next to it cannot move on their turn."
+    },
+    "cinghiale": {
+      "name": "Boar",
+      "ability": "Push: pushes whoever it hits by 1."
+    },
+    "cavallo": {
+      "name": "Horse",
+      "ability": "Charge: pushes by 1 after walking at least 2 steps."
+    },
+    "gigante": {
+      "name": "Giant",
+      "ability": "Never attacks and never strikes back: it hits with the earthquake, by itself, where its move ends. All the enemies next to it are struck and the trees fall."
+    },
+    "aquila": {
+      "name": "Eagle",
+      "ability": "Hit and run: the enemy hit cannot strike back for the round, and the eagle can flee 3 steps."
+    },
+    "grifone": {
+      "name": "Griffin",
+      "ability": "Claws: pushes whoever it hits by 1."
+    },
+    "angelo": {
+      "name": "Angel",
+      "ability": "Blessing: after moving, gives 10 health back to the most wounded neighbour."
+    },
+    "viverna": {
+      "name": "Wyvern",
+      "ability": "Stone gaze: whoever is hit cannot strike back and loses the next move."
+    },
+    "arciere": {
+      "name": "Archer",
+      "ability": "Shoots without being answered. Does 10 damage up close."
+    },
+    "centauro": {
+      "name": "Centaur",
+      "ability": "Shoots without being answered, and runs."
+    },
+    "fuciliere": {
+      "name": "Fusilier",
+      "ability": "Shoots, then reloads for a round. Does 10 damage up close."
+    },
+    "torre": {
+      "name": "Tower",
+      "ability": "Lose it and you are defeated. At the start of a round it shoots the nearest enemy and gives 10 health back to the friends next to it."
+    }
+  },
+  "tinctures": {
+    "oro": {
+      "name": "Or",
+      "m": "Or",
+      "f": "Or"
+    },
+    "argento": {
+      "name": "argent",
+      "m": "Argent",
+      "f": "Argent"
+    },
+    "rosso": {
+      "name": "gules",
+      "m": "Gules",
+      "f": "Gules"
+    },
+    "azzurro": {
+      "name": "azure",
+      "m": "Azure",
+      "f": "Azure"
+    },
+    "nero": {
+      "name": "sable",
+      "m": "Sable",
+      "f": "Sable"
+    },
+    "verde": {
+      "name": "vert",
+      "m": "Vert",
+      "f": "Vert"
+    }
+  },
+  "unitName": "{name} {colour}",
+  "naturalUnitName": "{colour} {name}",
+  "natural": "Natural",
+  "hexes": {
+    "one": "1 hex",
+    "other": "{n} hexes"
+  },
+  "sparks": {
+    "rosso": "once, sets fire for {value} rounds to the hex of the enemy it hits, −{price}% health",
+    "nero": "once, +{value} damage, −{price}% health",
+    "azzurro": "once, pushes the enemy it hits by {value}, from afar too, −{price}% health",
+    "verde": "once, +{value} damage and the enemy it hits cannot move, −{price}% health",
+    "oro": "once, takes {value} less damage and survives the Abyss, −{price}% health",
+    "argento": "once wounded, recovers {value} health, −{price}% health"
+  },
+  "spells": {
+    "oro": {
+      "name": "Aurora Dome",
+      "thisRound": "Until the end of the round, no damage and no pushes to allies on {cells}",
+      "nextRound": "Until the end of the next round, no damage and no pushes to allies on {cells}"
+    },
+    "argento": {
+      "name": "Lunar Dew",
+      "texts": [
+        "Heals 30 to an ally",
+        "Heals 50 to an ally and 20 to the neighbours",
+        "Fully heals an ally, even from stone, and heals 30 to the neighbours"
+      ]
+    },
+    "rosso": {
+      "name": "Pyre",
+      "text": {
+        "one": "{damage} damage on {cells}; the fire stays {n} round and takes {fire} from whoever is in it",
+        "other": "{damage} damage on {cells}; the fire stays {n} rounds and takes {fire} from whoever is in it"
+      }
+    },
+    "azzurro": {
+      "name": "Tidal Wave",
+      "line": "A wave of {cells} pushes the enemies by {push}",
+      "row": "A wave along the whole row pushes the enemies by {push}",
+      "andDamage": " and does {damage} damage"
+    },
+    "nero": {
+      "name": "Abyss",
+      "texts": ["20 damage to an enemy", "40 damage to an enemy", "An enemy dies and a chasm opens there for 2 rounds"]
+    },
+    "verde": {
+      "name": "Living Wood",
+      "text": {
+        "one": "{n} tree: the enemies next to them lose {damage} health and skip their next movement",
+        "other": "{n} trees: the enemies next to them lose {damage} health and skip their next movement"
+      }
+    }
+  },
+  "chiefs": {
+    "spada": {
+      "name": "Sword chief",
+      "text": "+10 damage up close"
+    },
+    "aquila": {
+      "name": "Eagle chief",
+      "text": "+2 steps to all"
+    },
+    "croce": {
+      "name": "Hospitaller chief",
+      "text": "at the start of a round every unit recovers 20 health"
+    },
+    "cannone": {
+      "name": "Cannon chief",
+      "text": "10 damage to the enemies next to the target too"
+    },
+    "api": {
+      "name": "Bee chief",
+      "text": "a recruit every 2 rounds instead of 3, with +10 health"
+    },
+    "arco": {
+      "name": "Bow chief",
+      "text": "+10 damage to shooters"
+    },
+    "spinta": {
+      "name": "Ram chief",
+      "text": "+1 push, giants included; 20 damage against the wall"
+    },
+    "luna": {
+      "name": "Moon chief",
+      "text": "attackers recover half the damage"
+    },
+    "giglio": {
+      "name": "Fleur-de-lis chief",
+      "text": "+1 mana a round"
+    }
+  },
+  "sites": {
+    "tempio": {
+      "name": "Temple",
+      "text": "whoever stands here at the start of a round recovers 20 health"
+    },
+    "vedetta": {
+      "name": "Watchtower",
+      "text": "shooting from here does +10 damage"
+    }
+  },
+  "maps": {
+    "rocche": "Rocky Pass",
+    "cava": "Stone Quarry",
+    "lande": "Red Moors",
+    "laghi": "Twin Lakes",
+    "lago": "Island Lake",
+    "ossidiana": "Obsidian Gorge",
+    "neve": "Snow Plain"
+  },
+  "houses": {
+    "player": "House of the Griffin",
+    "classic": "House of the Boar",
+    "rivals": [
+      "House of the Wolf",
+      "House of the Eagle",
+      "House of the Serpent",
+      "House of the Wyvern",
+      "House of the Boar",
+      "House of the Lion",
+      "House of the Dragon",
+      "House of the Falcon",
+      "House of the Stag",
+      "House of the Raven",
+      "House of the Bear",
+      "House of the Swan"
+    ],
+    "nameless": "Nameless house",
+    "named": "House {name}"
+  },
+  "log": {
+    "unit": "<b>{name} (team {team})</b>",
+    "round": "— Round {n} —",
+    "towersSafe": "In the first round the towers are safe.",
+    "burns": "The fire burns {who}.",
+    "healers": {
+      "temple": "The temple",
+      "silver": "Argent",
+      "tower": "The tower",
+      "hospitaller": "The Hospitaller chief",
+      "moon": "The moon chief"
+    },
+    "heals": "{healer} gives {amount} health back to {who}.",
+    "towerShoots": "The <b>tower</b> shoots {who}.",
+    "surrounded": "The tower is surrounded: no recruit.",
+    "recruit": "A recruit comes out of the tower: {who}, {hp} health. It is safe for this round.",
+    "sheltered": "{who} is <b>safe under the dome</b>.",
+    "loses": "{who} loses {loss} health, {left} left.",
+    "dies": "{who} loses {loss} health: <b>out of the game</b>.",
+    "moves": "{who} moves to <b>{hex}</b>.",
+    "quake": {
+      "one": "<b>Earthquake</b>: {who} loses {damage} health.",
+      "other": "<b>Earthquake</b>: {n} enemies lose {damage} health."
+    },
+    "uproots": {
+      "one": "<b>Earthquake</b>: a tree is uprooted.",
+      "other": "<b>Earthquake</b>: {n} trees are uprooted."
+    },
+    "rooted": "{who} <b>cannot move</b>.",
+    "catchesFire": "The ground under {who} <b>catches fire</b>.",
+    "roars": "{who} <b>roars</b>.",
+    "fallsOff": "{who} falls into the void: <b>out of the game</b>.",
+    "sinks": {
+      "chasm": "{who} falls into the chasm: <b>out of the game</b>.",
+      "lava": "{who} ends up in the lava: <b>out of the game</b>.",
+      "water": "{who} ends up in the water: <b>out of the game</b>."
+    },
+    "wall": "the wall",
+    "rock": "a rock",
+    "crash": "<b>Crash</b> into {into}.",
+    "attacks": "{who} attacks {target}.",
+    "shoots": "{who} shoots {target}.",
+    "burst": "<b>Blast</b>",
+    "answers": "{who} <b>strikes back</b>.",
+    "petrified": "{who} <b>turns to stone</b> and loses the move.",
+    "casts": "Team {team} casts <b>{spell}</b>, strength {strength}.",
+    "flesh": "{who} <b>is flesh again</b>.",
+    "blaze": {
+      "one": "<b>Pyre</b>: a tree burns.",
+      "other": "<b>Pyre</b>: {n} trees burn."
+    },
+    "undone": "Move taken back.",
+    "wins": "<b>Team {team} wins.</b> {why}",
+    "draw": "<b>Draw.</b> {why}",
+    "lastRoundWon": "After {rounds} rounds the winner has held out better.",
+    "lastRoundEven": "After {rounds} rounds the two houses are even.",
+    "bothFell": "The two houses fell together.",
+    "unitsGone": "The units of team {team} have been eliminated.",
+    "towerFell": "The tower of team {team} has fallen."
+  },
+  "editor": {
+    "title": "Blasonomachia: your shield",
+    "roles": {
+      "terra": "Ground",
+      "volo": "Flying",
+      "tiro": "Ranged"
+    },
+    "forms": {
+      "semplice": "One field, one figure (8 units) and one strong spell",
+      "bipartito": "Two fields, 2 figures each (4 units) and two spells",
+      "quadripartito": "Four fields, 1 figure each (2 units) and four spells"
+    },
+    "fields": {
+      "1": ["Shield"],
+      "2": ["Left field", "Right field"],
+      "4": ["Top left", "Top right", "Bottom left", "Bottom right"]
+    },
+    "fieldLabel": "{field}: {figure}, {background} background",
+    "addChief": "Add a chief",
+    "addChiefLabel": "Add a chief to the shield",
+    "tutorial": [
+      {
+        "title": "The shield is your army",
+        "text": "Every figure you draw takes the field as two units. Choose a form: all figures alike, two pairs or four different ones."
+      },
+      {
+        "title": "The colour of the figure",
+        "text": "Every coloured figure carries a spark: a small version of the spell of its colour, which goes off by itself once a game. In exchange it has a little less health. Natural changes nothing."
+      },
+      {
+        "title": "The background is the spell",
+        "text": "Metals protect, colours attack. The more shield a colour covers, the stronger its spell: it costs as much as its strength, and can be cast at any moment of your turn, without using up a unit. You gain 1 mana a round."
+      },
+      {
+        "title": "Bring down the tower",
+        "text": "You win when the enemy tower falls or when you eliminate all the units. The tower shoots whoever comes close, heals the units next to it and every three rounds sends out a recruit."
+      }
+    ],
+    "step": "{n} of {total}",
+    "skip": "Skip",
+    "next": "Next",
+    "done": "Got it",
+    "chiefTitle": "The chief",
+    "close": "Close",
+    "chiefNote": "An advantage for the whole army. It always costs {cost} health to every unit.",
+    "costs": "costs {cost} health",
+    "chiefCost": "−{cost} health",
+    "noChief": "No chief",
+    "noChiefNote": "No advantage, full health",
+    "stats": {
+      "health": "Health",
+      "damage": "Damage",
+      "steps": "Steps",
+      "range": "Range"
+    },
+    "colour": "Colour",
+    "plain": "natural, no effect",
+    "natural": "Natural",
+    "naturalTitle": "Natural: no effect",
+    "background": "Background and spell",
+    "groundLabel": "{colour} background, spell {spell}",
+    "sameColour": "The animal already has this colour",
+    "level": "level {n} of {total}",
+    "cost": "strength {strength} · {strength} mana"
+  },
+  "battle": {
+    "title": "Hex battle: Blasonomachia",
+    "team": "Team {n}",
+    "intro": "<b>{map}</b>: {a} against {b}. Bring down the enemy tower or eliminate all the units.",
+    "edgeVoid": "At the edges: <b>the void</b>, whoever is pushed out is eliminated.",
+    "edgeWall": "At the edges: <b>a wall</b>, whoever is pushed into it loses {damage} health.",
+    "chief": "{name}: {text}. Costs {cost} health to every unit",
+    "sameMap": "Same map",
+    "sameOpponent": "Same opponent",
+    "spellHelp": "The background of each field gives a spell.",
+    "seedOfShield": "Seed of your shield",
+    "seedOfTeam": "Seed of shield {n}",
+    "map": "Map",
+    "opponent": "Opponent",
+    "round": "Round {n}",
+    "chip": "{unit}, team {team}, {hp} health",
+    "chipMoved": ", already moved",
+    "chipTrapped": ", trapped: loses the turn",
+    "draw": "Draw",
+    "defeat": "Defeat",
+    "victory": "Victory!",
+    "wins": {
+      "one": "{house} wins in {n} round.",
+      "other": "{house} wins in {n} rounds."
+    },
+    "again": "New battle",
+    "editShield": "Edit shield",
+    "editShields": "Edit shields",
+    "arms": "Arms of {house}",
+    "towerHealth": "Tower health",
+    "stone": {
+      "mark": "S",
+      "title": "Turned to stone: loses the move"
+    },
+    "reload": {
+      "mark": "R",
+      "title": "Reloading: loses the move"
+    },
+    "trapped": {
+      "mark": "!",
+      "title": "Trapped: loses the turn"
+    },
+    "shelter": "safe",
+    "ask": {
+      "amico": "tap an ally",
+      "nemico": "tap an enemy",
+      "waveDirection": "tap the neighbouring hex that sets the direction of the wave",
+      "waveStart": "tap the hex where the wave starts",
+      "zona": "tap the central hex"
+    },
+    "aiming": "<b>{spell}</b> (strength {strength}): {ask} (Esc cancels)",
+    "enemyTurn": "Enemy turn",
+    "fallsOff": "<b class=\"good\">falls into the void, out of the game</b>",
+    "sinks": {
+      "lava": "<b class=\"good\">ends up in the lava, out of the game</b>",
+      "water": "<b class=\"good\">ends up in the water, out of the game</b>"
+    },
+    "kills": {
+      "tower": "<b class=\"good\">the tower falls</b>",
+      "unit": "<b class=\"good\">out of the game</b>"
+    },
+    "loses": "loses <b>{amount} health</b>",
+    "wall": "the wall",
+    "rock": "the rock",
+    "friend": "<b class=\"bad\">{unit}, on your team</b>",
+    "hits": "crashes into {into}",
+    "pushed": "is pushed back",
+    "blast": {
+      "one": "blast: <b>{damage}</b> to {who}",
+      "other": "blast: <b>{damage}</b> to {n} neighbours"
+    },
+    "burns": "catches fire",
+    "roots": "cannot move",
+    "petrifies": "turns to stone",
+    "silences": "cannot strike back for this round",
+    "answers": "strikes back: <b class=\"bad\">−{damage}</b>",
+    "recovers": "recovers <b class=\"good\">+{amount}</b>",
+    "attacker": "{unit} attacks",
+    "chooseUnit": "Choose which unit to move",
+    "steps": "Move {n}",
+    "fromThere": {
+      "one": ": from there you can hit one enemy",
+      "other": ": from there you can hit {n} enemies"
+    },
+    "quake": {
+      "one": "Earthquake: −{damage} to {who}",
+      "other": "Earthquake: −{damage} to {n} enemies"
+    },
+    "endQuake": {
+      "one": "End move: earthquake, −{damage} to {who}",
+      "other": "End move: earthquake, −{damage} to {n} enemies"
+    },
+    "endRoar": {
+      "one": "End move: roar, {who} cannot move",
+      "other": "End move: roar, {n} enemies cannot move"
+    },
+    "attackOrMove": "Attack a red enemy or move",
+    "attack": "Attack a red enemy",
+    "move": "Move {unit}",
+    "moveGiant": "Move next to the enemies: where it ends, the earthquake takes {damage} from all of them",
+    "noMove": "No move left: press End move",
+    "canUndo": " (Esc takes it back)",
+    "recruit": ", recruit",
+    "stats": {
+      "health": "Health",
+      "damage": "Damage",
+      "steps": "Steps",
+      "range": "Range"
+    },
+    "flies": "<b>Flight</b>: passes over rocks, water, lava and units.",
+    "colour": "<b>Colour</b>: {text}.",
+    "sparkSpent": "Its spark is already spent.",
+    "strength": "Strength",
+    "why": {
+      "over": "The game is over",
+      "wait": "Wait for your turn",
+      "noMana": "You have no mana"
+    },
+    "manaHelp": "+1 mana a round, up to {max}. A spell costs as much mana as its strength",
+    "mana": "Mana",
+    "manaLeft": "Mana {n} of {max}",
+    "defeatArms": "Arms of defeat: a bored golden skeleton on black",
+    "drawArms": "Arms of the draw: two hands shaking, on red and blue",
+    "tapAgain": ". Tap again to strike",
+    "detailsOf": "Details: {name}",
+    "rooted": "Cannot move: may only attack",
+    "maxHealth": "Maximum health {n}.",
+    "strengthOf": "Strength of {spell}",
+    "manaCost": "{n} mana"
+  },
+  "page": {
+    "menuTitle": "Blasonomachia: your coat of arms is your army",
+    "loading": "Loading",
+    "menu": "Menu",
+    "audio": "Audio",
+    "music": "Music",
+    "sounds": "Sounds",
+    "language": "Language",
+    "difficulty": "Difficulty",
+    "easy": "Easy",
+    "normal": "Normal",
+    "hard": "Hard",
+    "credits": "Credits",
+    "play": "Play",
+    "quickBattle": "Quick battle",
+    "toEntrance": "Back to the entrance",
+    "entrance": "Entrance",
+    "close": "Close",
+    "createShield": "Blasonomachia: make your shield",
+    "drawSecondShield": "Team 2, draw your shield",
+    "backToFirst": "Back to 1",
+    "yourShield": "Your shield",
+    "nameYourHouse": "Name your house",
+    "houseName": "House name",
+    "shieldForm": "Shield form",
+    "randomShield": "Random shield",
+    "howShieldWorks": "How the shield works",
+    "howItWorks": "How it works",
+    "seed": "Seed",
+    "typeSeed": "type it here",
+    "seedHelp": "Every random shield has a seed: type it again to get the same one",
+    "redoSeed": "Remake the shield of this seed",
+    "whoToChallenge": "Who do you challenge?",
+    "vsComputer": "Against the computer",
+    "vsComputerNote": "A surprise house",
+    "twoPlayers": "Two players",
+    "twoPlayersNote": "In turns, on this screen",
+    "skirmish": "Skirmish",
+    "team1": "Team 1",
+    "team2": "Team 2",
+    "board": "Hexagonal game board, 9 columns by 9 rows",
+    "zoom": "Board zoom",
+    "zoomIn": "Zoom in",
+    "zoomInHelp": "Zoom in (+ or wheel)",
+    "zoomOut": "Zoom out",
+    "zoomOutHelp": "Zoom out (−)",
+    "zoomFit": "Show the whole board",
+    "zoomFitHelp": "Whole board (0)",
+    "endMoveHelp": "End the move of this unit (Space)",
+    "endMove": "End move",
+    "log": "Log",
+    "logLabel": "Event log",
+    "resume": "Resume",
+    "newBattle": "New battle",
+    "sameOpponent": "Same opponent",
+    "editShield": "Edit shield",
+    "units1": "Units of team 1",
+    "units2": "Units of team 2",
+    "details": "Details"
+  }
+}

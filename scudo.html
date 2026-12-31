@@ -1,77 +1,75 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="license"
-      content="Bestiario in stile Sodacan (Wikimedia Commons): Ashoppio, Sodacan, LuminousityLotusWiki, Eugenio Hansen OFS, CoachGodzup — CC BY-SA 3.0/4.0, CC0, CC BY 4.0; vedi CREDITS.md"
+      content="Sodacan-style bestiary (Wikimedia Commons): Ashoppio, Sodacan, LuminousityLotusWiki, Eugenio Hansen OFS, CoachGodzup — CC BY-SA 3.0/4.0, CC0, CC BY 4.0; see CREDITS.md"
     />
     <meta name="theme-color" content="#2c1734" />
     <link rel="icon" type="image/png" href="/assets/tokens/leone-rosso.png" />
-    <title>Blasonomachia: il tuo scudo</title>
+    <title>Blasonomachia: your shield</title>
     <script type="module" src="/src/editor/main.ts"></script>
   </head>
   <body>
     <div class="valance"></div>
     <main class="scene">
-      <h1 class="sr">Blasonomachia: crea il tuo scudo</h1>
+      <h1 class="sr">{createShield}</h1>
       <div class="turno" id="turno" hidden>
-        <span class="num">2</span><b>Squadra 2, disegna il tuo scudo</b
-        ><button type="button" class="chunk" id="btnBack">Torna alla 1</button>
+        <span class="num">2</span><b>{drawSecondShield}</b
+        ><button type="button" class="chunk" id="btnBack">{backToFirst}</button>
       </div>
-      <div class="stage"><svg id="shield" viewBox="32 14 236 338" role="group" aria-label="Il tuo scudo"></svg></div>
+      <div class="stage"><svg id="shield" viewBox="32 14 236 338" role="group" aria-label="{yourShield}"></svg></div>
       <div class="name">
         <input
           id="houseInput"
           type="text"
           maxlength="24"
-          placeholder="Dai un nome alla casata"
-          aria-label="Nome della casata"
+          placeholder="{nameYourHouse}"
+          aria-label="{houseName}"
           autocomplete="off"
           spellcheck="false"
         />
       </div>
       <div class="bar">
-        <div class="forms" id="forms" role="group" aria-label="Forma dello scudo"></div>
+        <div class="forms" id="forms" role="group" aria-label="{shieldForm}"></div>
         <button
           type="button"
           class="chunk"
           id="btnRandom"
-          aria-label="Scudo a caso"
-          title="Scudo a caso"
+          aria-label="{randomShield}"
+          title="{randomShield}"
           data-ico="dadi"
         ></button>
-        <button type="button" class="chunk" id="btnHelp" aria-label="Come funziona lo scudo" title="Come funziona">
-          ?
-        </button>
-        <button type="button" class="chunk gold" id="btnPlay" data-ico="attacco">Gioca</button>
+        <button type="button" class="chunk" id="btnHelp" aria-label="{howShieldWorks}" title="{howItWorks}">?</button>
+        <button type="button" class="chunk gold" id="btnPlay" data-ico="attacco">{play}</button>
       </div>
-      <div class="toggles" role="group" aria-label="Audio">
+      <div class="toggles" role="group" aria-label="{audio}">
         <button type="button" class="chunk" data-audio="music">
           <img class="on" src="/assets/kenney/ui/musicOn.png" alt="" /><img
             class="off"
             src="/assets/kenney/ui/musicOff.png"
             alt=""
-          />Musica</button
+          />{music}</button
         ><button type="button" class="chunk" data-audio="sfx">
           <img class="on" src="/assets/kenney/ui/audioOn.png" alt="" /><img
             class="off"
             src="/assets/kenney/ui/audioOff.png"
             alt=""
-          />Suoni
+          />{sounds}
         </button>
       </div>
       <div class="seed">
-        <a class="chunk home" href="index.html" data-ico="torre" title="Torna all'ingresso"><span>Ingresso</span></a>
-        <label for="seedInput">Seme</label
+        <a class="chunk home" href="index.html" data-ico="torre" title="{toEntrance}"><span>{entrance}</span></a>
+        <label for="seedInput">{seed}</label
         ><input
           id="seedInput"
           type="text"
           maxlength="12"
           size="9"
-          placeholder="scrivilo qui"
-          title="Ogni scudo a caso ha un seme: riscrivilo per riaverlo uguale"
+          placeholder="{typeSeed}"
+          title="{seedHelp}"
           autocomplete="off"
           autocapitalize="none"
           spellcheck="false"
@@ -80,24 +78,24 @@
           class="chunk"
           id="btnSeed"
           data-ico="ancora"
-          aria-label="Rifai lo scudo di questo seme"
-          title="Rifai lo scudo di questo seme"
+          aria-label="{redoSeed}"
+          title="{redoSeed}"
           hidden
         ></button>
       </div>
-      <a class="credits" href="https://github.com/CoachGodzup/blasonomachia/blob/main/CREDITS.md">Crediti</a>
+      <a class="credits" href="https://github.com/CoachGodzup/blasonomachia/blob/main/CREDITS.md">{credits}</a>
       <section id="tut" class="cornice" role="dialog" aria-labelledby="tutTitle" hidden></section>
     </main>
     <dialog id="modes" class="cornice" aria-labelledby="modesTitle">
       <div class="pop-h">
-        <h2 id="modesTitle" class="titolo">Chi sfidi?</h2>
-        <button type="button" class="sigillo" id="modesClose" aria-label="Chiudi">×</button>
+        <h2 id="modesTitle" class="titolo">{whoToChallenge}</h2>
+        <button type="button" class="sigillo" id="modesClose" aria-label="{close}">×</button>
       </div>
       <button type="button" class="chunk gold" id="goCpu" data-ico="torre">
-        <span>Contro il computer<small>Una casata a sorpresa</small></span>
+        <span>{vsComputer}<small>{vsComputerNote}</small></span>
       </button>
       <button type="button" class="chunk" id="goDuo" data-ico="truppa">
-        <span>In due<small>A turno, su questo schermo</small></span>
+        <span>{twoPlayers}<small>{twoPlayersNote}</small></span>
       </button>
     </dialog>
     <section id="pop" class="cornice" role="dialog" aria-labelledby="popTitle" hidden></section>

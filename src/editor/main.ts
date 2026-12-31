@@ -4,18 +4,20 @@ import '../styles/base.css';
 import '../styles/pavilion.css';
 import '../styles/editor.css';
 import '../styles/components.css';
+import { T, fill, translatePage, unitName } from '../i18n/index.ts';
 import { CAPI, CAPO_COSTO } from '../core/chiefs.ts';
 import { FORMS as RULES_FORMS } from '../core/company.ts';
 import { CREATURES, MINIMO, ROSTER } from '../core/creatures.ts';
 import { hashSeed, mulberry32 } from '../core/random.ts';
-import { SPELLS } from '../core/spells.ts';
-import { stepsOf, tintFor } from '../core/tinctures.ts';
-import type { BeastId, ChiefId, ChiefSpec, CreatureId, FormId, Tincture, TinctureEffect } from '../core/types.ts';
+import { spellText } from '../core/spells.ts';
+import { SPARKS, healthOf, sparkText, stepsOf } from '../core/tinctures.ts';
+import type { BeastId, ChiefId, ChiefSpec, CreatureId, FormId, Tincture } from '../core/types.ts';
 import { tokenSvgUrl, tokenUrl, type Drawing, type TokenTint } from '../shared/assets.ts';
 import { initAudio } from '../shared/audio.ts';
 import { CHIEF_LOOKS, badge, band } from '../shared/chief.ts';
 import { $, closest } from '../shared/dom.ts';
 import { LOOKS, OLD_CREATURES, SHIELD_PATH, drawingOf } from '../shared/heraldry.ts';
+import { spellCrest } from '../shared/crest.ts';
 import { drawIcons, icon, type IconName } from '../shared/icons.ts';
 import { layoutOf } from '../shared/shield.ts';
 import { chiefFrom, isBeast, isChief, isForm, isTincture } from '../shared/guards.ts';
@@ -46,8 +48,6 @@ interface EditorState {
   seed: string | null;
   fields: EditorField[];
 }
-/** Icon of a number and how much it goes up or down. */
-type Sway = [icon: IconName, change: number];
 
 const scene = document.querySelector<HTMLElement>('.scene')!;
 /** The focused element, if it is inside `box`: redrawing must give the focus back. */
@@ -59,7 +59,9 @@ const fieldOf = (g: SVGElement): number | 'capo' => (g.dataset.i === 'capo' ? 'c
 
 const ORDER: Tincture[] = ['oro', 'argento', 'rosso', 'azzurro', 'nero', 'verde'];
 
-const ROLES = { terra: 'Terra', volo: 'Volo', tiro: 'Tiro' };
+const ROLES = T.editor.roles;
+/** Names of the fields, by how many the shield has. */
+const FIELD_NAMES: Record<number, string[]> = T.editor.fields;
 const MAX_LEVEL = 3;
 
 const chiefList = () => Object.keys(CAPI) as ChiefId[];
@@ -68,43 +70,24 @@ const chiefFits = (k: ChiefId, fields: EditorField[]) => {
   if (K.mira) return fields.some(f => CREATURES[f.creature].ruolo === 'tiro');
   return true;
 };
-const chiefText = (k: ChiefId) => CAPI[k].text;
+const chiefText = (k: ChiefId) => T.chiefs[k].text;
 /* I numeri di una pedina con quel colore e quel capo: ogni figura ne mette in campo due */
 function statsOf(cre: BeastId, capo: ChiefId | null = null, tint: Tincture | null = null) {
   const D = CREATURES[cre],
-    K: Partial<ChiefSpec> = capo ? CAPI[capo] : {},
-    M: TinctureEffect = tintFor(tint) || {};
-  const cuori = Math.max(MINIMO, Math.max(MINIMO, D.cuori + (M.salute || 0)) - (capo ? CAPO_COSTO : 0));
-  const base = Math.max(MINIMO, D.danno + (M.danno || 0));
-  const danno = base + (M.lama || 0) + ((D.ruolo === 'tiro' ? K.mira : D.range ? 0 : K.lama) || 0);
-  const vel = stepsOf(D.vel, M, K);
+    K: Partial<ChiefSpec> = capo ? CAPI[capo] : {};
+  const cuori = Math.max(MINIMO, healthOf(D.cuori, tint) - (capo ? CAPO_COSTO : 0));
+  const danno = D.danno + ((D.ruolo === 'tiro' ? K.mira : D.range ? 0 : K.lama) || 0);
+  const vel = stepsOf(D.vel, K);
   return { danno, cuori, vel, range: D.range || 0 };
 }
-const colorText = (tint: Tincture | null) =>
-  !tint ? 'al naturale, nessun effetto' : `${dot(tint)}, ${tintFor(tint)!.text}`;
-/* Le icone con + e − di un colore */
-const swayOf = (tint: TokenTint): Sway[] => {
-  const M = tint === 'nat' ? null : tintFor(tint);
-  if (!M) return [];
-  const all: Sway[] = [
-    ['attacco', (M.danno || 0) + (M.lama || 0)],
-    ['croce', M.cura || 0], // la croce per la salute che torna, per non confonderla con quella che manca
-    ['salute', M.salute || 0],
-    ['velocita', M.vel || 0]
-  ];
-  return all.filter(([, d]) => d);
-};
+const colorText = (tint: Tincture | null) => (!tint ? T.editor.plain : `${dot(tint)}, ${sparkText(tint)}`);
+/* La scintilla di un colore, con lo stemma della sua magia, e la salute che costa */
+const swayOf = (tint: Tincture): string => `${spellCrest(tint)}<span class="down">−${icon('salute')}</span>`;
 
 const FORMS = {
-  semplice: { ...RULES_FORMS.semplice, label: 'Un campo, una figura (8 pedine) e una magia forte' },
-  bipartito: { ...RULES_FORMS.bipartito, label: 'Due campi, 2 figure ciascuno (4 pedine) e due magie' },
-  quadripartito: { ...RULES_FORMS.quadripartito, label: 'Quattro campi, 1 figura ciascuno (2 pedine) e quattro magie' }
-};
-
-const FIELD_NAMES: Record<number, string[]> = {
-  1: ['Scudo'],
-  2: ['Campo sinistro', 'Campo destro'],
-  4: ['In alto a sinistra', 'In alto a destra', 'In basso a sinistra', 'In basso a destra']
+  semplice: { ...RULES_FORMS.semplice, label: T.editor.forms.semplice },
+  bipartito: { ...RULES_FORMS.bipartito, label: T.editor.forms.bipartito },
+  quadripartito: { ...RULES_FORMS.quadripartito, label: T.editor.forms.quadripartito }
 };
 
 /* Tinta a contrasto: metallo su smalto, smalto su metallo */
@@ -136,8 +119,7 @@ const pick = <T>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
 const levelOf = (f: EditorField) =>
   Math.min(MAX_LEVEL, Math.round((4 * active().filter(o => o.bg === f.bg).length) / form().fields));
 const tokenOf = (f: EditorField): TokenTint => (f.nat ? 'nat' : f.tint);
-const beastName = (f: EditorField) =>
-  `${CREATURES[f.creature].name} ${f.nat ? 'al naturale' : LOOKS[f.tint][CREATURES[f.creature].fem ? 'adjF' : 'adjM']}`;
+const beastName = (f: EditorField) => unitName(f.creature, f.nat ? null : f.tint);
 
 /* Unica regola: figura e sfondo di colore diverso */
 function normalize() {
@@ -198,14 +180,14 @@ function renderShield(stamp: number | 'all' = -1): void {
       )
       .join('');
     fields += `<g class="field${stamp === i || stamp === 'all' ? ' stamp' : ''}" data-i="${i}" style="--n:${i}" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="${open === i}"
-      aria-label="${FIELD_NAMES[f.fields][i]}: ${beastName(fl)}, sfondo ${fl.bg}" clip-path="url(#fc-${i})">
+      aria-label="${fill(T.editor.fieldLabel, { field: FIELD_NAMES[f.fields][i], figure: beastName(fl), background: T.tinctures[fl.bg].name })}" clip-path="url(#fc-${i})">
       ${rect(`fill="${fillOf(fl.bg)}"`)}${LOOKS[fl.bg].pat ? rect(`fill="url(#pat-${LOOKS[fl.bg].pat})"`) : ''}${rect('fill="url(#shade)"')}
       ${inner}${rect('class="glow"')}${rect('class="veil"')}</g>`;
   });
   svg.innerHTML = `<defs>${DEFS}${clips}</defs>
-    <g clip-path="url(#shieldClip)">${fields}${cut ? `<path d="${cut}" stroke="#3a2a12" stroke-width="3" pointer-events="none"/>` : ''}${K ? chief(`${band(K)}<rect class="glow" width="300" height="80"/>`, `${K.name}: ${chiefText(state.capo!)}`) : ''}</g>
+    <g clip-path="url(#shieldClip)">${fields}${cut ? `<path d="${cut}" stroke="#3a2a12" stroke-width="3" pointer-events="none"/>` : ''}${K ? chief(`${band(K)}<rect class="glow" width="300" height="80"/>`, `${T.chiefs[state.capo!].name}: ${chiefText(state.capo!)}`) : ''}</g>
     <g fill="none" stroke-linejoin="round" pointer-events="none"><path d="${SHIELD_PATH}" stroke="#3a2a12" stroke-width="15"/><path d="${SHIELD_PATH}" stroke="url(#rim)" stroke-width="11"/><path d="${SHIELD_PATH}" stroke="#3a2a12" stroke-width="1.5"/></g>
-    ${K ? '' : chief('<path d="M84 15 H216 L208 26 L216 37 H84 L92 26 Z" fill="#e9b93c" stroke="#3a2a12" stroke-width="2"/><path class="glow" d="M84 15 H216 L208 26 L216 37 H84 L92 26 Z"/><text x="150" y="30" text-anchor="middle">Aggiungi un capo</text>', 'Aggiungi un capo allo scudo', ' tag')}`;
+    ${K ? '' : chief('<path d="M84 15 H216 L208 26 L216 37 H84 L92 26 Z" fill="#e9b93c" stroke="#3a2a12" stroke-width="2"/><path class="glow" d="M84 15 H216 L208 26 L216 37 H84 L92 26 Z"/><text x="150" y="30" text-anchor="middle">' + T.editor.addChief + '</text>', T.editor.addChiefLabel, ' tag')}`;
   if (focused !== undefined) focusField(focused);
 }
 /* Il capo: la fascia in cima se c'è, altrimenti un cartiglio per aggiungerlo */
@@ -231,44 +213,36 @@ const TUT_KEY = 'hornm.tutorial';
 const token = (cre: CreatureId, t: TokenTint) => `<img src="${tokenUrl(cre, t)}" alt="">`;
 const TUTORIAL = [
   {
-    title: 'Lo scudo è il tuo esercito',
-    art: () => `<div class="eight">${token('leone', 'oro').repeat(2)}${token('grifone', 'rosso').repeat(2)}</div>`,
-    text: 'Ogni figura che disegni scende in campo come due pedine. Scegli una forma: tre figure uguali, due coppie o quattro figure diverse.'
+    art: () => `<div class="eight">${token('leone', 'oro').repeat(2)}${token('grifone', 'rosso').repeat(2)}</div>`
   },
   {
-    title: 'Il colore della figura',
     art: () =>
       (['rosso', 'oro', 'azzurro'] as const)
-        .map(t => `<div class="trait">${token('leone', t)}${swayIcon(swayOf(t)[0])}</div>`)
-        .join(''),
-    text: 'Ogni colore cambia la creatura: rosso e nero colpiscono più forte, verde e oro resistono di più, azzurro corre, argento si rigenera. Al naturale non cambia nulla.'
+        .map(t => `<div class="trait">${token('leone', t)}<span class="sway">${spellCrest(t)}</span></div>`)
+        .join('')
   },
   {
-    title: 'Lo sfondo è la magia',
     art: () =>
       ORDER.map(
         t =>
           `<svg viewBox="26 8 248 350"><path d="${SHIELD_PATH}" fill="${LOOKS[t].hex}" stroke="#8a7650" stroke-width="10"/></svg>`
-      ).join(''),
-    text: "I metalli proteggono, gli smalti attaccano. Più scudo occupa un colore, più la sua magia è forte: costa quanto la sua forza e si lancia al posto dell'attacco di una pedina. Guadagni 1 mana a round."
+      ).join('')
   },
   {
-    title: 'Abbatti la torre',
-    art: () => `${token('torre', 'nat')}`,
-    text: 'Vinci se cade la torre nemica o se elimini tutte le pedine. La torre tira a chi si avvicina, cura le pedine accanto e ogni tre round manda una recluta.'
+    art: () => `${token('torre', 'nat')}`
   }
 ];
 let tut = -1;
 function showTut(i: number, focus = true): void {
   tut = i;
-  const s = TUTORIAL[i],
+  const s = { ...TUTORIAL[i], ...T.editor.tutorial[i] },
     last = i === TUTORIAL.length - 1;
   scene.dataset.tut = String(i);
   $('shield').classList.remove('hello');
   $('tut').hidden = false;
   $('tut').innerHTML =
     `<div class="tut-art" aria-hidden="true">${s.art()}</div><h2 id="tutTitle">${s.title}</h2><p>${s.text}</p>
-    <div class="tut-nav"><span>${i + 1} di ${TUTORIAL.length}</span>${last ? '' : '<button type="button" class="chunk" data-tut-go="end">Salta</button>'}<button type="button" class="chunk gold go" data-tut-go="${last ? 'end' : i + 1}">${last ? 'Ho capito' : 'Avanti'}</button></div>`;
+    <div class="tut-nav"><span>${fill(T.editor.step, { n: i + 1, total: TUTORIAL.length })}</span>${last ? '' : `<button type="button" class="chunk" data-tut-go="end">${T.editor.skip}</button>`}<button type="button" class="chunk gold go" data-tut-go="${last ? 'end' : i + 1}">${last ? T.editor.done : T.editor.next}</button></div>`;
   if (focus) $('tut').querySelector<HTMLElement>('.go')!.focus({ preventScroll: true });
 }
 function closeTut(refocus = false): void {
@@ -281,30 +255,27 @@ function closeTut(refocus = false): void {
 }
 
 /* ---------- Popup del campo ---------- */
-const dot = (t: Tincture) => `<span class="dot" style="background:${LOOKS[t].hex}"></span>${t}`;
-
-/* Piccola icona con + o − */
-const swayIcon = ([k, d]: Sway) => `<span class="${d < 0 ? 'down' : 'up'}">${d < 0 ? '−' : '+'}${icon(k)}</span>`;
+const dot = (t: Tincture) => `<span class="dot" style="background:${LOOKS[t].hex}"></span>${T.tinctures[t].name}`;
 
 function renderCapo(pop: HTMLElement): void {
   const key = focusedIn(pop)?.dataset.key;
   const row = (k: string, name: string, text: string, art: string, cost = 0) =>
-    `<button type="button" class="capo" data-key="k:${k}" aria-pressed="${(state.capo || 'no') === k}"><svg viewBox="0 0 40 40" aria-hidden="true">${art}</svg><span><b>${name}</b><small>${text}</small></span>${cost ? `<span class="down" role="img" aria-label="costa ${cost} di salute">−${cost}${icon('salute')}</span>` : ''}</button>`;
-  pop.innerHTML = `<div class="pop-h"><h2 id="popTitle" class="titolo">Il capo</h2><button type="button" class="sigillo" data-key="x" aria-label="Chiudi">×</button></div>
-    <p class="pop-note">Un vantaggio per tutto l'esercito. Costa sempre ${CAPO_COSTO} di salute a ogni pedina.</p>
+    `<button type="button" class="capo" data-key="k:${k}" aria-pressed="${(state.capo || 'no') === k}"><svg viewBox="0 0 40 40" aria-hidden="true">${art}</svg><span><b>${name}</b><small>${text}</small></span>${cost ? `<span class="down" role="img" aria-label="${fill(T.editor.costs, { cost })}">−${cost}${icon('salute')}</span>` : ''}</button>`;
+  pop.innerHTML = `<div class="pop-h"><h2 id="popTitle" class="titolo">${T.editor.chiefTitle}</h2><button type="button" class="sigillo" data-key="x" aria-label="${T.editor.close}">×</button></div>
+    <p class="pop-note">${fill(T.editor.chiefNote, { cost: CAPO_COSTO })}</p>
     <div class="capi">${chiefList()
       .map(k => {
         const K = CHIEF_LOOKS[k];
         return row(
           k,
-          K.name,
+          T.chiefs[k].name,
           cap(chiefText(k)),
           `<rect width="40" height="40" fill="${K.bg}"/>${badge(K, 20, 20, 34)}`,
           CAPO_COSTO
         );
       })
       .join('')}
-    ${row('no', 'Nessun capo', 'Nessun vantaggio, salute piena', '<rect x="1.5" y="1.5" width="37" height="37" fill="none" stroke="#8a7650" stroke-width="2" stroke-dasharray="5 4"/>')}</div>`;
+    ${row('no', T.editor.noChief, T.editor.noChiefNote, '<rect x="1.5" y="1.5" width="37" height="37" fill="none" stroke="#8a7650" stroke-width="2" stroke-dasharray="5 4"/>')}</div>`;
   if (key) pop.querySelector<HTMLElement>(`[data-key="${key}"]`)?.focus({ preventScroll: true });
 }
 
@@ -313,7 +284,6 @@ function renderPop(): void {
   if (open === null) return;
   if (open === 'capo') return renderCapo(pop);
   const f = state.fields[open],
-    c = CREATURES[f.creature],
     bg = LOOKS[f.bg],
     lvl = levelOf(f);
   const key = focusedIn(pop)?.dataset.key;
@@ -327,14 +297,13 @@ function renderPop(): void {
       ([role, label]) =>
         `<div class="role" role="group" aria-label="${label}"><h3>${label}</h3>` +
         ROSTER.filter(id => CREATURES[id].ruolo === role)
-          .map(id => [id, CREATURES[id]] as const)
-          .map(([id, k]) =>
+          .map(id =>
             tile(
               'c:' + id,
               f.creature === id,
-              k.name,
+              T.creatures[id].name,
               `<span class="pic" style="background:${bg.hex}">${img(id, tokenOf(f))}</span>`,
-              `title="${k.abil}"`
+              `title="${T.creatures[id].ability}"`
             )
           )
           .join('') +
@@ -342,44 +311,47 @@ function renderPop(): void {
     )
     .join('');
 
-  const tid = f.nat ? null : f.tint,
-    K = state.capo && CHIEF_LOOKS[state.capo];
+  const tid = f.nat ? null : f.tint;
   const st = statsOf(f.creature, state.capo, tid),
     nat = statsOf(f.creature);
   const stats: [label: string, value: number, key: 'cuori' | 'danno' | 'vel' | '', icon: IconName][] = [
-    ['Salute', st.cuori, 'cuori', 'salute'],
-    ['Danno', st.danno, 'danno', 'attacco'],
-    ['Passi', st.vel, 'vel', 'velocita'],
-    ['Gittata', st.range, '', 'tiro']
+    [T.editor.stats.health, st.cuori, 'cuori', 'salute'],
+    [T.editor.stats.damage, st.danno, 'danno', 'attacco'],
+    [T.editor.stats.steps, st.vel, 'vel', 'velocita'],
+    [T.editor.stats.range, st.range, '', 'tiro']
   ];
-  const capoLine = K ? `<p><strong>${K.name}:</strong> ${chiefText(state.capo!)}, −${CAPO_COSTO} salute</p>` : '';
+  const capoLine = state.capo
+    ? `<p><strong>${T.chiefs[state.capo].name}:</strong> ${chiefText(state.capo)}, ${fill(T.editor.chiefCost, { cost: CAPO_COSTO })}</p>`
+    : '';
+  const extra = (tid && SPARKS[tid].danno) || 0; // il danno in più della scintilla, una volta sola
   const sheet = `<div class="sheet"><dl>${stats
     .filter(([, v, key]) => key || v)
     .map(
       ([k, v, id, ico]) =>
-        `<div${id && st[id] !== nat[id] ? ` class="${st[id] > nat[id] ? 'up' : 'down'}"` : ''}>${icon(ico)}<dt>${k}</dt><dd>${v}</dd></div>`
+        `<div${id && st[id] !== nat[id] ? ` class="${st[id] > nat[id] ? 'up' : 'down'}"` : ''}>${icon(ico)}<dt>${k}</dt><dd>${v}${id === 'danno' && extra ? `<small title="${sparkText(tid!)}">+${extra}</small>` : ''}</dd></div>`
     )
     .join('')}</dl>
-    <p>${c.abil}</p>
-    <p><strong>Colore:</strong> ${colorText(tid)}</p>${capoLine}</div>`;
+    <p>${T.creatures[f.creature].ability}</p>
+    <p><strong>${T.editor.colour}:</strong> ${colorText(tid)}</p>${capoLine}</div>`;
 
-  const tintTitle = (t: TokenTint) => (t === 'nat' ? 'Al naturale: nessun effetto' : `${cap(t)}: ${tintFor(t)!.text}`);
+  const tintTitle = (t: TokenTint) =>
+    t === 'nat' ? T.editor.naturalTitle : `${cap(T.tinctures[t].name)}: ${sparkText(t)}`;
   const tints =
-    `<h3>Colore</h3><div class="grid tints">` +
+    `<h3>${T.editor.colour}</h3><div class="grid tints">` +
     ([...ORDER, 'nat'] as const)
       .map(t =>
         tile(
           't:' + t,
           tokenOf(f) === t,
-          t === 'nat' ? 'Natura' : cap(t),
-          `<span class="pic">${img(f.creature, t)}</span><span class="sway">${t === 'nat' ? '–' : swayOf(t).map(swayIcon).join('')}</span>`,
+          t === 'nat' ? T.editor.natural : cap(T.tinctures[t].name),
+          `<span class="pic">${img(f.creature, t)}</span><span class="sway">${t === 'nat' ? '–' : swayOf(t)}</span>`,
           `title="${tintTitle(t)}"`
         )
       )
       .join('') +
     '</div>';
 
-  const magicName = (t: Tincture) => SPELLS[t].name;
+  const magicName = (t: Tincture) => T.spells[t].name;
   const grounds = ORDER.map(t => {
     const same = !f.nat && t === f.tint;
     return tile(
@@ -387,18 +359,17 @@ function renderPop(): void {
       f.bg === t,
       magicName(t),
       `<svg viewBox="26 8 248 350" aria-hidden="true"><path d="${SHIELD_PATH}" fill="${LOOKS[t].hex}"/>${LOOKS[t].pat ? `<path d="${SHIELD_PATH}" fill="url(#pat-${LOOKS[t].pat})"/>` : ''}<path class="edge" d="${SHIELD_PATH}" fill="none" stroke="#8a7650" stroke-width="10"/></svg>`,
-      `aria-label="Sfondo ${t}, magia ${magicName(t)}" title="${same ? "È già il colore dell'animale" : `${cap(t)}: ${magicName(t)}`}"${same ? ' disabled' : ''}`
+      `aria-label="${fill(T.editor.groundLabel, { colour: T.tinctures[t].name, spell: magicName(t) })}" title="${same ? T.editor.sameColour : `${cap(T.tinctures[t].name)}: ${magicName(t)}`}"${same ? ' disabled' : ''}`
     );
   }).join('');
 
-  const sp = SPELLS[f.bg];
-  pop.innerHTML = `<div class="pop-h"><h2 id="popTitle" class="titolo">${beastName(f)}</h2><button type="button" class="sigillo" data-key="x" aria-label="Chiudi">×</button></div>
+  pop.innerHTML = `<div class="pop-h"><h2 id="popTitle" class="titolo">${beastName(f)}</h2><button type="button" class="sigillo" data-key="x" aria-label="${T.editor.close}">×</button></div>
     <div class="beasts">${beasts}</div>
     ${sheet}
     ${tints}
-    <h3>Sfondo e magia</h3><div class="grid grounds">${grounds}</div>
+    <h3>${T.editor.background}</h3><div class="grid grounds">${grounds}</div>
     <div class="spell">
-      <p><strong>${sp.name}</strong> <span class="stars" role="img" aria-label="livello ${lvl} su ${MAX_LEVEL}">${'★'.repeat(lvl)}<i>${'★'.repeat(MAX_LEVEL - lvl)}</i></span> ${sp.text(lvl)} <small>forza ${lvl} · ${lvl} mana</small></p>
+      <p><strong>${T.spells[f.bg].name}</strong> <span class="stars" role="img" aria-label="${fill(T.editor.level, { n: lvl, total: MAX_LEVEL })}">${'★'.repeat(lvl)}<i>${'★'.repeat(MAX_LEVEL - lvl)}</i></span> ${spellText(f.bg, lvl)} <small>${fill(T.editor.cost, { strength: lvl })}</small></p>
     </div>`;
   pop.scrollTop = scroll;
   if (key) {
@@ -679,6 +650,7 @@ applyCompact(shieldFromHash() || readShield(SHIELD_KEY));
 if (hashParam('stemma')) setAddress();
 houseInput.value = state.house;
 
+translatePage(T.editor.title);
 drawIcons();
 initAudio();
 normalize();

@@ -1,16 +1,12 @@
 /* Clic a caso: sulla plancia, fuori, su ogni bottone e sulla tastiera. Qualunque cosa si tocchi,
    la pagina non deve dare errori e la partita deve restare in uno stato possibile. */
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, pageUrl } from './browser.mjs';
+import { fileBrowser, pack, pageUrl } from './browser.mjs';
+import { random } from '../tools/balance.mjs';
 
-let browser;
-before(async () => {
-  browser = await launch();
-});
-after(() => browser?.close());
+const browser = fileBrowser();
 
-const pack = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 const shield = (nome, cres) => ({
   forma: 'quadripartito',
   nome,
@@ -20,14 +16,6 @@ const UNO = shield('Uno', ['leone', 'gigante', 'viverna', 'arciere']);
 const DUE = shield('Due', ['aquila', 'cavallo', 'angelo', 'fuciliere']);
 
 /* Stesso seme, stessa sequenza: un errore si può rifare */
-function random(seed) {
-  const n = k => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return Math.floor((seed / 4294967296) * k);
-  };
-  return { n, of: a => a[n(a.length)] };
-}
-
 /* Che cosa c'è di sbagliato nella partita in corso (niente, se va tutto bene) */
 const broken = page =>
   page.eval(() => {
@@ -130,7 +118,7 @@ async function monkey({ seed, hash, size, steps, speed }) {
   for (let i = 0; i < steps; i++) {
     // in due, al cambio di mano la pagina ignora i comandi per un attimo
     const now = await page.eval(() => document.querySelector('#hintbar .turno')?.textContent || '');
-    if (now !== turn) await new Promise(r => setTimeout(r, 360));
+    if (now !== turn) await new Promise(r => setTimeout(r, 360 / speed + 20));
     turn = now;
     const kind = rnd.of(kinds),
       pick = rnd.n(1e9);

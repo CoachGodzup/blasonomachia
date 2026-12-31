@@ -1,29 +1,30 @@
-/* The heraldic tinctures: what the colour of a figure does. */
-import type { ChiefSpec, Tincture, TinctureEffect } from './types.ts';
+/* The heraldic tinctures: a coloured figure carries a spark, a small version of the spell of its colour. */
+import { T, fill } from '../i18n/index.ts';
+import type { ChiefSpec, SparkEffect, Tincture } from './types.ts';
 
 export const TINTS: Tincture[] = ['oro', 'argento', 'rosso', 'azzurro', 'nero', 'verde'];
-/* Colori della figura: vantaggio e, quasi sempre, svantaggio, in punti interi; minimo MINIMO per salute e danno, 1 per i passi. Uguali per tutte le creature. */
-export const TINT: Record<Tincture, TinctureEffect> = {
-  rosso: { lama: 10, salute: -10 },
-  verde: { salute: 20, danno: -10 },
-  nero: { danno: 10, vel: -2 },
-  oro: { salute: 10, vel: -1 },
-  azzurro: { vel: 1 },
-  argento: { cura: 10, vel: -1 }
+/** Every spark works once a game, by itself, the first time it can do something. */
+export const SPARKS: Record<Tincture, SparkEffect> = {
+  rosso: { brucia: 2 },
+  nero: { danno: 10 },
+  azzurro: { spinta: 1 },
+  verde: { radica: true, danno: 10 },
+  oro: { para: 10 },
+  argento: { cura: 20 }
 };
-const signed = (n: number) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
-/* Breve apposta: i particolari (il rosso non vale in risposta, i minimi) stanno in DESIGN.md */
-const tintText = (M: TinctureEffect): string => {
-  const p: string[] = [],
-    danni = (M.danno || 0) + (M.lama || 0);
-  if (danni) p.push(`${signed(danni)} danni`);
-  if (M.salute) p.push(`${signed(M.salute)} salute`);
-  if (M.vel) p.push(`${signed(M.vel)} ${Math.abs(M.vel) === 1 ? 'passo' : 'passi'}`);
-  if (M.cura) p.push(`${signed(M.cura)} salute a round`);
-  return p.join(', ');
+/** What a colour costs, the same for all: percent of the health. */
+export const COLOUR_PRICE = { salute: 25 };
+
+export const sparkText = (tint: Tincture): string => {
+  const { brucia, danno, spinta, para, cura } = SPARKS[tint];
+  return fill(T.sparks[tint], {
+    value: brucia ?? danno ?? spinta ?? para ?? cura ?? 0,
+    price: COLOUR_PRICE.salute
+  });
 };
-export const tintFor = (tint: Tincture | null): (TinctureEffect & { text: string }) | null =>
-  tint && { ...TINT[tint], text: tintText(TINT[tint]) };
-/** Steps of a creature with its colour and its chief: whoever walks makes at least one. The tower does not walk. */
-export const stepsOf = (base: number, tint: TinctureEffect, chief: Partial<ChiefSpec>): number =>
-  base && Math.max(1, base + (tint.vel || 0) + (chief.passi || 0));
+/** Health of a creature once its colour is paid. */
+export const healthOf = (base: number, tint: Tincture | null): number =>
+  tint ? Math.round((base * (100 - COLOUR_PRICE.salute)) / 100) : base;
+/** Steps of a creature with its chief: whoever walks makes at least one. The tower does not walk. */
+export const stepsOf = (base: number, chief: Partial<ChiefSpec>): number =>
+  base && Math.max(1, base + (chief.passi || 0));

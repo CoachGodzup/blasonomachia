@@ -39,12 +39,10 @@ export interface Step extends Hex {
 }
 
 export interface CreatureSpec {
-  name: string;
   ruolo: Role;
   cuori: number;
   danno: number;
   vel: number;
-  abil: string;
   /** Damage of a shooter against an adjacent enemy. */
   vicino?: number;
   range?: number;
@@ -66,12 +64,9 @@ export interface CreatureSpec {
   cura?: number;
   pietrifica?: boolean;
   ricarica?: boolean;
-  /** The Italian name is feminine. */
-  fem?: boolean;
 }
 
 export interface ChiefSpec {
-  text: string;
   lama?: number;
   passi?: number;
   cura?: number;
@@ -87,24 +82,27 @@ export interface ChiefSpec {
   mana?: number;
 }
 
-export interface TinctureEffect {
-  lama?: number;
+/** What a spark does, once a game. */
+export interface SparkEffect {
+  /** Rounds the hex under the struck enemy burns. */
+  brucia?: number;
   danno?: number;
-  salute?: number;
-  vel?: number;
-  /** Health recovered at the start of every round. */
+  /** Hexes of push, from afar too. */
+  spinta?: number;
+  radica?: boolean;
+  /** Damage taken away from the first blow received. */
+  para?: number;
+  /** Health recovered at the start of a round, once wounded. */
   cura?: number;
 }
 
 export type SpellKind = 'zona' | 'amico' | 'nemico' | 'linea';
 /** Every list has three values, for strength 1, 2 and 3. */
 export interface SpellSpec {
-  name: string;
   kind: SpellKind;
   fx: FxKind;
   /** Defensive spell. */
   dif?: boolean;
-  text(strength: number): string;
   /** Hexes around the target, damage, healing... each spell uses its own. */
   raggio?: number[];
   dura?: number[];
@@ -149,6 +147,7 @@ export type Terrain = 'verde' | 'terra' | 'rosso' | 'pietra' | 'nero' | 'bianco'
 export type Wall = 'roccia' | 'acqua' | 'voragine';
 export type SiteId = 'tempio' | 'vedetta';
 export type Edge = 'vuoto' | 'muro';
+export type MapId = 'rocche' | 'cava' | 'lande' | 'laghi' | 'lago' | 'ossidiana' | 'neve';
 export interface MapCell extends Hex {
   tile: Terrain;
   wall?: Wall | null;
@@ -182,6 +181,8 @@ export interface Unit extends Hex {
   tower: boolean;
   /** Tincture of the figure, `null` when natural. */
   tid: Tincture | null;
+  /** The spark still to be used. */
+  spark: Tincture | null;
   recruit: boolean;
   hp: number;
   maxHp: number;
@@ -248,6 +249,8 @@ export interface Outcome extends Shove {
   dmg: number;
   far: boolean;
   kill: boolean;
+  /** The target strikes back; `ret` is what it takes away. */
+  answer: boolean;
   ret: number;
   /** Health the attacker gets back, after the answer. */
   heal: number;
@@ -257,12 +260,17 @@ export interface Outcome extends Shove {
   lost: number;
   near: Unit[];
   blast: number;
+  /** What the attacker's spark does, and whether it is spent. */
+  burn: boolean;
+  root: boolean;
+  spark: boolean;
 }
 
 export interface Plan {
   u: Unit;
   dest: Step;
   target: Unit | null;
+  /** A spell to cast before anything else: then the side plans again. */
   spell?: { bg: Tincture; forza: number; tgt: SpellTarget } | null;
   score: number;
 }

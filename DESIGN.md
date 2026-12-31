@@ -2,7 +2,7 @@
 
 Turn-based tactics on hexagons: you draw a heraldic shield and what you draw takes the field. It is played in the browser, in three pages: [`index.html`](index.html) (entrance), [`scudo.html`](scudo.html) (editor) and [`battle.html`](battle.html) (battle). The rules are in [`src/core/`](src/core). The version with numbered troops is in the git tag `plancia-classica`, the 0.5 draft in the tag `pre-rebalancing`; the versions are in [`CHANGELOG.md`](CHANGELOG.md).
 
-The game text is in Italian for now and will be internationalised. Here creatures, chiefs, maps and spells have their English name, with the Italian one of the game in italics.
+The game speaks English, its main language, and Italian. Here creatures, chiefs, maps and spells have their English name, with the Italian one in italics.
 
 ## 1. Principle
 
@@ -11,7 +11,7 @@ The game text is in Italian for now and will be internationalised. Here creature
 | On the shield | In battle |
 |---|---|
 | **Figure** | its units, with their abilities: two for each quarter of the shield |
-| **Colour of the figure** | a small bonus, often with a small penalty |
+| **Colour of the figure** | a spark, used once a game, for a quarter of the health |
 | **Background** | the spell |
 | **Division** | how the team is made up |
 
@@ -32,17 +32,18 @@ Before adding a rule: can you read it on the shield? If not, it does not go in.
 
 ### The colour of the figure
 
-Health and damage go in steps of 10 and never drop below 10; steps never drop below 1. Colours work the same for every creature.
+A coloured figure carries a **spark**: a small version of the spell of its colour. It goes off by itself, once a game, the first time it can do something. Every colour costs the same, a quarter of the health; natural gives nothing and costs nothing.
 
-| Colour | Bonus | Penalty |
+| Colour | Spark | Goes off |
 |---|---|---|
-| Red | +10 damage up close, or at range for whoever has a range (not when answering) | −10 health |
-| Green | +20 health | −10 damage |
-| Black | +10 damage | −2 steps |
-| Gold | +10 health | −1 step |
-| Azure | +1 step | – |
-| Silver | +10 health back at the start of every round | −1 step |
-| Natural | – | – |
+| Gules | the hex under the enemy burns, for this round and the next two | at the first attack the enemy survives |
+| Vert | +10 damage, and the enemy is rooted | at the first attack |
+| Sable | +10 damage | at the first attack |
+| Azure | pushes by 1, from afar too | at the first attack on someone who can be moved |
+| Or | 10 damage less; the Abyss at strength 3 leaves 10 health instead of killing | at the first damage received, spells included |
+| Argent | 20 health back | at the start of a round, once wounded |
+
+An attack on someone under a dome does not spend the spark. The Giant spends it with the Earthquake, on the healthiest of the units it shakes.
 
 The bonus does not depend on the enemy: colours are never compared with each other, neither for attacks nor for spells.
 
@@ -58,8 +59,8 @@ The band at the top of the shield, optional and only one per house. It always co
 | Cannon (*cannone*) | whoever attacks also deals 10 damage to the enemies next to the target |
 | Bees (*api*) | a recruit every 2 rounds instead of 3, with 10 more health |
 | Bow (*arco*) | +10 damage to archers, centaurs and fusiliers |
-| Lily (*giglio*) | +1 mana per round |
-| Push (*spinta*) | whoever strikes up close pushes 1 hex further, giants included (never the tower); a collision with the edge wall costs 20 |
+| Fleur-de-lis (*giglio*) | +1 mana per round |
+| Ram (*spinta*) | whoever strikes up close pushes 1 hex further, giants included (never the tower); a collision with the edge wall costs 20 |
 | Moon (*luna*) | whoever attacks recovers half of the damage dealt, after the answer if there is one |
 
 - In random shields the bow only goes to armies with a shooter.
@@ -78,7 +79,7 @@ Every unit always strikes at full strength, even when wounded. Health and damage
 | **Lion** (*leone*) | Ground | 40 | 20 | 4 | – | Assault: +10 damage if it takes at least 2 steps first. Roar: if it moves and does not attack, the adjacent enemies cannot move at their next move (the tower is not affected). |
 | **Boar** (*cinghiale*) | Ground | 60 | 10 | 5 | – | Push: moves whoever it hits by 1. |
 | **Horse** (*cavallo*) | Ground | 50 | 20 | 4 | – | Charge: if it takes at least 2 steps first, it pushes by 1. |
-| **Giant** (*gigante*) | Ground | 60 | 20 | 2 | – | Never strikes and never answers; only the push chief can move it. Earthquake: at every move it hits all the enemies next to it and uproots the trees there. |
+| **Giant** (*gigante*) | Ground | 60 | 20 | 2 | – | Never strikes and never answers; only the Ram chief can move it. Earthquake: at every move it hits all the enemies next to it and uproots the trees there. |
 | **Eagle** (*aquila*) | Flying | 20 | 10 | 6 | – | Hit and run: whoever is hit answers nobody for the rest of the round; after the blow it has at least 3 steps to get away. |
 | **Griffin** (*grifone*) | Flying | 40 | 20 | 5 | – | Claws: pushes whoever it hits by 1. |
 | **Angel** (*angelo*) | Flying | 70 | 10 | 4 | – | Blessing: at the end of its move it gives back 10 health to the most wounded neighbour. |
@@ -94,11 +95,11 @@ Every unit always strikes at full strength, even when wounded. Health and damage
 
 - **Board** 9×9 (odd rows have one hex less). The map comes from the seed, see below.
 - **Turns**: the teams alternate, moving **one unit at a time**, chosen by whoever has the turn. The round ends when all have moved. The seed decides who starts, and it is the same in every round.
-- **Move**: the unit moves and then attacks, or casts a spell, or ends with *Fine mossa* (end move). On the ground nobody can be crossed; flyers pass over units, rocks and water. Until it has struck, a unit can go back (not after an earthquake). The Giant's Earthquake goes off where it arrives, or where it stands if it ends its move without having moved; a spell takes its place. Its damage follows the colour of the figure and the Sword chief; the Cannon, Moon and Push chiefs do not apply to it.
+- **Move**: the unit moves and then attacks, or ends with **End move** (*Fine mossa*). On the ground nobody can be crossed; flyers pass over units, rocks and water. Until it has struck, a unit can go back (not after an earthquake). The Giant's Earthquake goes off where it arrives, or where it stands if it ends its move without having moved. Its damage follows the Sword chief; the Cannon, Moon and Ram chiefs do not apply to it.
 - **Answer**: whoever is attacked up close, survives and is still adjacent answers, once per round.
 - **Pushes and collisions**: the push goes in the direction of the blow. Against a rock, a wall or another unit it is a collision: 10 damage (to the unit that is bumped into as well). In water or lava, in a chasm or off the edge of a map without a wall, the unit is out of the game. Flyers do not drown: they stop on the shore.
 - **Shooting**: no answer; rocks stop it, water does not.
-- **Tower**: one per team, in the middle of the short side, with the shield of the house. 120 health, immobile, does not answer. At the start of the round it deals 10 damage to the closest enemy within 3 hexes and gives back 10 health to adjacent friends. In the first round both towers are safe: nothing damages them.
+- **Tower**: one per team, in the middle of the short side, with the shield of the house. 90 health, immobile, does not answer. At the start of the round it deals 10 damage to the closest enemy within 3 hexes and gives back 10 health to adjacent friends. In the first round both towers are safe: nothing damages them.
 - **Recruits**: every three rounds a unit comes out of each tower, taken in turn from the fields of the shield. It acts at once and is safe from attacks until the next round. If the hexes around the tower are taken, it does not come out.
 - **End**: whoever brings down the tower or eliminates all the units wins. After 20 rounds the tower in better shape wins; if they are even, whoever has more health on the field.
 
@@ -122,15 +123,15 @@ Every seed has its map (`makeMap`). Half of the board is drawn and the other hal
 
 ### Spells
 
-The background of each field gives the spell of its colour. A spell of strength N costs N mana (+1 per round, 4 at most). It can also be cast weaker than the shield allows, paying less. It is cast **instead of the attack** of the unit that is moving: more than one can be cast in the same round, one per unit. Metals defend, colours attack. Only the Dome (which protects it) and the Pyre (which burns it) affect the tower.
+The background of each field gives the spell of its colour. A spell of strength N costs N mana (+1 per round, 4 at most). It can also be cast weaker than the shield allows, paying less. It belongs to the **team**, not to a unit: it can be cast at any moment of the team's turn, with or without a unit chosen, and takes away neither the move nor the attack. The only limit is the mana. After a spell, the unit that has already moved cannot go back. Metals defend, colours attack. Only the Dome (which protects it) and the Pyre (which burns it) affect the tower.
 
 | Background | Spell | Effect at strength 1 / 2 / 3 |
 |---|---|---|
 | Or | Aurora Dome (*Cupola d'Aurora*) | a dome over 1 / 7 / 19 hexes: whoever is inside takes no damage, pushes or collisions (strength 2 and 3 for the next round too) |
 | Argent | Lunar Dew (*Rugiada Lunare*) | heals 30 / 50 / all of one unit and 0 / 20 / 30 of its neighbours; strength 3 removes stone |
 | Gules | Pyre (*Rogo*) | 10 / 20 / 30 damage to the enemies on 1 / 7 / 7 hexes; the fire stays 1 / 2 / 2 rounds and burns 10 to whoever ends up in it |
-| Azure | +1 step | – |
-| Sable | Abyss (*Abisso*) | 20 / 40 damage to an enemy; at strength 3 it dies, giant included, and a chasm opens for 2 rounds |
+| Azure | Tidal Wave (*Maremoto*) | a wave on a row of 3 / 5 / 9 hexes pushes enemies by 1 / 2 / 3 and deals 0 / 10 / 30 damage |
+| Sable | Abyss (*Abisso*) | 20 / 40 damage to an enemy; at strength 3 it dies, giant included, unless it still carries the spark of Or, and a chasm opens for 2 rounds |
 | Vert | Living Wood (*Bosco Vivo*) | 1 / 2 / 3 trees next to the target: the enemies nearby are rooted and lose 10 / 20 / 30 |
 
 - The trees of the Living Wood are obstacles like rocks, but they can be removed: the Pyre burns them, the giant's Earthquake uproots them.
@@ -144,12 +145,12 @@ The win rates of creatures, forms, colours, chiefs and spells, with the method a
 
 - **Look**: everything is an object on the table. Windows in wooden frames with golden corners, carved buttons (only the main one is golden), parchment sheets, a wax seal to close, solid board-game icons. No rounded corners, website shadows or toggle switches. The style is in the sheets of `src/styles/`: `tokens.css` (colours), `base.css`, `components.css` (windows and buttons), and one or more for each page.
 - **Easter egg**: in the editor popup, a click on the card of the giant already chosen switches between giant and giantess. It applies to that field, stays in the saved shield and reaches the battle. Only the drawing changes.
-- **Editor**: a giant shield to click. Every field opens a popup with the figures by role, the sheet, the colour and the background. Tutorial in 4 cards, reopened with the *?* button. **Gioca** (play) opens the battle.
-- **Battle**: the board is the scene and fills the space. At the top the round, the health of the two towers and who still has to move; at the bottom the spells, the hint, the sheet of the unit and *Fine mossa*. Before striking you see the expected damage, push and losses.
-- **Phones**: all the controls are on the screen. The spells are on a row that scrolls sideways; no popups open, the effect is read in the hint by touching the spell. In landscape the board is on the left and the controls on the right.
-- **Two ways to play**: against the computer (*Facile*, *Normale*, *Difficile*: easy, normal, hard) or for two on the same screen. For two, team 2 draws its shield after the first. *Nuova battaglia* (new battle) keeps the shields and changes the map.
+- **Editor**: a giant shield to click. Every field opens a popup with the figures by role, the sheet, the colour and the background. Tutorial in 4 cards, reopened with the *?* button. **Play** (*Gioca*) opens the battle.
+- **Battle**: the board is the scene and fills the space. On the left the red team, on the right the blue one, each with its arms, its units, its mana and the card of a unit; the spells are in the column of whoever is moving, **End move** on the right. Abilities and spells are explained by the *i* on their card, one at a time. Behind a figure there is the colour of its team, or gold if the figure already has that colour. The single ring under a unit pulses if it is moving and turns, dashed, if it can be chosen. Before striking, the health that would be lost blinks in the bar, with the damage next to it and a skull if the unit dies.
+- **Phones**: all the controls are on the screen. Upright, the two teams are banners above the board and the controls are below; in landscape the two columns stay, narrower. The first touch on an enemy shows the blow, the second one strikes. Where the hexes are too small to read, the first touch also moves the board closer, with the enemy still under the finger, and the board goes back after the blow; it ignores touches while it moves, and never changes a zoom the player has chosen. The details of the *i* open in one sliding panel over the hint, which moves nothing and closes with a touch elsewhere.
+- **Two ways to play**: against the computer (easy, normal, hard) or for two on the same screen. For two, team 2 draws its shield after the first. **New battle** keeps the shields and changes the map.
 - **Opponent**: generated from a seed (`#seed=...`); `classico` is always the House of the Boar (*Casa del Cinghiale*).
-- **End of the game**: the winner's coat of arms appears inside the Molony achievement, with the mantling recoloured in the colour of the first field of the shield and a crown on the helmet in place of the crest; the name of the house is on a Kenney ribbon. The laurel and the skull are redrawn in the Sodacan Or palette (`assets/victory/`).
+- **End of the game**: the winner's coat of arms appears inside the Molony achievement, with the mantling recoloured in the colour of the first field of the shield and a torse and a crown on the helmet in place of the crest; the name of the house is on a Kenney ribbon. The laurel is redrawn in the Sodacan Or palette (`assets/victory/`). Losing against the computer shows no winner's arms: a golden skeleton, seated and bored, on a sable shield, everything around it in grey, an armoured arm with a white flag as the crest, and the motto *Gaudium Derriense* (the joy of Derry). A draw shows two clasped hands on the red and blue of the two teams, with three white feathers in a coronet and the motto *Aequo Marte* (an even battle). When two people play there is always a winner to celebrate.
 - **Battle menu**: the entries are inside a crowned heraldic mantle, emptied of its arms (`assets/menu/manto.webp`).
 - **AI**: for each unit it tries every hex it can reach and every target, and picks the move that pays best; at lower difficulties it makes mistakes on purpose, and on easy it uses no spells.
 - **Accessibility**: heraldic hatching for every tincture in the editor, keyboard (`1`–`6` spells, `Space` end move, `Esc` cancel, `+` `-` `0` zoom), *reduced motion* respected.

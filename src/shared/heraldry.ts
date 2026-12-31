@@ -1,4 +1,4 @@
-/* How tinctures and shields are drawn and named. What they do is in the rules. */
+/* How tinctures and shields are drawn. What they do is in the rules, how they are called in src/i18n. */
 import type { BeastId, ChiefId, CreatureId, Tincture } from '../core/types.ts';
 import type { Drawing } from './assets.ts';
 
@@ -7,17 +7,14 @@ interface TinctureLook {
   /** Gradient and hatching of the editor's shield, by id. */
   grad: string | null;
   pat: string | null;
-  /** Italian adjective, masculine and feminine. */
-  adjM: string;
-  adjF: string;
 }
 export const LOOKS: Record<Tincture, TinctureLook> = {
-  oro: { hex: '#E0A81E', grad: 'g-oro', pat: 'oro', adjM: "d'oro", adjF: "d'oro" },
-  argento: { hex: '#C9D0D8', grad: 'g-argento', pat: null, adjM: "d'argento", adjF: "d'argento" },
-  rosso: { hex: '#C62828', grad: null, pat: 'rosso', adjM: 'rosso', adjF: 'rossa' },
-  azzurro: { hex: '#1E5AA8', grad: null, pat: 'azzurro', adjM: 'azzurro', adjF: 'azzurra' },
-  nero: { hex: '#1B1B1F', grad: null, pat: 'nero', adjM: 'nero', adjF: 'nera' },
-  verde: { hex: '#1B7F4B', grad: null, pat: 'verde', adjM: 'verde', adjF: 'verde' }
+  oro: { hex: '#E0A81E', grad: 'g-oro', pat: 'oro' },
+  argento: { hex: '#C9D0D8', grad: 'g-argento', pat: null },
+  rosso: { hex: '#C62828', grad: null, pat: 'rosso' },
+  azzurro: { hex: '#1E5AA8', grad: null, pat: 'azzurro' },
+  nero: { hex: '#1B1B1F', grad: null, pat: 'nero' },
+  verde: { hex: '#1B7F4B', grad: null, pat: 'verde' }
 };
 
 /** Outline of the shield in 300×360 coordinates. */

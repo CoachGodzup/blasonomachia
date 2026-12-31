@@ -1,38 +1,27 @@
-/* What the colour of a figure does. */
+/* What a colour costs, and how its spark is told. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TINT, TINTS, stepsOf, tintFor } from '../../src/core/tinctures.ts';
+import { SPARKS, TINTS, healthOf, sparkText, stepsOf } from '../../src/core/tinctures.ts';
 
-test('every tincture gives something; only azure takes nothing away', () => {
-  assert.deepEqual(Object.keys(TINT).sort(), [...TINTS].sort());
-  for (const [name, effect] of Object.entries(TINT)) {
-    const values = Object.values(effect);
-    assert.ok(
-      values.some(v => v > 0),
-      name
-    );
-    assert.equal(
-      values.some(v => v < 0),
-      name !== 'azzurro',
-      name
-    );
-  }
+test('every tincture has a spark that does something', () => {
+  assert.deepEqual(Object.keys(SPARKS).sort(), [...TINTS].sort());
+  for (const [name, spark] of Object.entries(SPARKS)) assert.ok(Object.values(spark).some(Boolean), name);
 });
 
-test('a figure in natural colours has no effect', () => {
-  assert.equal(tintFor(null), null);
+test('a colour costs a quarter of the health, natural nothing', () => {
+  assert.equal(healthOf(40, null), 40);
+  for (const tint of TINTS) assert.equal(healthOf(40, tint), 30);
+  assert.equal(healthOf(70, 'oro'), 53, 'whole numbers');
 });
 
-test('the text says what changes', () => {
-  assert.equal(tintFor('rosso').text, '+10 danni, −10 salute');
-  assert.equal(tintFor('azzurro').text, '+1 passo');
-  assert.equal(tintFor('argento').text, '−1 passo, +10 salute a round');
+test('the text says what the spark does and what it costs', () => {
+  assert.equal(sparkText('nero'), 'once, +10 damage, −25% health');
+  for (const tint of TINTS) assert.doesNotMatch(sparkText(tint), /[{}]/);
 });
 
-test('steps add up colour and chief, never below 1, and the tower stays still', () => {
-  assert.equal(stepsOf(4, TINT.azzurro, {}), 5);
-  assert.equal(stepsOf(2, TINT.oro, {}), 1);
-  assert.equal(stepsOf(1, TINT.oro, {}), 1);
-  assert.equal(stepsOf(2, TINT.oro, { passi: 3 }), 4);
-  assert.equal(stepsOf(0, TINT.azzurro, { passi: 3 }), 0);
+test('steps add up creature and chief, never below 1, and the tower stays still', () => {
+  assert.equal(stepsOf(4, {}), 4);
+  assert.equal(stepsOf(2, { passi: 3 }), 5);
+  assert.equal(stepsOf(1, { passi: -3 }), 1);
+  assert.equal(stepsOf(0, { passi: 3 }), 0);
 });

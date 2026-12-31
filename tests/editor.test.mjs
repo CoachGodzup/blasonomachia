@@ -1,8 +1,9 @@
 /* Editor dello stemma: scelte nel popup, regole dello scudo, passaggio alla battaglia. */
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, pageUrl } from './browser.mjs';
+import { fileBrowser, pageUrl } from './browser.mjs';
 
+const browser = fileBrowser();
 const ROSTER = [
   'leone',
   'cinghiale',
@@ -16,11 +17,6 @@ const ROSTER = [
   'centauro',
   'fuciliere'
 ];
-let browser;
-before(async () => {
-  browser = await launch();
-});
-after(() => browser?.close());
 
 async function editor(size) {
   const page = await browser.newPage(size);
@@ -117,10 +113,10 @@ test('la scheda scudo mostra i valori della pedina, i capi e le magie', async ()
   );
   assert.deepEqual(
     s.stats.map(x => x.match(/\d+$/)[0]),
-    ['50', '20', '3'],
-    "leone d'oro: +10 salute, −1 passo"
+    ['30', '20', '4'],
+    "leone d'oro: un quarto di salute in meno"
   );
-  assert.match(s.text, /oro, \+10 salute, −1 passo/);
+  assert.match(s.text, /oro, una volta, subisce 10 danni in meno e sopravvive all'Abisso, −25% salute/);
   assert.doesNotMatch(s.text, /Pedine|Raggio|Cinghiale e gigante incassano/);
   assert.match(await p.eval(() => document.querySelector('.spell').textContent), /Rogo/);
   await p.click(opt('t:nat'));
@@ -135,14 +131,14 @@ test('la scheda scudo mostra i valori della pedina, i capi e le magie', async ()
   s = await sheet();
   assert.deepEqual(
     s.stats.map(x => x.match(/\d+$/)[0]),
-    ['30', '30', '4'],
+    ['30', '20', '4'],
     'leone rosso'
   );
-  assert.match(s.text, /rosso, \+10 danni, −10 salute/);
+  assert.match(s.text, /rosso, una volta, incendia per 2 round l'esagono del nemico colpito, −25% salute/);
   await p.click(opt('c:arciere'));
   assert.deepEqual(
     (await sheet()).stats.map(x => x.match(/\d+$/)[0]),
-    ['20', '40', '2', '4'],
+    ['23', '30', '2', '4'],
     'arciere rosso'
   );
   await p.click(opt('t:nat'));
@@ -423,7 +419,7 @@ for (const [w, h] of [
   });
 }
 
-test('ogni colore mostra vantaggio e svantaggio, e i numeri della scheda cambiano', async () => {
+test('ogni colore mostra la scintilla e il suo prezzo, e la salute della scheda cambia', async () => {
   const p = await editor();
   await p.click(field(0));
   await p.click(opt('c:leone'));
@@ -439,9 +435,9 @@ test('ogni colore mostra vantaggio e svantaggio, e i numeri della scheda cambian
   assert.deepEqual([nat.up, nat.down], [undefined, undefined]);
   await p.click(opt('t:rosso'));
   const red = await read();
-  assert.ok(red.atk > nat.atk);
-  assert.deepEqual([red.up, red.down], ['Danno', 'Salute']);
-  assert.equal(await p.eval(() => document.querySelectorAll('.tints .sway svg').length), 11); // l'azzurro ne ha una sola
+  assert.equal(red.atk, nat.atk);
+  assert.deepEqual([red.up, red.down], [undefined, 'Salute']);
+  assert.equal(await p.eval(() => document.querySelectorAll('.tints .sway svg').length), 12); // la scintilla e il suo prezzo
   await done(p);
 });
 

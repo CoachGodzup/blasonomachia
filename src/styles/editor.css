@@ -509,7 +509,8 @@ h3 {
 }
 .role {
   display: grid;
-  grid-template-columns: 52px repeat(4, 1fr);
+  /* wide enough for the longest role name in any language */
+  grid-template-columns: 62px repeat(4, 1fr);
   gap: 6px;
   align-items: center;
   margin-bottom: 8px;
@@ -893,4 +894,14 @@ h3 {
     animation: none !important;
     transition: none !important;
   }
+}
+.sway .crest {
+  flex: none;
+  width: 12px;
+  height: 17px;
+  overflow: visible;
+}
+.sheet dd small {
+  margin-left: 4px;
+  font-size: 0.75em;
 }

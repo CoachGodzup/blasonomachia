@@ -36,17 +36,19 @@ This holds for the AI, not for people: the AI makes little use of defences, so t
 
 ## Colours of the figure
 
-Each colour against the same shield in natural colours.
+Each colour against the same shield in natural colours. Measured on 31 December 2026, with the sparks: 400 games per colour. "Before" is the fixed bonus and penalty of 0.10.0, with 400 games.
 
-| Colour | Wins |
-|---|---:|
-| Red | 44.1 |
-| Green | 45.5 |
-| Black | 56.6 |
-| Gold | 50.3 |
-| Azure | 41.1 |
-| Silver | 44.5 |
-| Natural | 50 |
+| Colour | Before | Sparks |
+|---|---:|---:|
+| Gules | 61.9 | 46.5 |
+| Vert | 67.8 | 52.4 |
+| Sable | 82 | 49.5 |
+| Or | 76.4 | 58.3 |
+| Azure | 61.8 | 53.3 |
+| Argent | 67.3 | 47.3 |
+| Natural | 50 | 50 |
+
+The price moves everything: at 20% of the health the colours were all between 66 and 69, measured before spells were separated from the units.
 
 ## Chiefs
 
@@ -66,14 +68,16 @@ Each chief against squads without a chief: 50 means that the bonus is worth its 
 
 ## Spells
 
+Measured on 31 December 2026, 300 games each, with spells that no longer take the place of an attack.
+
 | Spell | Strength 2 | Strength 3 |
 |---|---:|---:|
-| Aurora Dome (*Cupola d'Aurora*) | 40.8 | 37.5 |
-| Lunar Dew (*Rugiada Lunare*) | 45.8 | 34.3 |
-| Pyre (*Rogo*) | 52.5 | 55 |
-| Tidal Wave (*Maremoto*) | 46 | 49.1 |
-| Abyss (*Abisso*) | 48 | 42.3 |
-| Living Wood (*Bosco Vivo*) | 44.5 | 49 |
+| Aurora Dome (*Cupola d'Aurora*) | 36 | 25.3 |
+| Lunar Dew (*Rugiada Lunare*) | 45 | 33.3 |
+| Pyre (*Rogo*) | 48 | 47 |
+| Tidal Wave (*Maremoto*) | 56.7 | 51.3 |
+| Abyss (*Abisso*) | 48 | 41 |
+| Living Wood (*Bosco Vivo*) | 54.7 | 47.3 |
 
 ## How games go
 
@@ -94,6 +98,7 @@ From the run on the creatures (4400 games):
 - **Giant** still very strong (62.1 in a squad, 75.3 with three, 85 with three and the eagle chief; measured on 28 December 2026, with 40 health and no more exceptions for colours and Abyss). Three giants against a whole shield of one colour: 76 against the Living Wood, 80 against the Abyss, from 72 to 85 against the others. Played by the computer, those two spells are not enough to stop them. This is fine: some combinations are meant to be stronger than others.
 - **Griffin** (33.8), **Fusilier** (32.4) and **Archer** (37.8) are weak. On the plain shield the Eagle rises to 64.8.
 - **Chiefs**: the Moon is the weakest on average (34); Cannon (39.8) and Bees (40.3) are borderline.
-- **Colours**: Black is above (56.6).
-- **Defensive spells** at strength 3 are low (Dome 37.5, Dew 34.3): in part because the AI uses them badly.
+- **Colours, creature by creature** (60 games each, so only a hint, measured before spells were separated from the units): the Eagle gains from every colour (60 to 83) and the Archer from Or (85); the Lion (17 to 45) and the Griffin (23 to 50) lose with almost all of them. Blows go in tens, so a quarter of the health is worth a whole blow to some and nothing to others.
+- **Towers**: with 120 health, those that decide the game go from 30.2% to 11.8% with the sparks and the spells separated from the units (1200 games between random shields). Lowering the health brings them back: 16.4% at 100, **20.9% at 90, the value in use** (2000 games), 24.4% at 80, 38.5% at 60 (1000 games each). The goal is a third. Whoever moves first wins 58.2%.
+- **Defensive spells** at strength 3 are low (Dome 25.3, Dew 33.3): in part because the AI uses them badly.
 - The **tower** decides 32.2% of the games, just under the third we want; games that run out of rounds are 1.5%, above 1%.

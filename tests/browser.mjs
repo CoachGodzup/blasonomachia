@@ -1,6 +1,7 @@
 /* Pilota Chrome via DevTools Protocol, senza dipendenze (serve Node 22+).
    CHROME_PATH indica un altro eseguibile Chrome/Chromium. */
 import { spawn } from 'node:child_process';
+import { after, before } from 'node:test';
 import { mkdtempSync, rmSync, existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,6 +9,20 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+/* Un Chrome solo per tutto il file di test: si apre prima dei test e si chiude dopo.
+   I file scrivono `const browser = fileBrowser()` al posto del blocco before/after. */
+export function fileBrowser() {
+  let browser;
+  before(async () => {
+    browser = await launch();
+  });
+  after(() => browser?.close());
+  return { newPage: opts => browser.newPage(opts) };
+}
+
+/* Codifica uno scudo per l'indirizzo della pagina (#stemma=...). */
+export const pack = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 
 /* I test usano il sito costruito (npm test lo ricostruisce prima), servito da questo piccolo server */
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -23,6 +38,8 @@ const TYPES = {
 };
 let base;
 export const pageUrl = (name, hash = '') => base + name + hash;
+/** A browser language for each language of the game. */
+export const LANGUAGES = ['it-IT', 'en-GB'];
 async function serve() {
   if (!existsSync(join(DIST, 'index.html'))) throw new Error('manca dist/: lancia npm run build');
   const server = createServer(async (req, res) => {
@@ -50,6 +67,8 @@ function chromePath() {
   return found;
 }
 
+/* Su una macchina carica, come quelle di GitHub, tre Chrome che partono insieme possono metterci più di 20 secondi */
+const START_MS = 60000;
 export async function launch() {
   const server = await serve();
   const profile = mkdtempSync(join(tmpdir(), 'hornm-test-'));
@@ -68,19 +87,30 @@ export async function launch() {
     ],
     { stdio: ['ignore', 'ignore', 'pipe'] }
   );
-  const exited = new Promise(r => proc.once('exit', r));
   const wsUrl = await new Promise((resolve, reject) => {
     let out = '';
-    const timer = setTimeout(() => reject(new Error('Chrome non si avvia:\n' + out)), 20000);
+    // senza chiudere tutto, il file di test resterebbe appeso fino al suo limite di tempo
+    const fail = why => {
+      clearTimeout(timer);
+      proc.kill('SIGKILL');
+      proc.stderr.destroy();
+      server.close();
+      reject(new Error(`Chrome non si avvia (${why}):\n${out}`));
+    };
+    const timer = setTimeout(() => fail('tempo scaduto'), START_MS);
+    const died = code => fail(`uscito con ${code}`);
+    proc.once('exit', died);
     proc.stderr.on('data', d => {
       out += d;
       const m = out.match(/ws:\/\/\S+/);
       if (m) {
         clearTimeout(timer);
+        proc.off('exit', died);
         resolve(m[0]);
       }
     });
   });
+  const exited = new Promise(r => proc.once('exit', r));
   const ws = new WebSocket(wsUrl);
   await new Promise((r, j) => {
     ws.onopen = r;
@@ -107,7 +137,7 @@ export async function launch() {
 
   /* Ogni pagina ha un contesto isolato: localStorage sempre vuoto.
      speed > 1 accorcia i timer (IA, effetti) senza cambiarne l'ordine. */
-  async function newPage({ width = 1440, height = 900, speed = 1, touch = false, seed } = {}) {
+  async function newPage({ width = 1440, height = 900, speed = 1, touch = false, seed, lang = 'it-IT' } = {}) {
     const { browserContextId } = await send('Target.createBrowserContext');
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
@@ -121,6 +151,10 @@ export async function launch() {
     });
     await c('Page.enable');
     await c('Runtime.enable');
+    // the game speaks the language of the browser: fixed here, whatever the machine speaks. Most tests read Italian sentences
+    await c('Page.addScriptToEvaluateOnNewDocument', {
+      source: `Object.defineProperty(navigator, 'language', { get: () => '${lang}' });`
+    });
     // con un seme, il caso di ogni pagina aperta qui è sempre lo stesso
     if (seed !== undefined)
       await c('Page.addScriptToEvaluateOnNewDocument', {
@@ -162,6 +196,8 @@ export async function launch() {
         page.eval(async () => {
           const frames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
           await frames();
+          // la plancia che si avvicina o si allontana da sola
+          while (document.querySelector('#board.gliding')) await new Promise(r => setTimeout(r, 20));
           await Promise.all(
             document
               .getAnimations()
@@ -234,7 +270,7 @@ export async function launch() {
       server.closeAllConnections();
       server.close();
       proc.stderr.destroy(); // i processi figli di Chrome possono tenerla aperta
-      rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      rmSync(profile, { recursive: true, force: true, maxRetries: 12, retryDelay: 100 });
     }
   };
 }

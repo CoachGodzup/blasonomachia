@@ -1,16 +1,11 @@
 /* Telefoni, con il tocco al posto del mouse: ogni bottone si vede tutto senza scorrere, niente li copre,
    e sulla battaglia non compaiono popup di testo. */
-import { test, before, after } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, pageUrl } from './browser.mjs';
+import { fileBrowser, pack, pageUrl } from './browser.mjs';
 
-let browser;
-before(async () => {
-  browser = await launch();
-});
-after(() => browser?.close());
+const browser = fileBrowser();
 
-const pack = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 const QUARTERED = {
   forma: 'quadripartito',
   nome: 'Casa del Grifone Rampante',
@@ -36,9 +31,6 @@ const hidden = (page, selector) =>
       const out = [];
       for (const el of document.querySelectorAll(sel)) {
         if (!el.checkVisibility({ visibilityProperty: true })) continue;
-        // le magie scorrono di lato nella loro fila (la pagina no): si porta in vista quella da controllare
-        const row = el.closest('.spell-row');
-        if (row) row.scrollLeft += el.getBoundingClientRect().left - row.getBoundingClientRect().left;
         const b = el.getBoundingClientRect(),
           name = el.id || el.dataset.spell || el.getAttribute('aria-label') || el.textContent.trim().slice(0, 20);
         if (b.left < 0 || b.top < 0 || b.right > width + 1 || b.bottom > height + 1) {
@@ -87,10 +79,6 @@ for (const [w, h] of PHONES) {
     await page.waitFor(() => window.blasonomachia.rules.ready('A').length && !document.querySelector('.hint.ai'));
     assert.equal(await page.eval(() => document.querySelectorAll('.spell').length), 4);
     assert.deepEqual(await hidden(page, 'button'), []);
-    const tops = await page.eval(() =>
-      [...document.querySelectorAll('.spell')].map(b => Math.round(b.getBoundingClientRect().top))
-    );
-    assert.equal(new Set(tops).size, 1, 'le magie stanno su una riga sola: ' + tops);
     await select(page);
     await page.settle();
     assert.deepEqual(await hidden(page, 'button'), [], 'con la scheda della pedina aperta');
@@ -109,7 +97,7 @@ for (const [w, h] of PHONES) {
         return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('button, .card, .hint');
       });
       if (covered.length) out.push(`${covered.length} caselle coperte`);
-      const boxes = ['#spells', '#hintbar', '#unitCard', '#abil', '.side-btns'].map(s => [
+      const boxes = ['#spells', '#hintbar', '#cardA', '#cardB', '.side-btns'].map(s => [
         s,
         document.querySelector(s).getBoundingClientRect()
       ]);
@@ -128,36 +116,195 @@ for (const [w, h] of PHONES) {
   });
 }
 
-test('toccando una magia non si apre nessun popup: il testo va nel suggerimento', async () => {
+test('toccando una magia, anche senza pedina scelta, il suggerimento dice dove toccare o che cosa manca', async () => {
   const page = await battle(390, 844);
   await page.waitFor(() => window.blasonomachia.rules.ready('A').length && !document.querySelector('.hint.ai'));
   const hint = () => page.eval(() => document.getElementById('hintbar').textContent);
-  const popup = () =>
-    page.eval(() => [...document.querySelectorAll('.tip')].some(t => t.checkVisibility({ visibilityProperty: true })));
-
-  await page.click('[data-spell="rosso"]'); // senza pedina scelta: dice che cosa fa e perché non parte
-  assert.ok(!(await popup()));
-  assert.match(await hint(), /Rogo.*10 danni.*Scegli prima una pedina/);
-  await select(page);
-  await page.click('[data-spell="rosso"]'); // armata
-  assert.ok(!(await popup()));
+  await page.click('[data-spell="rosso"]');
   assert.match(await hint(), /Rogo \(forza 1\).*tocca l'esagono/i);
+  await page.click('[data-spell="rosso"]'); // posata
+  await page.eval(() => {
+    window.blasonomachia.rules.S.mana.A = 0;
+  });
+  await page.click('[data-spell="rosso"]');
+  assert.match(await hint(), /Rogo.*Non hai mana/);
   assert.deepEqual(page.errors, []);
   await page.close();
 });
 
-test('scorrendo le magie si arriva all’ultima, e ridisegnando la fila non torna indietro', async () => {
-  const page = await battle(360, 640);
+test('i dettagli si aprono in un pannello solo, che non sposta niente e si chiude toccando altrove', async () => {
+  for (const [w, h] of [...PHONES, [820, 1180]]) {
+    const page = await battle(w, h);
+    page.size = [w, h];
+    const size = `${w}×${h}`;
+    await page.waitFor(() => window.blasonomachia.rules.ready('A').length && !document.querySelector('.hint.ai'));
+    await select(page);
+    await page.settle();
+    const places = () =>
+      page.eval(() =>
+        ['#board', '#hintbar', '#cardA', '#cardB', '.manabar', '.spell-row', '.side-btns'].map(s => {
+          const b = document.querySelector(s).getBoundingClientRect();
+          return s + [b.x, b.y, b.width, b.height].map(Math.round).join(' ');
+        })
+      );
+    const panel = () =>
+      page.eval(() => {
+        const el = document.getElementById('infoPanel'),
+          b = el.getBoundingClientRect();
+        if (!el.checkVisibility({ visibilityProperty: true })) return null;
+        return {
+          title: el.querySelector('h2').textContent,
+          inside: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight
+        };
+      });
+    const was = await places();
+    assert.equal(await panel(), null, size);
+    // dalla pedina a una magia all'altra senza chiudere: con la pedina aperta le magie restano toccabili
+    for (const [key, title] of [
+      ['A', 'Leone al naturale'],
+      ['rosso', 'Rogo'],
+      ['argento', 'Rugiada Lunare']
+    ]) {
+      await page.click(`[data-info="${key}"]`);
+      await page.settle();
+      assert.deepEqual(await panel(), { title, inside: true }, size);
+      assert.deepEqual(await places(), was, `${size}, ${key}`);
+      assert.deepEqual(await hidden(page, '.side-btns button'), [], `${size}, ${key}`);
+    }
+    await page.click('#infoClose');
+    await page.settle();
+    assert.equal(await panel(), null, size + ': si chiude con la ✕');
+    await page.click('[data-info="rosso"]');
+    await page.click('#roundLabel');
+    await page.settle();
+    assert.equal(await panel(), null, size + ': si chiude toccando altrove');
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  }
+});
+
+test('col tocco il primo tocco su un nemico mostra il colpo, il secondo colpisce', async () => {
+  const page = await battle(390, 844);
   await page.waitFor(() => window.blasonomachia.rules.ready('A').length && !document.querySelector('.hint.ai'));
-  const left = () => page.eval(() => document.querySelector('.spell-row').scrollLeft);
-  await page.eval(() => void (document.querySelector('.spell-row').scrollLeft = 999));
-  const end = await left();
-  assert.ok(end > 0, 'la fila scorre');
-  await page.click('[data-spell="argento"]');
-  assert.match(await page.eval(() => document.getElementById('hintbar').textContent), /Rugiada Lunare/);
-  assert.equal(await left(), end);
+  await page.eval(() => {
+    const G = window.blasonomachia.rules;
+    Object.assign(G.alive('A')[0], { q: 3, r: 4 });
+    Object.assign(G.alive('B')[0], { q: 4, r: 4 });
+  });
+  const tap = async (q, r) => {
+    await page.settle();
+    const at = await page.eval(
+      (q, r) => {
+        const b = document.querySelector(`.hex[data-q="${q}"][data-r="${r}"] .lit`).getBoundingClientRect();
+        return [b.x + b.width / 2, b.y + b.height / 2];
+      },
+      q,
+      r
+    );
+    await page.tapAt(...at);
+  };
+  const hp = () => page.eval(() => window.blasonomachia.rules.alive('B')[0].hp),
+    full = await hp();
+  await tap(3, 4);
+  await page.waitFor(() => window.blasonomachia.rules.activeUnit());
+  await tap(4, 4);
+  await page.waitFor(() => /Tocca di nuovo/.test(document.getElementById('hintbar').textContent));
+  assert.equal(await hp(), full, 'il primo tocco non colpisce');
+  assert.ok(await page.eval(() => document.querySelector('.prevlayer .change')));
+  await tap(4, 4);
+  await page.waitFor(() => / attacca | colpisce /.test(document.getElementById('logList').textContent));
+  assert.ok((await hp()) < full);
   assert.deepEqual(page.errors, []);
   await page.close();
+});
+
+/* Una pedina scelta e un nemico accanto; restituisce dove si trova una casella sullo schermo */
+async function duel(width, height) {
+  const page = await battle(width, height);
+  await page.waitFor(() => window.blasonomachia.rules.ready('A').length && !document.querySelector('.hint.ai'));
+  await page.eval(() => {
+    const G = window.blasonomachia.rules;
+    Object.assign(G.alive('A')[0], { q: 3, r: 4 });
+    Object.assign(G.alive('B')[0], { q: 4, r: 4 });
+  });
+  page.at = (q, r) =>
+    page.eval(
+      (q, r) => {
+        const b = document.querySelector(`.hex[data-q="${q}"][data-r="${r}"] .lit`).getBoundingClientRect();
+        return [b.x + b.width / 2, b.y + b.height / 2];
+      },
+      q,
+      r
+    );
+  page.view = () => page.eval(() => document.getElementById('board').getAttribute('viewBox'));
+  page.zoom = async () => 893 / (await page.view()).split(' ')[2];
+  await page.tapAt(...(await page.at(3, 4)));
+  await page.waitFor(() => window.blasonomachia.rules.activeUnit());
+  await page.settle();
+  return page;
+}
+const WHOLE = '14.0 12.0 893.0 557.0';
+
+test('sul telefono la plancia si avvicina al colpo, e il secondo tocco nello stesso punto colpisce', async () => {
+  for (const [w, h] of PHONES) {
+    const page = await duel(w, h),
+      size = `${w}×${h}`;
+    assert.equal(await page.view(), WHOLE, size);
+    const finger = await page.at(4, 4),
+      hp = await page.eval(() => window.blasonomachia.rules.alive('B')[0].hp);
+    await page.tapAt(...finger);
+    await page.settle();
+    assert.ok((await page.zoom()) > 1.2, size + ': si avvicina');
+    const now = await page.at(4, 4);
+    assert.ok(Math.hypot(now[0] - finger[0], now[1] - finger[1]) < 8, `${size}: resta sotto il dito ${finger} ${now}`);
+    if (process.env.SHOTS) await page.screenshot(`${process.env.SHOTS}/zoom-${w}.png`);
+    await page.tapAt(...finger);
+    await page.waitFor(hp => window.blasonomachia.rules.S.units.some(u => u.side === 'B' && u.hp < hp), hp);
+    await page.waitFor(whole => document.getElementById('board').getAttribute('viewBox') === whole, WHOLE);
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  }
+});
+
+test('lasciando perdere il colpo la plancia torna intera', async () => {
+  const page = await duel(390, 844);
+  await page.tapAt(...(await page.at(4, 4)));
+  await page.settle();
+  assert.ok((await page.zoom()) > 1.2);
+  await page.tapAt(...(await page.at(3, 4)));
+  await page.settle();
+  assert.equal(await page.view(), WHOLE);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('la plancia non si muove da sola se lo zoom l’ha scelto il giocatore, o se lo schermo è grande', async () => {
+  const phone = await duel(390, 844);
+  // sul telefono si ingrandisce con due dita: qui basta la rotella, che fa lo stesso zoom
+  await phone.eval(() => {
+    const board = document.getElementById('board'),
+      b = board.getBoundingClientRect();
+    board.dispatchEvent(
+      new WheelEvent('wheel', {
+        deltaY: -250,
+        clientX: b.x + b.width / 2,
+        clientY: b.y + b.height / 2,
+        cancelable: true
+      })
+    );
+  });
+  const chosen = await phone.view();
+  assert.notEqual(chosen, WHOLE);
+  await phone.tapAt(...(await phone.at(4, 4)));
+  await phone.settle();
+  assert.equal(await phone.view(), chosen);
+  await phone.close();
+  const tablet = await duel(1180, 820);
+  await tablet.tapAt(...(await tablet.at(4, 4)));
+  await tablet.settle();
+  assert.match(await tablet.eval(() => document.getElementById('hintbar').textContent), /Tocca di nuovo/);
+  assert.equal(await tablet.view(), WHOLE);
+  await tablet.close();
 });
 
 test('col tocco vero si sceglie la pedina, si arma una magia e la si lancia', async () => {
