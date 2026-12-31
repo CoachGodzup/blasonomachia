@@ -146,12 +146,14 @@ test('magie dalla pagina: il Rogo su un esagono, il Maremoto su partenza e direz
     stemma2: shield(['leone', 'leone', 'leone', 'leone'])
   });
   const u = await p.unit(1);
-  await p.tap(u.q, u.r);
   await p.click('[data-spell="rosso"]');
   await p.hover(hex(4, 4));
   await p.click(hex(4, 4));
   assert.match(await p.text('#logList'), /Rogo/);
   assert.ok(await p.eval(() => !!document.querySelector('.fiamma')), 'il fuoco resta sulla plancia');
+  assert.equal(await p.eval(() => window.blasonomachia.rules.S.turn), 'A', 'la magia non chiude il turno');
+  await p.tap(u.q, u.r);
+  await p.click('#btnWait');
   await handover();
 
   const id = await p.eval(() => window.blasonomachia.rules.ready('B')[0].id),
@@ -296,7 +298,7 @@ test('le torri portano lo scudo della casata e la loro salute', async () => {
     const G = window.blasonomachia.rules;
     return ['A', 'B'].map(s => document.querySelector(`.barlayer [data-u="${G.towerOf(s).id}"] text`).textContent);
   });
-  assert.deepEqual(health, ['120', '120']);
+  assert.deepEqual(health, ['90', '90']);
   await done(p);
 });
 

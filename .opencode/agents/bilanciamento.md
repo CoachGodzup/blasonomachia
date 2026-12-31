@@ -34,7 +34,7 @@ console.log(B.colors(400), B.chiefs(400), B.spells(400), B.spells(400, 'bipartit
 
 1. **The user's choices win over the measurements.** Do not undo them to make the numbers add up: report the gap.
    - The tower is the main goal: it should decide at least a third of the games.
-   - The background is only for the spell; the colour of the figure gives a fixed bonus and a fixed penalty (`TINT`), never comparisons between colours; natural gives nothing. Terrain gives no bonus.
+   - The background is only for the spell; the colour of the figure gives a spark used once a game (`SPARKS`) at a price equal for all (`COLOUR_PRICE`), never comparisons between colours; natural gives nothing. Terrain gives no bonus.
    - Every creature has its job: adjust `cuori`, `danno`, `vel`, `range`, not the ability.
    - No exceptions for single creatures, if they can be avoided.
    - No army points and no quantities to choose.

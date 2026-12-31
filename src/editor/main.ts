@@ -10,13 +10,14 @@ import { FORMS as RULES_FORMS } from '../core/company.ts';
 import { CREATURES, MINIMO, ROSTER } from '../core/creatures.ts';
 import { hashSeed, mulberry32 } from '../core/random.ts';
 import { spellText } from '../core/spells.ts';
-import { stepsOf, tintFor } from '../core/tinctures.ts';
-import type { BeastId, ChiefId, ChiefSpec, CreatureId, FormId, Tincture, TinctureEffect } from '../core/types.ts';
+import { SPARKS, healthOf, sparkText, stepsOf } from '../core/tinctures.ts';
+import type { BeastId, ChiefId, ChiefSpec, CreatureId, FormId, Tincture } from '../core/types.ts';
 import { tokenSvgUrl, tokenUrl, type Drawing, type TokenTint } from '../shared/assets.ts';
 import { initAudio } from '../shared/audio.ts';
 import { CHIEF_LOOKS, badge, band } from '../shared/chief.ts';
 import { $, closest } from '../shared/dom.ts';
 import { LOOKS, OLD_CREATURES, SHIELD_PATH, drawingOf } from '../shared/heraldry.ts';
+import { spellCrest } from '../shared/crest.ts';
 import { drawIcons, icon, type IconName } from '../shared/icons.ts';
 import { layoutOf } from '../shared/shield.ts';
 import { chiefFrom, isBeast, isChief, isForm, isTincture } from '../shared/guards.ts';
@@ -47,8 +48,6 @@ interface EditorState {
   seed: string | null;
   fields: EditorField[];
 }
-/** Icon of a number and how much it goes up or down. */
-type Sway = [icon: IconName, change: number];
 
 const scene = document.querySelector<HTMLElement>('.scene')!;
 /** The focused element, if it is inside `box`: redrawing must give the focus back. */
@@ -75,27 +74,15 @@ const chiefText = (k: ChiefId) => T.chiefs[k].text;
 /* I numeri di una pedina con quel colore e quel capo: ogni figura ne mette in campo due */
 function statsOf(cre: BeastId, capo: ChiefId | null = null, tint: Tincture | null = null) {
   const D = CREATURES[cre],
-    K: Partial<ChiefSpec> = capo ? CAPI[capo] : {},
-    M: TinctureEffect = tintFor(tint) || {};
-  const cuori = Math.max(MINIMO, Math.max(MINIMO, D.cuori + (M.salute || 0)) - (capo ? CAPO_COSTO : 0));
-  const base = Math.max(MINIMO, D.danno + (M.danno || 0));
-  const danno = base + (M.lama || 0) + ((D.ruolo === 'tiro' ? K.mira : D.range ? 0 : K.lama) || 0);
-  const vel = stepsOf(D.vel, M, K);
+    K: Partial<ChiefSpec> = capo ? CAPI[capo] : {};
+  const cuori = Math.max(MINIMO, healthOf(D.cuori, tint) - (capo ? CAPO_COSTO : 0));
+  const danno = D.danno + ((D.ruolo === 'tiro' ? K.mira : D.range ? 0 : K.lama) || 0);
+  const vel = stepsOf(D.vel, K);
   return { danno, cuori, vel, range: D.range || 0 };
 }
-const colorText = (tint: Tincture | null) => (!tint ? T.editor.plain : `${dot(tint)}, ${tintFor(tint)!.text}`);
-/* Le icone con + e − di un colore */
-const swayOf = (tint: TokenTint): Sway[] => {
-  const M = tint === 'nat' ? null : tintFor(tint);
-  if (!M) return [];
-  const all: Sway[] = [
-    ['attacco', (M.danno || 0) + (M.lama || 0)],
-    ['croce', M.cura || 0], // la croce per la salute che torna, per non confonderla con quella che manca
-    ['salute', M.salute || 0],
-    ['velocita', M.vel || 0]
-  ];
-  return all.filter(([, d]) => d);
-};
+const colorText = (tint: Tincture | null) => (!tint ? T.editor.plain : `${dot(tint)}, ${sparkText(tint)}`);
+/* La scintilla di un colore, con lo stemma della sua magia, e la salute che costa */
+const swayOf = (tint: Tincture): string => `${spellCrest(tint)}<span class="down">−${icon('salute')}</span>`;
 
 const FORMS = {
   semplice: { ...RULES_FORMS.semplice, label: T.editor.forms.semplice },
@@ -231,7 +218,7 @@ const TUTORIAL = [
   {
     art: () =>
       (['rosso', 'oro', 'azzurro'] as const)
-        .map(t => `<div class="trait">${token('leone', t)}${swayIcon(swayOf(t)[0])}</div>`)
+        .map(t => `<div class="trait">${token('leone', t)}<span class="sway">${spellCrest(t)}</span></div>`)
         .join('')
   },
   {
@@ -269,9 +256,6 @@ function closeTut(refocus = false): void {
 
 /* ---------- Popup del campo ---------- */
 const dot = (t: Tincture) => `<span class="dot" style="background:${LOOKS[t].hex}"></span>${T.tinctures[t].name}`;
-
-/* Piccola icona con + o − */
-const swayIcon = ([k, d]: Sway) => `<span class="${d < 0 ? 'down' : 'up'}">${d < 0 ? '−' : '+'}${icon(k)}</span>`;
 
 function renderCapo(pop: HTMLElement): void {
   const key = focusedIn(pop)?.dataset.key;
@@ -339,18 +323,19 @@ function renderPop(): void {
   const capoLine = state.capo
     ? `<p><strong>${T.chiefs[state.capo].name}:</strong> ${chiefText(state.capo)}, ${fill(T.editor.chiefCost, { cost: CAPO_COSTO })}</p>`
     : '';
+  const extra = (tid && SPARKS[tid].danno) || 0; // il danno in più della scintilla, una volta sola
   const sheet = `<div class="sheet"><dl>${stats
     .filter(([, v, key]) => key || v)
     .map(
       ([k, v, id, ico]) =>
-        `<div${id && st[id] !== nat[id] ? ` class="${st[id] > nat[id] ? 'up' : 'down'}"` : ''}>${icon(ico)}<dt>${k}</dt><dd>${v}</dd></div>`
+        `<div${id && st[id] !== nat[id] ? ` class="${st[id] > nat[id] ? 'up' : 'down'}"` : ''}>${icon(ico)}<dt>${k}</dt><dd>${v}${id === 'danno' && extra ? `<small title="${sparkText(tid!)}">+${extra}</small>` : ''}</dd></div>`
     )
     .join('')}</dl>
     <p>${T.creatures[f.creature].ability}</p>
     <p><strong>${T.editor.colour}:</strong> ${colorText(tid)}</p>${capoLine}</div>`;
 
   const tintTitle = (t: TokenTint) =>
-    t === 'nat' ? T.editor.naturalTitle : `${cap(T.tinctures[t].name)}: ${tintFor(t)!.text}`;
+    t === 'nat' ? T.editor.naturalTitle : `${cap(T.tinctures[t].name)}: ${sparkText(t)}`;
   const tints =
     `<h3>${T.editor.colour}</h3><div class="grid tints">` +
     ([...ORDER, 'nat'] as const)
@@ -359,7 +344,7 @@ function renderPop(): void {
           't:' + t,
           tokenOf(f) === t,
           t === 'nat' ? T.editor.natural : cap(T.tinctures[t].name),
-          `<span class="pic">${img(f.creature, t)}</span><span class="sway">${t === 'nat' ? '–' : swayOf(t).map(swayIcon).join('')}</span>`,
+          `<span class="pic">${img(f.creature, t)}</span><span class="sway">${t === 'nat' ? '–' : swayOf(t)}</span>`,
           `title="${tintTitle(t)}"`
         )
       )

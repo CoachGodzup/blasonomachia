@@ -97,7 +97,7 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
   },
   torre: {
     ruolo: 'torre',
-    cuori: 120,
+    cuori: 90,
     danno: 10,
     vel: 0,
     range: 3,

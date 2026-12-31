@@ -3,18 +3,32 @@ import { T, fill, plural } from '../i18n/index.ts';
 import { CAPO_COSTO } from './chiefs.ts';
 import { COMP, FORMS, PER_FIGURA, capoOf, magie } from './company.ts';
 import { CREATURES, MINIMO } from './creatures.ts';
-import { COLS, DIRS, ROWS, fromCube, hexDist, hexLabel, hexLine, inBoard, key, neighbors, toCube } from './hex.ts';
+import {
+  COLS,
+  DIRS,
+  ROWS,
+  fromCube,
+  hexDist,
+  hexLabel,
+  hexLine,
+  inBoard,
+  key,
+  neighbors,
+  toCube,
+  lastStep
+} from './hex.ts';
 import { SITE, makeMap, wallAt } from './map.ts';
 import { hashSeed } from './random.ts';
 import { FUOCO, MANA_MAX, SPELLS } from './spells.ts';
-import { stepsOf, tintFor } from './tinctures.ts';
+import { fellTree, quake, stomp, stompTargets } from './quake.ts';
+import { kindle, softened, sparkOf, spend } from './sparks.ts';
+import { healthOf, stepsOf } from './tinctures.ts';
 import type {
   Cube,
   Field,
   GameState,
   Hex,
   Hooks,
-  MapCell,
   Outcome,
   Pair,
   Result,
@@ -23,7 +37,6 @@ import type {
   SpellTarget,
   Step,
   Tincture,
-  TinctureEffect,
   Unit
 } from './types.ts';
 
@@ -63,31 +76,27 @@ export const unitById = (id: number) => S.units.find(u => u.id === id) || null;
 export const unitAt = (q: number, r: number) => S.units.find(u => u.hp > 0 && u.q === q && u.r === r) || null;
 export const alive = (side: Side) => S.units.filter(u => u.side === side && u.hp > 0 && !u.tower);
 export const towerOf = (side: Side) => S.units.find(u => u.tower && u.side === side)!;
-/* Una pedina che non può muoversi, attaccare né lanciare perde il turno e non va scelta */
+/* Una pedina che non può muoversi né attaccare perde il turno e non va scelta */
 export const canAct = (u: Unit | null): boolean => {
   if (!u || u.tower || u.hp <= 0 || u.done) return false;
   if ([...reachable(u).values()].some(x => x.d > 0)) return true;
   if (targetsOf(u).length) return true;
-  if (quake(u) && !u.attacked && !u.stomped && stompTargets(u, u.q, u.r).length) return true;
-  return magie(u.side).some(m => S.mana[u.side] >= 1 && spellTargets(u.side, m.bg).length > 0);
+  return !!quake(u) && !u.stomped && stompTargets(u, u.q, u.r).length > 0;
 };
 export const ready = (side: Side) => alive(side).filter(canAct);
 export const activeUnit = () => (S.active == null ? null : unitById(S.active));
 /* A line of the log that follows from the one above */
-const then = (side: Side, line: string) => on.log(side, '&nbsp;&nbsp;↳ ' + line);
+export const then = (side: Side, line: string) => on.log(side, '&nbsp;&nbsp;↳ ' + line);
 const team = (side: Side) => (side === 'A' ? 1 : 2);
 
 /** A field of the shield, or the tower. */
 type Recruit = Partial<Omit<Field, 'cre'>> & Pick<Unit, 'cre'>;
-const NO_EFFECT: TinctureEffect = {};
 function muster(side: Side, f: Recruit, at: Hex, recruit = false): Unit {
   const D = CREATURES[f.cre],
     tower = f.cre === 'torre',
     K = tower ? {} : capoOf(side);
-  const M = tower || f.nat ? NO_EFFECT : tintFor(f.animal ?? null) || NO_EFFECT;
-  const lama = D.range ? 0 : (K.lama || 0) + (M.lama || 0);
-  const cuori = Math.max(MINIMO, D.cuori + (M.salute || 0));
-  const full = Math.max(MINIMO, cuori - (!tower && COMP[side].capo ? CAPO_COSTO : 0)),
+  const tid = f.nat ? null : f.animal || null,
+    full = Math.max(MINIMO, healthOf(D.cuori, tid) - (!tower && COMP[side].capo ? CAPO_COSTO : 0)),
     hp = full + ((recruit && K.recluta) || 0); // le reclute escono sempre con tutta la salute
   const u: Unit = {
     id: S.units.length + 1,
@@ -95,15 +104,15 @@ function muster(side: Side, f: Recruit, at: Hex, recruit = false): Unit {
     cre: f.cre,
     donna: f.donna,
     tower: f.cre === 'torre',
-    tid: f.nat ? null : f.animal || null,
+    tid,
+    spark: tid,
     recruit,
     hp,
     maxHp: hp,
-    vel: stepsOf(D.vel, M, K),
-    danno:
-      Math.max(MINIMO, D.danno + (M.danno || 0)) + ((D.ruolo === 'tiro' && K.mira) || 0) + ((D.range && M.lama) || 0),
-    vicino: Math.max(MINIMO, (D.vicino || D.danno) + (M.danno || 0)),
-    lama,
+    vel: stepsOf(D.vel, K),
+    danno: D.danno + ((D.ruolo === 'tiro' && K.mira) || 0),
+    vicino: D.vicino || D.danno,
+    lama: (!D.range && K.lama) || 0,
     q: at.q,
     r: at.r,
     moved: 0,
@@ -194,8 +203,11 @@ export function startRound(n: number): void {
   for (const u of S.units) {
     const s = !u.tower && u.hp > 0 && siteAt(u.q, u.r);
     if (s && s.cura) heal(u, s.cura, T.log.healers.temple);
-    const regen = u.tid && u.hp > 0 && tintFor(u.tid)?.cura;
-    if (regen) heal(u, regen, T.log.healers.silver);
+    const { cura: dew } = sparkOf(u);
+    if (dew && u.hp > 0 && u.hp < u.maxHp) {
+      heal(u, dew, T.log.healers.silver);
+      spend(u);
+    }
   }
   for (const side of ['A', 'B'] as const) {
     const t = towerOf(side);
@@ -233,7 +245,7 @@ function recruit(side: Side, k: number): void {
   on.fx(u, 'cura');
   on.log(side, fill(T.log.recruit, { who: label(u), hp: u.hp }));
 }
-const label = (u: Unit) => fill(T.log.unit, { name: T.creatures[u.cre].name, team: team(u.side) });
+export const label = (u: Unit) => fill(T.log.unit, { name: T.creatures[u.cre].name, team: team(u.side) });
 
 function heal(u: Unit, n: number, who: string): void {
   const gain = Math.min(n, u.maxHp - u.hp);
@@ -243,7 +255,7 @@ function heal(u: Unit, n: number, who: string): void {
   on.fx(u, 'cura');
   on.log(u.side, fill(T.log.heals, { healer: who, amount: gain, who: label(u) }));
 }
-function hurt(u: Unit, n: number, wait = 0): void {
+export function hurt(u: Unit, n: number, wait = 0): void {
   if (u.tower && u.novice) return; // né urti né magie
   if (n > 0 && warded(u)) {
     on.float(u, '0', 'ward');
@@ -251,7 +263,8 @@ function hurt(u: Unit, n: number, wait = 0): void {
     then(u.side, fill(T.log.sheltered, { who: label(u) }));
     return;
   }
-  const loss = Math.min(n, u.hp);
+  const loss = Math.min(softened(u, n), u.hp);
+  if (n > 0 && sparkOf(u).para) spend(u);
   u.hp -= loss;
   on.float(u, `-${loss}`, 'dmg');
   on.fx(u, u.hp ? 'colpo' : 'ko', wait);
@@ -355,22 +368,6 @@ export const burning = (u: Unit) =>
     z =>
       z.kind === 'rogo' && z.side !== u.side && z.until >= S.round && z.cells.some(([q, r]) => q === u.q && r === u.r)
   );
-/** Damage of the earthquake: the giant's own, with its colour and chief. 0 for everyone else. */
-export const quake = (u: Unit) => (C(u).terremoto ? u.danno + u.lama : 0);
-/* Nemici che il gigante scuote arrivando in (q, r): le reclute al riparo non contano */
-export const stompTargets = (u: Unit, q: number, r: number) =>
-  C(u).terremoto
-    ? S.units.filter(e => e.side !== u.side && e.hp > 0 && !e.novice && hexDist(q, r, e.q, e.r) === 1)
-    : [];
-const fellTree = (c: MapCell | undefined) => {
-  if (!c?.tree) return false;
-  delete c.wall;
-  delete c.tree;
-  delete c.prop;
-  c.rock = 0;
-  return true;
-};
-
 export function outcome(att: Unit, def: Unit): Outcome {
   const A = C(att),
     dist = hexDist(att.q, att.r, def.q, def.r),
@@ -378,7 +375,9 @@ export function outcome(att: Unit, def: Unit): Outcome {
     ran = att.moved >= 2;
   const Kc = capoOf(att.side);
   const post = (far && siteAt(att.q, att.r)?.mira) || 0;
-  const dmg = far ? att.danno + post : closeHit(att) + att.lama + (A.assalto && ran ? A.assalto : 0);
+  const spark = sparkOf(att);
+  const dmg =
+    (far ? att.danno + post : closeHit(att) + att.lama + (A.assalto && ran ? A.assalto : 0)) + (spark.danno || 0);
   const o: Outcome = {
     dmg,
     far,
@@ -391,6 +390,7 @@ export function outcome(att: Unit, def: Unit): Outcome {
     pit: false,
     bump: URTO,
     kill: false,
+    answer: false,
     ret: 0,
     heal: 0,
     stun: false,
@@ -398,21 +398,25 @@ export function outcome(att: Unit, def: Unit): Outcome {
     ward: false,
     lost: 0,
     near: [],
-    blast: 0
+    blast: 0,
+    burn: false,
+    root: false,
+    spark: !!spark.danno
   };
   if (warded(def)) {
     o.dmg = 0;
     o.ward = true;
+    o.spark = false;
     return o;
   } // sotto la cupola non succede niente
-  let hp = def.hp - dmg;
+  let hp = def.hp - softened(def, dmg);
   // il capo di spinta smuove anche i giganti, mai le torri
-  if (hp > 0 && !far && !def.tower && (!C(def).fermo || Kc.spinta)) {
-    const push = (A.spinge && (!A.rincorsa || ran) ? A.spinge : 0) + (Kc.spinta || 0);
+  if (hp > 0 && !def.tower && (!C(def).fermo || (Kc.spinta && !far))) {
+    const own = far ? 0 : (A.spinge && (!A.rincorsa || ran) ? A.spinge : 0) + (Kc.spinta || 0),
+      push = own + (spark.spinta || 0);
     if (push) {
-      const a = toCube(att.q, att.r),
-        d = toCube(def.q, def.r);
-      Object.assign(o, shove(def, { x: d.x - a.x, y: d.y - a.y, z: d.z - a.z }, push));
+      Object.assign(o, shove(def, lastStep(att, def), push));
+      o.spark ||= !!spark.spinta;
       if (o.edge) o.bump = Kc.bordo || URTO;
       if (o.rock || o.crash) hp -= o.bump;
     }
@@ -423,9 +427,12 @@ export function outcome(att: Unit, def: Unit): Outcome {
     { scoppio = 0 } = Kc;
   o.near = scoppio ? alive(def.side).filter(e => e !== def && hexDist(e.q, e.r, def.q, def.r) === 1) : [];
   o.blast = scoppio;
+  o.burn = !!spark.brucia && !o.kill;
+  o.root = !!spark.radica && !o.kill && !def.tower;
+  o.spark ||= o.burn || o.root;
   o.stun = !!A.pietrifica && !o.kill && !def.tower && !def.awake && !isStone(def);
   o.mute = !!A.distrae && !o.kill && !def.tower && !def.answered && !isStone(def);
-  if (
+  o.answer =
     !o.kill &&
     !far &&
     !def.tower &&
@@ -434,11 +441,11 @@ export function outcome(att: Unit, def: Unit): Outcome {
     !A.distrae &&
     !def.answered &&
     !C(def).terremoto &&
-    hexDist(att.q, att.r, at.q, at.r) === 1
-  )
-    o.ret = closeHit(def);
+    hexDist(att.q, att.r, at.q, at.r) === 1;
+  if (o.answer) o.ret = softened(att, closeHit(def));
   const left = att.hp - o.ret;
-  if (Kc.sorso && left > 0) o.heal = Math.min(Math.round(Math.min(dmg, def.hp) * Kc.sorso), att.maxHp - left);
+  if (Kc.sorso && left > 0)
+    o.heal = Math.min(Math.round(Math.min(softened(def, dmg), def.hp) * Kc.sorso), att.maxHp - left);
   return o;
 }
 
@@ -454,27 +461,8 @@ export function move(u: Unit, q: number, r: number, d: number): void {
   on.log(u.side, fill(T.log.moves, { who: label(u), hex: hexLabel(q, r) }));
   if (d > 0) stomp(u);
 }
-/* Il terremoto: una volta per mossa, dove il gigante arriva o dove resta */
-function stomp(u: Unit): void {
-  const n = u.stomped ? 0 : quake(u);
-  if (!n) return;
-  const foes = stompTargets(u, u.q, u.r).filter(e => !warded(e));
-  const trees = neighbors(u.q, u.r)
-    .filter(([a, b]) => inBoard(a, b))
-    .map(([a, b]) => S.map.cells.get(key(a, b)))
-    .filter(c => c?.tree);
-  if (!foes.length && !trees.length) return;
-  u.stomped = true;
-  if (foes.length) then(u.side, plural(T.log.quake, foes.length, { who: label(foes[0]), damage: n }));
-  if (trees.length) {
-    for (const c of trees) fellTree(c);
-    then(u.side, plural(T.log.uproots, trees.length));
-  }
-  for (const e of foes) if (e.hp > 0) hurt(e, n, 160);
-  checkOver();
-}
-/* Immobilizza: la prossima mossa si può solo attaccare o lanciare */
-function root(e: Unit): void {
+/* Immobilizza: la prossima mossa si può solo attaccare */
+export function root(e: Unit): void {
   e.rooted = true;
   e.rootedRound = S.round + (e.done ? 1 : 0);
   then(e.side, fill(T.log.rooted, { who: label(e) }));
@@ -485,14 +473,15 @@ export const roarTargets = (u: Unit) =>
     ? S.units.filter(e => e.side !== u.side && e.hp > 0 && !e.tower && !e.novice && hexDist(u.q, u.r, e.q, e.r) === 1)
     : [];
 /* Finché non ha colpito, una pedina può tornare da dov'era partita; dopo il terremoto no */
+export const canUndo = (u: Unit) => !u.attacked && !!u.moved && !u.stomped && !!u.from;
 export function undo(u: Unit): boolean {
-  if (u.attacked || !u.moved || u.stomped) return false;
+  if (!canUndo(u)) return false;
   Object.assign(u, u.from, { moved: 0 });
   return true;
 }
 
 /* Quel che succede a chi è stato spinto: sposta, annega, cade nel vuoto o urta */
-function settle(def: Unit, o: Shove): void {
+export function settle(def: Unit, o: Shove): void {
   if (o.land && !o.fall) {
     def.q = o.land.q;
     def.r = o.land.r;
@@ -527,10 +516,10 @@ export function attack(att: Unit, def: Unit): Outcome {
   }
   if (o.mute) def.answered = true;
   if (fugge) att.moved = Math.min(att.moved, att.vel - fugge);
-  if (o.ret) {
+  if (o.answer) {
     def.answered = true;
     then(def.side, fill(T.log.answers, { who: label(def) }));
-    hurt(att, o.ret, 420);
+    hurt(att, closeHit(def), 420);
   }
   if (o.heal) heal(att, o.heal, T.log.healers.moon);
   if (o.stun) {
@@ -540,6 +529,7 @@ export function attack(att: Unit, def: Unit): Outcome {
     then(def.side, fill(T.log.petrified, { who: label(def) }));
   }
   if (C(att).ricarica) att.reload = true;
+  kindle(att, def, o);
   checkOver();
   return o;
 }
@@ -594,32 +584,33 @@ export function spellTargets(side: Side, bg: Tincture): Hex[] {
   return around(0, 0, 99).map(([q, r]) => ({ q, r }));
 }
 /* Una magia si può lanciare anche più debole di quanto lo scudo permetta: la forza scelta è anche il suo costo */
-export const canCast = (u: Unit, bg: Tincture, forza?: number) => {
-  const m = magie(u.side).find(x => x.bg === bg),
+export const canCast = (side: Side, bg: Tincture, forza?: number) => {
+  const m = magie(side).find(x => x.bg === bg),
     n = forza ?? 1;
-  return !!m && !S.over && !u.done && !u.attacked && S.turn === u.side && n >= 1 && n <= m.forza && S.mana[u.side] >= n;
+  return !!m && !S.over && S.turn === side && n >= 1 && n <= m.forza && S.mana[side] >= n;
 };
 /** The strongest the side can cast now, 0 if none. */
 export const bestStrength = (side: Side, bg: Tincture) =>
   Math.min(magie(side).find(x => x.bg === bg)?.forza ?? 0, S.mana[side]);
-export function cast(u: Unit, bg: Tincture, tgt: SpellTarget, forza = bestStrength(u.side, bg)) {
-  if (!SPELLS[bg] || !canCast(u, bg, forza)) return null;
+/** A spell belongs to the team, not to a unit: it costs mana, and takes nothing from whoever is moving. */
+export function cast(side: Side, bg: Tincture, tgt: SpellTarget, forza = bestStrength(side, bg)) {
+  if (!SPELLS[bg] || !canCast(side, bg, forza)) return null;
   const m = { bg, forza, costo: forza },
     sp = SPELLS[bg],
     name = T.spells[bg].name,
     i = m.forza - 1,
-    side = u.side,
     other = unitAt(tgt.q, tgt.r);
   if (!inBoard(tgt.q, tgt.r)) return null;
   if (sp.kind === 'amico' && !(other && other.side === side && !other.tower)) return null;
   if (sp.kind === 'nemico' && !(other && other.side !== side && !other.tower)) return null;
   if (sp.kind === 'linea' && !(tgt.dir! >= 0 && tgt.dir! < 6)) return null;
   S.mana[side] -= m.costo;
-  u.attacked = true;
+  const act = activeUnit();
+  if (act?.moved) act.from = null; // il campo è cambiato: non si torna più indietro
   const cells = spellCells(bg, m.forza, tgt),
     foes = alive(sideOf(side)).concat(towerOf(sideOf(side))),
     inside = (list: Unit[]) => list.filter(e => e.hp > 0 && cells.some(([q, r]) => q === e.q && r === e.r));
-  on.log(side, fill(T.log.casts, { who: label(u), spell: name, strength: m.forza }));
+  on.log(side, fill(T.log.casts, { team: team(side), spell: name, strength: m.forza }));
   on.banner(name, bg);
   cells.forEach(([q, r], k) => on.fx({ q, r }, sp.fx, k * 40, k > 0));
   if (bg === 'oro') S.zones.push({ kind: 'cupola', side, cells, until: S.round + SPELLS.oro.dura[i] });
@@ -655,7 +646,7 @@ export function cast(u: Unit, bg: Tincture, tgt: SpellTarget, forza = bestStreng
   } else if (bg === 'nero') {
     const { danno, voragine } = SPELLS.nero,
       foe = other!;
-    hurt(foe, danno[i] === Infinity ? foe.hp : danno[i], 300);
+    hurt(foe, danno[i], 300);
     if (foe.hp <= 0 && voragine[i]) {
       const c = S.map.cells.get(key(foe.q, foe.r))!;
       c.wall = 'voragine';
@@ -677,14 +668,16 @@ export function cast(u: Unit, bg: Tincture, tgt: SpellTarget, forza = bestStreng
       if (SPELLS.verde.morso[i]) hurt(e, SPELLS.verde.morso[i], 300);
     }
   }
-  checkOver();
+  // gli alberi possono chiudere una pedina che non ha ancora fatto niente: la si lascia, e la mano passa solo se era l'ultima
+  if (act && !act.moved && !act.attacked && !canAct(act)) S.active = null;
+  if (!checkOver() && !activeUnit() && !ready(side).length) pass();
   return { cells, bg, forza: m.forza };
 }
 
 /* Fine della mossa: tocca all'altra squadra, se ha ancora pedine da muovere */
 export function endMove(u: Unit): void {
   if (S.over) return;
-  if (!u.attacked) stomp(u); // chi è rimasto fermo scuote lo stesso; una magia prende il posto del colpo
+  stomp(u); // chi è rimasto fermo scuote lo stesso
   if (S.over) return;
   const cowed = u.hp > 0 ? roarTargets(u).filter(e => !warded(e)) : [];
   if (cowed.length) {
@@ -705,6 +698,9 @@ export function endMove(u: Unit): void {
     if (checkOver()) return;
   }
   Object.assign(u, { done: true, awake: false, rooted: false, rootedRound: 0 });
+  pass();
+}
+function pass(): void {
   S.active = null;
   if (ready(sideOf(S.turn)).length) S.turn = sideOf(S.turn);
   else if (!ready(S.turn).length) startRound(S.round + 1);
@@ -715,7 +711,7 @@ function finish(over: Result, why: string): void {
   S.active = null;
   on.log('sys', fill(over === 'draw' ? T.log.draw : T.log.wins, { team: over === 'win' ? 1 : 2, why }), 'sep');
 }
-function checkOver(): boolean {
+export function checkOver(): boolean {
   if (S.over) return true;
   const down = (side: Side) => !towerOf(side).hp || !alive(side).length,
     a = down('A'),

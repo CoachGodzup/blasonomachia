@@ -252,21 +252,23 @@ function toggleSpell(bg: Tincture, forza?: number): void {
   else ui.spell = ui.spell?.bg === bg ? null : { bg, forza: forza || G.bestStrength(seat(), bg), start: null };
   render();
 }
+/** Nothing left to do with this unit, and no mana for a spell in the meantime. */
+const isSpent = (u: Unit) => !G.canAct(u) && S.mana[u.side] < 1;
 function spellClick(q: number, r: number): void {
-  const act = activeUnit();
-  if (!act || !ui.spell) return;
+  if (!ui.spell) return;
   const { bg, forza } = ui.spell,
     sp: SpellSpec = SPELLS[bg];
   if (sp.kind === 'linea' && (!ui.spell.start || dirOf(ui.spell.start, q, r) < 0)) {
     ui.spell.start = { q, r };
     return render();
   }
-  const tgt = spellTargetAt(act, q, r);
+  const tgt = spellTargetAt(q, r);
   if (!tgt) return;
   ui.spell = null;
-  G.cast(act, bg, tgt, forza);
-  render();
-  if (!S.over) endMove(act);
+  G.cast(S.turn, bg, tgt, forza);
+  const act = activeUnit();
+  if (act && !S.over && isSpent(act)) return endMove(act);
+  nextTurn();
 }
 function renderLog() {
   const list = $('logList');
@@ -354,7 +356,7 @@ function boardClick(q: number, r: number, touch = false): void {
   if (step && step.d) {
     G.move(act, q, r, step.d);
     if (S.over) return render();
-    if (!G.canAct(act)) return endMove(act); // senza altre azioni la mossa si chiude subito
+    if (isSpent(act)) return endMove(act); // senza altre azioni la mossa si chiude subito
     render();
   } else renderPanels();
 }
@@ -387,14 +389,15 @@ function aiTurn() {
       }, ms);
     };
   if (!p) return;
+  const { spell } = p;
+  if (spell)
+    return later(() => {
+      G.cast('B', spell.bg, spell.tgt, spell.forza);
+      nextTurn();
+    }, 200);
   G.select(p.u);
   render();
   later(() => {
-    if (p.spell) {
-      G.cast(p.u, p.spell.bg, p.spell.tgt, p.spell.forza);
-      render();
-      return later(() => endMove(p.u), 500);
-    }
     if (p.dest.d) {
       G.move(p.u, p.dest.q, p.dest.r, p.dest.d);
       render();
