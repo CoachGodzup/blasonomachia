@@ -4,10 +4,10 @@ import * as G from '../core/rules.ts';
 import { MANA_MAX, SPELLS, activeUnit, lineCells, magie, spellText, unitAt } from '../core/rules.ts';
 import type { Hex, KnownSpell, SpellSpec, SpellTarget, Tincture, Unit } from '../core/types.ts';
 import { vfxUrl } from '../shared/assets.ts';
-import { $ } from '../shared/dom.ts';
+import { $, paint } from '../shared/dom.ts';
 import { LOOKS, SHIELD_PATH } from '../shared/heraldry.ts';
 import { details, infoButton, type Info } from './info.ts';
-import { S, ui, mine, paint, seat } from './state.ts';
+import { S, ui, mine, seat } from './state.ts';
 
 const SPELL_ICON: Record<Tincture, string> = {
   oro: 'scudo-cupola',

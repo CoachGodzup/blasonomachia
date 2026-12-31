@@ -6,7 +6,6 @@ import {
   SPELLS,
   activeUnit,
   hexCenter,
-  isStone,
   key,
   magie,
   outcome,
@@ -15,15 +14,17 @@ import {
   spellCells,
   targetsOf,
   towerOf,
-  unitAt
+  unitAt,
+  unitStatus,
+  type UnitStatus
 } from '../core/rules.ts';
 import type { Outcome, Side, Step, Unit } from '../core/types.ts';
-import { $, esc } from '../shared/dom.ts';
+import { $, esc, paint } from '../shared/dom.ts';
 import { icon, type IconName } from '../shared/icons.ts';
 import { SKULL, backdrop, barSvg, label, portrait, tokenUse } from './board.ts';
 import { details, infoButton, infoHtml, type Info } from './info.ts';
 import { spellAim, spellInfo, spellWhy } from './spells.ts';
-import { S, duo, mine, nameOf, paint, seat, siteNote, teamOf, ui, type Aim } from './state.ts';
+import { S, duo, mine, nameOf, seat, siteNote, teamOf, ui, type Aim } from './state.ts';
 
 const noteSvg = (x: number, y: number, text: string, col: string) =>
   `<text x="${x}" y="${y}" font-size="16" font-weight="700" fill="${col}" stroke="#160f08" stroke-width="3.5" paint-order="stroke">${text}</text>`;
@@ -34,7 +35,6 @@ const onUnit = (u: Unit, svg: string) => {
 const noteOn = (u: Unit, text: string, col: string) => onUnit(u, noteSvg(29, 30, text, col));
 /** Health each unit is about to lose, by id: drawn on its bar and written on its card. */
 type Losses = Map<Unit, number>;
-let losses: Losses = new Map();
 const lose = (list: Losses, u: Unit, n: number) => list.set(u, Math.min(u.hp, (list.get(u) || 0) + n));
 const lossSvg = (u: Unit, n: number): string => {
   const left = u.hp - n,
@@ -86,7 +86,7 @@ function aim(): Aim {
   const step = reachable(act).get(key(...ui.hover));
   return step && step.d ? { act, step } : none;
 }
-function spellPreview(): string {
+function spellPreview(losses: Losses): string {
   const act = activeUnit(),
     tgt = spellAim();
   if (!act || !ui.spell || !tgt) return '';
@@ -133,10 +133,11 @@ function spellPreview(): string {
       : '';
   return '';
 }
-function renderPreview() {
+/** Draws the preview layer and returns the health each unit is about to lose, for the cards. */
+function renderPreview(): Losses {
   const a = ui.show || aim();
   let html = '';
-  losses = new Map();
+  let losses: Losses = new Map();
   if (a.act && a.foe && a.o) html = hitSvg(a.act, a.foe, a.o, losses);
   else if (a.act && a.step) {
     const { act, step } = a;
@@ -156,13 +157,14 @@ function renderPreview() {
   }
   if (ui.spell) {
     losses = new Map();
-    html = spellPreview();
+    html = spellPreview(losses);
   }
   html += [...losses]
     .filter(([, n]) => n > 0)
     .map(([u, n]) => lossSvg(u, n))
     .join('');
   $('board').querySelector('.prevlayer')!.innerHTML = html ? `<g pointer-events="none" fill="none">${html}</g>` : '';
+  return losses;
 }
 /* Il suggerimento si vede quando dice qualcosa che la plancia non mostra; gli altri restano per chi usa un lettore di schermo */
 function hintMatters(): boolean {
@@ -255,7 +257,7 @@ function hintText(): string {
         : T.battle.noMove) + (act.moved && !act.attacked ? T.battle.canUndo : '')
   );
 }
-export function renderHint() {
+function renderHint() {
   const h = $('hintbar'),
     tip = hintText();
   h.className =
@@ -266,7 +268,6 @@ export function renderHint() {
     tip && duo ? `<span class="turno t${teamOf(S.turn)}">${fill(T.battle.team, { n: teamOf(S.turn) })}</span>` : '';
   h.innerHTML = `<div>${who}${tip}</div>`;
   h.style.visibility = tip ? '' : 'hidden';
-  renderPreview();
 }
 /** What the open *i* explains: a unit, a spell of the side to move, or nothing. */
 function openInfo(): Info | null {
@@ -274,7 +275,7 @@ function openInfo(): Info | null {
   const spell = magie(seat()).find(m => m.bg === ui.info);
   return spell ? spellInfo(spell) : null;
 }
-export function renderInfo() {
+function renderInfo() {
   const panel = $('infoPanel'),
     info = openInfo();
   panel.classList.toggle('open', !!info);
@@ -292,17 +293,16 @@ function cardUnit(side: Side): { u: Unit; shown: boolean } {
     u = of(ui.hover && unitAt(...ui.hover)) || of(activeUnit()) || of(ui.show?.foe);
   return { u: u || G.alive(side)[0] || towerOf(side), shown: !!u };
 }
+const STATUS_TITLE: Record<UnitStatus, string> = {
+  stone: T.battle.stone.title,
+  reload: T.battle.reload.title,
+  trapped: T.battle.trapped.title,
+  rooted: T.battle.rooted
+};
 function unitInfo(u: Unit): Info {
-  const mod = G.tintFor(u.tid);
-  const state = isStone(u)
-    ? T.battle.stone.title
-    : u.reload || u.idle === 'ricarica'
-      ? T.battle.reload.title
-      : !u.tower && !u.done && !G.canAct(u)
-        ? T.battle.trapped.title
-        : u.rooted && !u.done
-          ? T.battle.rooted
-          : '';
+  const mod = G.tintFor(u.tid),
+    status = unitStatus(u),
+    state = status ? STATUS_TITLE[status] : '';
   return {
     title: nameOf(u),
     lines: [
@@ -314,16 +314,17 @@ function unitInfo(u: Unit): Info {
     ].filter(Boolean)
   };
 }
-export function renderCards() {
-  for (const side of ['A', 'B'] as const) renderCard(side);
+function renderCards(losses: Losses) {
+  for (const side of ['A', 'B'] as const) renderCard(side, losses);
 }
 /* Tutto ciò che dipende dal puntatore e non dalla plancia: suggerimento, anteprima, schede e dettaglio */
 export function renderPanels() {
+  const losses = renderPreview();
   renderHint();
-  renderCards();
+  renderCards(losses);
   renderInfo();
 }
-function renderCard(side: Side) {
+function renderCard(side: Side, losses: Losses) {
   const el = $('card' + side),
     { u, shown } = cardUnit(side);
   el.style.visibility = shown ? '' : 'hidden';

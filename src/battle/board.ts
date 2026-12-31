@@ -18,11 +18,13 @@ import {
   lineCells,
   reachable,
   spellCells,
-  targetsOf
+  targetsOf,
+  unitStatus,
+  type UnitStatus
 } from '../core/rules.ts';
 import type { CreatureId, Point, Side, SpellSpec, Unit } from '../core/types.ts';
 import { tokenHdUrl, tokenUrl, vfxUrl, type Drawing } from '../shared/assets.ts';
-import { $ } from '../shared/dom.ts';
+import { $, paint } from '../shared/dom.ts';
 import { drawingOf } from '../shared/heraldry.ts';
 import { armsSvg } from './arms.ts';
 import { fitBoard } from './camera.ts';
@@ -30,7 +32,7 @@ import { calm, fxSvg } from './effects.ts';
 import { edgePath, hexVerts, pts, reachBorderSvg, type Vertex } from './hexes.ts';
 import { DECOR, SPRITES, TREES, propSvg, shadeHex } from './scenery.ts';
 import { spellAim } from './spells.ts';
-import { S, floats, mine, now, paint, tokenId, trails, ui, type BoardContext } from './state.ts';
+import { S, floats, mine, now, tokenId, trails, ui, type BoardContext } from './state.ts';
 
 const BASE_FACE_RIGHT: Record<string, boolean> = {
   leone: false,
@@ -125,7 +127,7 @@ const at = (u: Unit) => {
 const SIZE: Partial<Record<CreatureId, number>> = { gigante: 1.5, torre: 1.75 };
 /* Il gigante copre le tre righe dietro di lui: se lì c'è qualcuno diventa semitrasparente */
 const hides = (u: Unit) =>
-  (SIZE[u.cre] || 1) > 2 &&
+  u.cre === 'gigante' &&
   S.units.some(
     o =>
       o !== u &&
@@ -163,19 +165,20 @@ export function barSvg(u: Unit, from = u.hp, to = u.hp, text: string | number = 
       : `<rect class="change${to > from ? ' gain' : to <= 0 ? ' fatal' : ''}" x="${(-23 + (46 * low) / u.maxHp).toFixed(1)}" y="17" width="${w(Math.abs(from - to))}" height="14" rx="2"/>`;
   return `<rect x="-25" y="15" width="50" height="18" rx="5" fill="#160f08"/><rect x="-23" y="17" width="${w(low)}" height="14" rx="3" fill="${col}"/>${change}${label(text)}`;
 }
+type Badge = [mark: string, fill: string, title: string];
+const BADGE: Partial<Record<UnitStatus, Badge>> = {
+  stone: [T.battle.stone.mark, '#d5d5d0', T.battle.stone.title],
+  reload: [T.battle.reload.mark, '#e3d3b4', T.battle.reload.title],
+  trapped: [T.battle.trapped.mark, '#c9a86a', T.battle.trapped.title]
+};
 /* Barra sotto la pedina, disco per la torre, e il segno di chi perde la mossa */
 function unitUiSvg(u: Unit): string {
   const disc = (x: number, y: number, r: number, fill: string, ink: string, text: string | number, title: string) =>
     `<g transform="translate(${x} ${y})"><title>${title}</title><circle r="${r}" fill="${fill}" stroke="#2a2118" stroke-width="1.800"/><text y="${r * 0.38}" text-anchor="middle" font-size="${r * 1.15}" font-weight="700" fill="${ink}">${text}</text></g>`;
   const row = u.tower ? disc(0, 24, 17, SIDE_COL[u.side], '#fff4e2', u.hp, T.battle.towerHealth) : barSvg(u);
   const x = u.side === 'A' ? 26 : -26,
-    st = isStone(u)
-      ? [T.battle.stone.mark, '#d5d5d0', T.battle.stone.title]
-      : u.reload || u.idle === 'ricarica'
-        ? [T.battle.reload.mark, '#e3d3b4', T.battle.reload.title]
-        : !u.tower && !u.done && !G.canAct(u)
-          ? [T.battle.trapped.mark, '#c9a86a', T.battle.trapped.title]
-          : null;
+    status = unitStatus(u),
+    st = status && BADGE[status];
   return `<g class="unit" ${at(u)}><g data-u="${u.id}">${row}${st ? disc(x, -24, 10, st[1], '#2a2118', st[0], st[2]) : ''}</g></g>`;
 }
 

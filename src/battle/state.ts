@@ -79,12 +79,3 @@ export const siteNote = (): string => {
   const site = ui.hover && S.map.cells.get(key(...ui.hover))?.site;
   return site ? ` · ${T.sites[site].name}: ${T.sites[site].text}` : '';
 };
-
-/* Riscrive un contenitore solo se è cambiato: rifarlo uguale butterebbe via l'elemento che si sta premendo, e il clic andrebbe perso */
-const painted = new WeakMap<Element, string>();
-export const paint = (el: Element, html: string) => {
-  if (painted.get(el) !== html) {
-    el.innerHTML = html;
-    painted.set(el, html);
-  }
-};

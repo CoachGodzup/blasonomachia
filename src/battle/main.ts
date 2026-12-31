@@ -29,7 +29,7 @@ import type { Field, FxKind, Hex, Pair, Side, SpellSpec, Tincture, Unit } from '
 import { vfxUrl } from '../shared/assets.ts';
 import * as audio from '../shared/audio.ts';
 import { play as sound } from '../shared/audio.ts';
-import { $, closest, esc } from '../shared/dom.ts';
+import { $, closest, esc, paint } from '../shared/dom.ts';
 import { initDifficulty } from '../shared/difficulty.ts';
 import { LOOKS, OLD_CREATURES } from '../shared/heraldry.ts';
 import { chiefFrom, isBeast, isForm, isTincture } from '../shared/guards.ts';
@@ -59,7 +59,6 @@ import {
   mine,
   nameOf,
   now,
-  paint,
   seat,
   setDuo,
   setHandover,

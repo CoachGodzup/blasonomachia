@@ -1,5 +1,5 @@
 /* Pezzi condivisi delle schede di dettaglio: il pulsante "i" e le righe che si aprono.
-   Modulo a sé perché spells.ts e preview.ts ne hanno bisogno entrambi senza importarsi a vicenda. */
+   Usati da spells.ts e preview.ts, che non si importano a vicenda. */
 import { T, fill } from '../i18n/index.ts';
 import type { Side, Tincture } from '../core/types.ts';
 import { esc } from '../shared/dom.ts';
