@@ -60,9 +60,9 @@ function hitSvg(att: Unit, def: Unit, o: Outcome, list: Losses): string {
     if (o.land && !o.drown && !o.fall)
       out += `<g transform="translate(${e.x.toFixed(1)} ${e.y.toFixed(1)})" opacity=".55">${tokenUse(def)}</g>`;
     out += `<path d="M${d.x.toFixed(1)} ${d.y.toFixed(1)} L${e.x.toFixed(1)} ${e.y.toFixed(1)}" stroke="#2a2118" stroke-width="13" stroke-linecap="round"/><path d="M${d.x.toFixed(1)} ${d.y.toFixed(1)} L${e.x.toFixed(1)} ${e.y.toFixed(1)}" stroke="#ffd23e" stroke-width="7" marker-end="url(#punta)"/>`;
-    if (o.crash) lose(list, o.crash, G.URTO);
+    if (o.crash) lose(list, o.crash, G.softened(o.crash, G.URTO));
   }
-  for (const e of o.near) lose(list, e, o.blast);
+  for (const e of o.near) lose(list, e, G.softened(e, o.blast));
   lose(list, def, o.kill ? def.hp : o.lost);
   if (o.ret) lose(list, att, o.ret);
   return out;
@@ -88,21 +88,22 @@ function aim(): Aim {
   return step && step.d ? { act, step } : none;
 }
 function spellPreview(losses: Losses): string {
-  const act = activeUnit(),
-    tgt = spellAim();
-  if (!act || !ui.spell || !tgt) return '';
+  const tgt = spellAim(),
+    side = S.turn;
+  if (!ui.spell || !tgt) return '';
   const { bg, forza } = ui.spell,
     i = forza - 1,
     cells = spellCells(bg, forza, tgt);
   const inside = (list: Unit[]) => list.filter(u => u.hp > 0 && cells.some(([q, r]) => q === u.q && r === u.r)),
-    foes = [...G.alive(sideOf(act.side)), towerOf(sideOf(act.side))],
-    mates = [...G.alive(act.side), towerOf(act.side)];
+    foes = [...G.alive(sideOf(side)), towerOf(sideOf(side))],
+    mates = [...G.alive(side), towerOf(side)];
   if (bg === 'rosso') {
-    for (const u of inside(foes)) lose(losses, u, SPELLS.rosso.danno[i]);
+    for (const u of inside(foes)) lose(losses, u, G.softened(u, SPELLS.rosso.danno[i]));
     return '';
   }
   if (bg === 'nero') {
-    lose(losses, unitAt(tgt.q, tgt.r)!, SPELLS.nero.danno[i]);
+    const foe = unitAt(tgt.q, tgt.r)!;
+    lose(losses, foe, G.softened(foe, SPELLS.nero.danno[i]));
     return '';
   }
   if (bg === 'argento')
@@ -154,7 +155,12 @@ function renderPreview(): Losses {
         .join('')
     );
     const n = G.quake(act);
-    if (n && step.d) for (const e of G.stompTargets(act, step.q, step.r).filter(e => !G.warded(e))) lose(losses, e, n);
+    if (n && step.d) {
+      const shaken = G.stompTargets(act, step.q, step.r).filter(e => !G.warded(e)),
+        struck = G.quakeSparkTarget(shaken, n);
+      for (const e of shaken) lose(losses, e, G.softened(e, n));
+      if (struck) lose(losses, struck, G.sparkOf(act).danno || 0);
+    }
   }
   if (ui.spell) {
     losses = new Map();
@@ -174,12 +180,25 @@ function hintMatters(): boolean {
   const { o } = ui.show || aim();
   if (!o && !(mine() && activeUnit())) return false; // di chi è il turno lo dicono già i cerchi e lo stemma acceso
   if (duo || S.round === 1) return true;
-  if (o) return !!(o.fall || o.drown || o.rock || o.crash || o.near.length || o.stun || o.mute || o.heal);
+  if (o)
+    return !!(
+      o.fall ||
+      o.drown ||
+      o.rock ||
+      o.crash ||
+      o.near.length ||
+      o.stun ||
+      o.mute ||
+      o.heal ||
+      o.burn ||
+      o.root
+    );
   const act = activeUnit();
   if (!act || !mine()) return false;
   const { step } = aim(),
     at = step || act,
     open = (list: Unit[]) => list.some(e => !G.warded(e));
+  if (G.quake(act) && !act.moved && !step) return true; // il gigante non attacca: va detto ogni volta
   if (G.quake(act) && (step?.d || !act.stomped) && open(G.stompTargets(act, at.q, at.r))) return true;
   if (step || targetsOf(act).length) return false;
   return open(G.roarTargets(act)) || ![...reachable(act).values()].some(x => x.d); // ruggito, o nessuna mossa
@@ -228,6 +247,8 @@ function hintText(): string {
       );
     else if (o.land && !o.drown && !o.fall) bits.push(T.battle.pushed);
     if (o.near.length) bits.push(plural(T.battle.blast, o.near.length, { damage: o.blast, who: only(o.near) }));
+    if (o.burn) bits.push(T.battle.burns);
+    if (o.root) bits.push(T.battle.roots);
     if (o.stun) bits.push(T.battle.petrifies);
     if (o.mute) bits.push(T.battle.silences);
     if (o.ret) bits.push(fill(T.battle.answers, { damage: o.ret }));
@@ -254,8 +275,10 @@ function hintText(): string {
         ? T.battle.attackOrMove
         : T.battle.attack
       : go
-        ? fill(T.battle.move, { unit: nameOf(act) })
-        : T.battle.noMove) + (act.moved && !act.attacked ? T.battle.canUndo : '')
+        ? G.quake(act)
+          ? fill(T.battle.moveGiant, { damage: G.quake(act) })
+          : fill(T.battle.move, { unit: nameOf(act) })
+        : T.battle.noMove) + (G.canUndo(act) ? T.battle.canUndo : '')
   );
 }
 function renderHint() {
@@ -302,8 +325,7 @@ const STATUS_TITLE: Record<UnitStatus, string> = {
   rooted: T.battle.rooted
 };
 function unitInfo(u: Unit): Info {
-  const mod = G.tintFor(u.tid),
-    status = unitStatus(u),
+  const status = unitStatus(u),
     state = status ? STATUS_TITLE[status] : '';
   return {
     title: nameOf(u),
@@ -312,7 +334,8 @@ function unitInfo(u: Unit): Info {
       fill(T.battle.maxHealth, { n: u.maxHp }),
       ...abilities(T.creatures[u.cre].ability),
       CREATURES[u.cre].fly ? T.battle.flies : '',
-      mod ? fill(T.battle.colour, { text: mod.text }) : ''
+      u.tid ? fill(T.battle.colour, { text: G.sparkText(u.tid) }) : '',
+      u.tid && !u.spark ? T.battle.sparkSpent : ''
     ].filter(Boolean)
   };
 }

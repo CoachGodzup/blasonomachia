@@ -4,7 +4,7 @@ import type { SpellSpec, Tincture } from './types.ts';
 
 /* ---------- Magie ----------
    Lo sfondo di un campo dà la magia del suo colore; la forza (1, 2 o 3) è quanto scudo occupa quel colore: un quarto 1, metà 2, tre quarti o tutto 3.
-   Costa tanto mana quanto la forza (+1 a round, massimo MANA_MAX). Si lancia al posto dell'attacco della pedina che sta muovendo.
+   Costa tanto mana quanto la forza (+1 a round, massimo MANA_MAX). La lancia la squadra, in qualsiasi momento del suo turno.
    Metalli (oro, argento): difesa. Gli altri: attacco. Ogni lista ha tre valori, per forza 1, 2 e 3. */
 export const MANA_MAX = 4;
 /** Damage of a burning hex to whoever stands in it. */

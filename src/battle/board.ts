@@ -259,14 +259,14 @@ function boardCtx(): BoardContext {
       pick: new Set(),
       spellKind: null
     };
-  if (!act || !mine()) return ctx;
+  if (!mine()) return ctx;
   if (ui.spell) {
     const { bg, forza, start } = ui.spell,
       sp: SpellSpec = SPELLS[bg],
       tgt = spellAim();
     ctx.spellKind = sp.dif ? 'difesa' : 'offensiva';
     if (sp.kind === 'amico' || sp.kind === 'nemico')
-      for (const t of G.spellTargets(act.side, bg)) ctx.pick.add(key(t.q, t.r));
+      for (const t of G.spellTargets(S.turn, bg)) ctx.pick.add(key(t.q, t.r));
     if (sp.kind === 'linea' && start)
       for (let d = 0; d < 6; d++) {
         const c = lineCells(start.q, start.r, d, 2)[1];
@@ -278,6 +278,7 @@ function boardCtx(): BoardContext {
     }
     return ctx;
   }
+  if (!act) return ctx;
   ctx.reach = reachable(act);
   for (const e of targetsOf(act)) ctx.atk.add(key(e.q, e.r));
   return ctx;

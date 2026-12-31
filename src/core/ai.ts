@@ -11,7 +11,6 @@ import {
   isWall,
   lineCells,
   outcome,
-  quake,
   reachable,
   ready,
   roarTargets,
@@ -19,7 +18,6 @@ import {
   sideOf,
   siteAt,
   spellCells,
-  stompTargets,
   targetsOf,
   towerOf,
   treeCells,
@@ -27,7 +25,9 @@ import {
 } from './game.ts';
 import { DIRS, fromCube, hexDist, inBoard, key, neighbors, toCube } from './hex.ts';
 import { wallAt } from './map.ts';
-import { SPELLS } from './spells.ts';
+import { quake, stompTargets } from './quake.ts';
+import { softened } from './sparks.ts';
+import { FUOCO, SPELLS } from './spells.ts';
 import type { Hex, KnownSpell, Outcome, Pair, Plan, Side, SpellTarget, Step, Unit } from './types.ts';
 
 /* I pesi in questo file sono nella scala di salute e danni: 10 punti = un colpo leggero. */
@@ -85,12 +85,14 @@ function rate(u: Unit, e: Unit, o: Outcome, w: number): number {
           .length;
   }
   s += o.heal;
+  if (o.root) s += e.danno * (e.done ? 0.2 : 0.6);
+  if (o.burn) s += FUOCO * 0.7;
   return s;
 }
 export const FOCUS: Record<Side, number> = { A: 1, B: 1 };
 const MANA_VALE = 14; // quanto vale per l'IA un punto di mana: lancia solo se la magia rende più di così
 const hitGain = (e: Unit, d: number, w: number) => {
-  const lost = Math.min(d, e.hp);
+  const lost = Math.min(softened(e, d), e.hp);
   return lost * (e.tower ? 1.4 * w : 1) + (lost >= e.hp ? (e.tower ? 10000 : worth(e)) : 0);
 };
 /* La magia che rende di più in questo momento, con il bersaglio, oppure null */
@@ -226,14 +228,19 @@ export function plan(side: Side): Plan | null {
   const foes = [...alive(sideOf(side)), towerOf(sideOf(side))],
     bold = S.round > 3 ? 3 : 10;
   if (d < 1 && Math.random() < (1 - d) * 0.35) return randomPlan(side); // a difficoltà basse ogni tanto una mossa a caso
+  // una magia non toglie niente alle pedine: si lancia appena rende più del mana che costa, poi si decide la mossa
+  const sp = d >= 0.6 ? bestSpell(side) : null, // le magie solo da difficoltà media in su
+    [first] = ready(side);
+  if (sp && first) {
+    const { m, tgt, score } = sp;
+    return { u: first, dest: { q: first.q, r: first.r, d: 0 }, target: null, spell: { ...m, tgt }, score };
+  }
   let best = null as Plan | null;
   const noise = () => (Math.random() * 2 - 1) * (1 - d) * 30; // rumore sul punteggio: una mossa buona, non sempre la migliore
-  const by = new Map<Unit, number>(),
-    keep = (p: Plan) => {
-      p.score += noise();
-      if (!by.has(p.u) || p.score > by.get(p.u)!) by.set(p.u, p.score);
-      if (!best || p.score > best.score) best = p;
-    };
+  const keep = (p: Plan) => {
+    p.score += noise();
+    if (!best || p.score > best.score) best = p;
+  };
   for (const u of ready(side)) {
     const steps = stepsTo(foes, C(u).fly),
       d0 = steps(u.q, u.r),
@@ -245,7 +252,7 @@ export function plan(side: Side): Plan | null {
       const tremor = quake(u);
       const stunned = tremor ? stompTargets(u, i.q, i.r).filter(e => !warded(e)) : [];
       const stompGain = stunned.reduce((n, e) => n + hitGain(e, tremor, FOCUS[side]), 0);
-      const slain = new Set(stunned.filter(e => e.hp <= tremor));
+      const slain = new Set(stunned.filter(e => e.hp <= softened(e, tremor)));
       const roar = roarTargets(u)
         .filter(e => !warded(e) && !e.rooted)
         .reduce((n, e) => n + e.danno * (e.done ? 0.2 : 0.6), 0);
@@ -253,7 +260,7 @@ export function plan(side: Side): Plan | null {
         if (slain.has(e)) continue;
         const hp = e.hp,
           shaken = tremor && stunned.includes(e);
-        if (shaken) e.hp -= tremor;
+        if (shaken) e.hp -= softened(e, tremor);
         const o = outcome(u, e);
         e.hp = hp;
         keep({ u, dest: i, target: e, score: rate(u, e, o, FOCUS[side]) + stompGain - risk * 5 });
@@ -275,13 +282,6 @@ export function plan(side: Side): Plan | null {
       });
       Object.assign(u, was);
     }
-  }
-  const sp = d >= 0.6 ? bestSpell(side) : null; // le magie ottimizzate solo da difficoltà media in su
-  if (sp && (!best || sp.score > best.score)) {
-    // lancia la pedina che avrebbe fatto meno
-    const u = ready(side).sort((a, b) => by.get(a)! - by.get(b)! || a.id - b.id)[0];
-    const spell = { bg: sp.m.bg, forza: sp.m.forza, tgt: sp.tgt };
-    return { u, dest: { q: u.q, r: u.r, d: 0 }, target: null, spell, score: sp.score };
   }
   return best;
 }

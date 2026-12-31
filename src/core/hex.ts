@@ -1,5 +1,5 @@
 /* Geometry of the 9×9 board: pointy-top hexes, odd-r offset coordinates. */
-import type { Cube, Pair, Point } from './types.ts';
+import type { Cube, Hex, Pair, Point } from './types.ts';
 
 export const COLS = 9,
   ROWS = 9;
@@ -66,8 +66,8 @@ function cubeRound(x: number, y: number, z: number): Cube {
   else rz = -rx - ry;
   return { x: rx, y: ry, z: rz };
 }
-/* Linea di esagoni da a a b (cubi con arrotondamento), estesa oltre b nella stessa direzione. */
-export function hexLine(aq: number, ar: number, bq: number, br: number): Pair[] {
+/* I passi da a a b (cubi con arrotondamento), anche quelli che escono dalla plancia */
+function cubeLine(aq: number, ar: number, bq: number, br: number): Cube[] {
   const A = toCube(aq, ar),
     B = toCube(bq, br);
   const N = hexDist(aq, ar, bq, br);
@@ -76,6 +76,16 @@ export function hexLine(aq: number, ar: number, bq: number, br: number): Pair[] 
     const t = N === 0 ? 0 : i / N;
     cubes.push(cubeRound(A.x + (B.x - A.x) * t + 1e-6, A.y + (B.y - A.y) * t + 2e-6, A.z + (B.z - A.z) * t - 1e-6));
   }
+  return cubes;
+}
+/** The step that enters b coming straight from a: the way a push sends whoever stands in b. */
+export function lastStep(a: Hex, b: Hex): Cube {
+  const [prev, last] = cubeLine(a.q, a.r, b.q, b.r).slice(-2);
+  return { x: last.x - prev.x, y: last.y - prev.y, z: last.z - prev.z };
+}
+/* Linea di esagoni da a a b, estesa oltre b nella stessa direzione. */
+export function hexLine(aq: number, ar: number, bq: number, br: number): Pair[] {
+  const cubes = cubeLine(aq, ar, bq, br);
   const cells: Pair[] = [];
   for (const c of cubes) {
     const [q, r] = fromCube(c.x, c.y, c.z);

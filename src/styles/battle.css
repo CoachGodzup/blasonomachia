@@ -235,6 +235,7 @@ body::before {
 }
 .stats em {
   font-style: normal;
+  line-height: 1; /* the arrow comes from another font, and would make the row taller */
   color: var(--danger);
 }
 .i-salute {

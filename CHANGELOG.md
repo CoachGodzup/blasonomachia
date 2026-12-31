@@ -4,6 +4,8 @@ What went into each version, newest first. Up to 0.10.0 the game was in Italian 
 
 ## Unreleased
 
+## 0.10.1 — 2026-12-31
+
 ### Added
 
 - **English**, now the main language of the game: a browser set to Italian still gets Italian, every other one gets English. The title page has the two buttons to choose, and the choice stays.
@@ -12,6 +14,10 @@ What went into each version, newest first. Up to 0.10.0 the game was in Italian 
 
 ### Changed
 
+- **Colours**: every coloured figure now carries a *spark*, a small version of the spell of its colour, which goes off by itself once a game: gules sets fire to the hex of the enemy, vert roots it and deals 10 more damage, sable deals 10 more, azure pushes, Or softens the first blow and survives the Abyss once, argent heals. In exchange every colour takes away a quarter of the health. It replaces the fixed bonuses and penalties.
+- **Spells** no longer use up a unit: they are cast at any moment of your turn, with or without a unit chosen, and the only limit is the mana.
+- **Giant**: its card and the hint say how the earthquake works, and the earthquake is no longer lost by casting a spell.
+- **Towers** have 90 health instead of 120.
 - **Battle screen** redrawn: one column for each house, red on the left and blue on the right, with its arms, its units and its mana. The spells are on the side of whoever is moving. On upright phones and tablets the houses become two banners above the board, and all the spells are in view.
 - **Mana** stands out above the spells, and every spell carries its cost.
 - **One ring under each unit**, in the colour of its team: it pulses under the unit that is moving and turns, dashed, under those you can choose.
@@ -25,6 +31,7 @@ What went into each version, newest first. Up to 0.10.0 the game was in Italian 
 
 ### Fixed
 
+- The column of the spells no longer moves by a pixel when a blow is announced.
 - In the maps with a wall around them, the first line of the log showed `${G.URTO}` instead of the damage.
 - The giant turns semi-transparent when a unit stands up to three rows behind it, so it no longer hides it.
 

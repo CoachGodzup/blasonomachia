@@ -895,3 +895,13 @@ h3 {
     transition: none !important;
   }
 }
+.sway .crest {
+  flex: none;
+  width: 12px;
+  height: 17px;
+  overflow: visible;
+}
+.sheet dd small {
+  margin-left: 4px;
+  font-size: 0.75em;
+}

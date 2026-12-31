@@ -21,19 +21,18 @@ export function play(a, b, seed, stats) {
   for (let k = 0; !S.over; k++) {
     if (k > 2000) throw new Error('partita ferma, seed ' + seed);
     const { u, dest, target, spell } = g.plan(S.turn);
-    g.select(u);
-    if (dest.d) g.move(u, dest.q, dest.r, dest.d);
-    if (S.over) break;
     if (spell) {
-      const c = g.cast(u, spell.bg, spell.tgt, spell.forza);
+      const c = g.cast(S.turn, spell.bg, spell.tgt, spell.forza);
       if (!c) throw new Error('magia non valida ' + spell.bg);
       if (stats) {
         stats.magie++;
         stats['magie ' + spell.bg] = (stats['magie ' + spell.bg] || 0) + 1;
       }
-      g.endMove(u);
       continue;
     }
+    g.select(u);
+    if (dest.d) g.move(u, dest.q, dest.r, dest.d);
+    if (S.over) break;
     const tgt = target && target.hp > 0 ? target : g.targetsOf(u)[0];
     if (tgt) {
       const o = g.attack(u, tgt);

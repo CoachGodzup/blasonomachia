@@ -82,12 +82,17 @@ export interface ChiefSpec {
   mana?: number;
 }
 
-export interface TinctureEffect {
-  lama?: number;
+/** What a spark does, once a game. */
+export interface SparkEffect {
+  /** Rounds the hex under the struck enemy burns. */
+  brucia?: number;
   danno?: number;
-  salute?: number;
-  vel?: number;
-  /** Health recovered at the start of every round. */
+  /** Hexes of push, from afar too. */
+  spinta?: number;
+  radica?: boolean;
+  /** Damage taken away from the first blow received. */
+  para?: number;
+  /** Health recovered at the start of a round, once wounded. */
   cura?: number;
 }
 
@@ -176,6 +181,8 @@ export interface Unit extends Hex {
   tower: boolean;
   /** Tincture of the figure, `null` when natural. */
   tid: Tincture | null;
+  /** The spark still to be used. */
+  spark: Tincture | null;
   recruit: boolean;
   hp: number;
   maxHp: number;
@@ -242,6 +249,8 @@ export interface Outcome extends Shove {
   dmg: number;
   far: boolean;
   kill: boolean;
+  /** The target strikes back; `ret` is what it takes away. */
+  answer: boolean;
   ret: number;
   /** Health the attacker gets back, after the answer. */
   heal: number;
@@ -251,12 +260,17 @@ export interface Outcome extends Shove {
   lost: number;
   near: Unit[];
   blast: number;
+  /** What the attacker's spark does, and whether it is spent. */
+  burn: boolean;
+  root: boolean;
+  spark: boolean;
 }
 
 export interface Plan {
   u: Unit;
   dest: Step;
   target: Unit | null;
+  /** A spell to cast before anything else: then the side plans again. */
   spell?: { bg: Tincture; forza: number; tgt: SpellTarget } | null;
   score: number;
 }

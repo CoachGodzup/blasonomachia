@@ -1,6 +1,6 @@
 {
   "name": "blasonomachia",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "private": true,
   "description": "Turn-based tactics on hexagons: your coat of arms is your army.",
   "type": "module",

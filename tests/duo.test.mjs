@@ -100,9 +100,6 @@ async function move(page, side) {
   const what = `squadra ${side}: ${JSON.stringify(plan)}`;
   const mine = async () => (await page.active()) === plan.id;
 
-  await page.cell(plan.from);
-  assert.ok(await mine(), 'la pedina si sceglie, ' + what);
-
   // un'onda lungo il bordo non ha un secondo esagono da toccare: si passa
   if (plan.spell && plan.spell.toward !== undefined) {
     const before = await page.log();
@@ -111,11 +108,14 @@ async function move(page, side) {
     await page.cell(plan.spell.at);
     if (plan.spell.toward) await page.cell({ q: plan.spell.toward[0], r: plan.spell.toward[1] });
     assert.notEqual(await page.log(), before, 'la magia parte, ' + what);
-    return 'magia';
+    return 'magia'; // il turno resta suo: la pedina la muove al giro dopo
   }
 
+  await page.cell(plan.from);
+  assert.ok(await mine(), 'la pedina si sceglie, ' + what);
+
   let did = 'attesa';
-  if (plan.dest && !plan.spell) {
+  if (plan.dest) {
     await page.cell(plan.dest);
     const moved = await page.eval(id => {
       const u = window.blasonomachia.rules.unitById(id);
@@ -222,7 +222,8 @@ test("in due ognuno comanda solo le sue pedine, e la mano passa dall'uno all'alt
     await page.key('1');
     await page.key(' ');
     assert.equal(await page.log(), before, 'senza una pedina scelta non succede niente');
-    await move(page, side);
+    await page.key('Escape'); // posa la magia presa col tasto 1
+    while ((await move(page, side)) === 'magia') assert.equal(await seat(page), side, 'una magia non passa la mano');
     assert.equal(await seat(page), other, 'la mano passa');
   }
   assert.deepEqual(page.errors, []);

@@ -116,15 +116,18 @@ for (const [w, h] of PHONES) {
   });
 }
 
-test('toccando una magia il suggerimento dice che cosa manca, o dove toccare', async () => {
+test('toccando una magia, anche senza pedina scelta, il suggerimento dice dove toccare o che cosa manca', async () => {
   const page = await battle(390, 844);
   await page.waitFor(() => window.blasonomachia.rules.ready('A').length && !document.querySelector('.hint.ai'));
   const hint = () => page.eval(() => document.getElementById('hintbar').textContent);
-  await page.click('[data-spell="rosso"]'); // senza pedina scelta
-  assert.match(await hint(), /Rogo.*Scegli prima una pedina/);
-  await select(page);
-  await page.click('[data-spell="rosso"]'); // armata
+  await page.click('[data-spell="rosso"]');
   assert.match(await hint(), /Rogo \(forza 1\).*tocca l'esagono/i);
+  await page.click('[data-spell="rosso"]'); // posata
+  await page.eval(() => {
+    window.blasonomachia.rules.S.mana.A = 0;
+  });
+  await page.click('[data-spell="rosso"]');
+  assert.match(await hint(), /Rogo.*Non hai mana/);
   assert.deepEqual(page.errors, []);
   await page.close();
 });

@@ -14,7 +14,7 @@
     },
     "gigante": {
       "name": "Giant",
-      "ability": "Colossus: never attacks and never strikes back. Earthquake: every move hits all the enemies next to it and fells the trees."
+      "ability": "Never attacks and never strikes back: it hits with the earthquake, by itself, where its move ends. All the enemies next to it are struck and the trees fall."
     },
     "aquila": {
       "name": "Eagle",
@@ -88,14 +88,13 @@
     "one": "1 hex",
     "other": "{n} hexes"
   },
-  "effects": {
-    "damage": "{value} damage",
-    "health": "{value} health",
-    "steps": {
-      "one": "{value} step",
-      "other": "{value} steps"
-    },
-    "healthPerRound": "{value} health a round"
+  "sparks": {
+    "rosso": "once, sets fire for {value} rounds to the hex of the enemy it hits, −{price}% health",
+    "nero": "once, +{value} damage, −{price}% health",
+    "azzurro": "once, pushes the enemy it hits by {value}, from afar too, −{price}% health",
+    "verde": "once, +{value} damage and the enemy it hits cannot move, −{price}% health",
+    "oro": "once, takes {value} less damage and survives the Abyss, −{price}% health",
+    "argento": "once wounded, recovers {value} health, −{price}% health"
   },
   "spells": {
     "oro": {
@@ -242,6 +241,7 @@
       "other": "<b>Earthquake</b>: {n} trees are uprooted."
     },
     "rooted": "{who} <b>cannot move</b>.",
+    "catchesFire": "The ground under {who} <b>catches fire</b>.",
     "roars": "{who} <b>roars</b>.",
     "fallsOff": "{who} falls into the void: <b>out of the game</b>.",
     "sinks": {
@@ -257,7 +257,7 @@
     "burst": "<b>Blast</b>",
     "answers": "{who} <b>strikes back</b>.",
     "petrified": "{who} <b>turns to stone</b> and loses the move.",
-    "casts": "{who} casts <b>{spell}</b>, strength {strength}.",
+    "casts": "Team {team} casts <b>{spell}</b>, strength {strength}.",
     "flesh": "{who} <b>is flesh again</b>.",
     "blaze": {
       "one": "<b>Pyre</b>: a tree burns.",
@@ -299,11 +299,11 @@
       },
       {
         "title": "The colour of the figure",
-        "text": "Every colour changes the creature: gules and sable hit harder, vert and Or last longer, azure runs, argent regenerates. Natural changes nothing."
+        "text": "Every coloured figure carries a spark: a small version of the spell of its colour, which goes off by itself once a game. In exchange it has a little less health. Natural changes nothing."
       },
       {
         "title": "The background is the spell",
-        "text": "Metals protect, colours attack. The more shield a colour covers, the stronger its spell: it costs as much as its strength and is cast instead of a unit attack. You gain 1 mana a round."
+        "text": "Metals protect, colours attack. The more shield a colour covers, the stronger its spell: it costs as much as its strength, and can be cast at any moment of your turn, without using up a unit. You gain 1 mana a round."
       },
       {
         "title": "Bring down the tower",
@@ -408,6 +408,8 @@
       "one": "blast: <b>{damage}</b> to {who}",
       "other": "blast: <b>{damage}</b> to {n} neighbours"
     },
+    "burns": "catches fire",
+    "roots": "cannot move",
     "petrifies": "turns to stone",
     "silences": "cannot strike back for this round",
     "answers": "strikes back: <b class=\"bad\">−{damage}</b>",
@@ -434,6 +436,7 @@
     "attackOrMove": "Attack a red enemy or move",
     "attack": "Attack a red enemy",
     "move": "Move {unit}",
+    "moveGiant": "Move next to the enemies: where it ends, the earthquake takes {damage} from all of them",
     "noMove": "No move left: press End move",
     "canUndo": " (Esc takes it back)",
     "recruit": ", recruit",
@@ -445,13 +448,12 @@
     },
     "flies": "<b>Flight</b>: passes over rocks, water, lava and units.",
     "colour": "<b>Colour</b>: {text}.",
+    "sparkSpent": "Its spark is already spent.",
     "strength": "Strength",
     "why": {
       "over": "The game is over",
       "wait": "Wait for your turn",
-      "noMana": "You have no mana",
-      "noUnit": "Choose a unit first: the spell takes the place of its attack",
-      "acted": "This unit has already acted"
+      "noMana": "You have no mana"
     },
     "manaHelp": "+1 mana a round, up to {max}. A spell costs as much mana as its strength",
     "mana": "Mana",
@@ -460,7 +462,7 @@
     "drawArms": "Arms of the draw: two hands shaking, on red and blue",
     "tapAgain": ". Tap again to strike",
     "detailsOf": "Details: {name}",
-    "rooted": "Cannot move: may only attack or cast",
+    "rooted": "Cannot move: may only attack",
     "maxHealth": "Maximum health {n}.",
     "strengthOf": "Strength of {spell}",
     "manaCost": "{n} mana"
