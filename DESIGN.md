@@ -40,7 +40,7 @@ A coloured figure carries a **spark**: a small version of the spell of its colou
 | Vert | +10 damage, and the enemy is rooted | at the first attack |
 | Sable | +10 damage | at the first attack |
 | Azure | pushes by 1, from afar too | at the first attack on someone who can be moved |
-| Or | 10 damage less | at the first damage received |
+| Or | 10 damage less; the Abyss at strength 3 leaves 10 health instead of killing | at the first damage received, spells included |
 | Argent | 20 health back | at the start of a round, once wounded |
 
 An attack on someone under a dome does not spend the spark. The Giant spends it with the Earthquake, on the healthiest of the units it shakes.
@@ -131,7 +131,7 @@ The background of each field gives the spell of its colour. A spell of strength 
 | Argent | Lunar Dew (*Rugiada Lunare*) | heals 30 / 50 / all of one unit and 0 / 20 / 30 of its neighbours; strength 3 removes stone |
 | Gules | Pyre (*Rogo*) | 10 / 20 / 30 damage to the enemies on 1 / 7 / 7 hexes; the fire stays 1 / 2 / 2 rounds and burns 10 to whoever ends up in it |
 | Azure | Tidal Wave (*Maremoto*) | a wave on a row of 3 / 5 / 9 hexes pushes enemies by 1 / 2 / 3 and deals 0 / 10 / 30 damage |
-| Sable | Abyss (*Abisso*) | 20 / 40 damage to an enemy; at strength 3 it dies, giant included, and a chasm opens for 2 rounds |
+| Sable | Abyss (*Abisso*) | 20 / 40 damage to an enemy; at strength 3 it dies, giant included, unless it still carries the spark of Or, and a chasm opens for 2 rounds |
 | Vert | Living Wood (*Bosco Vivo*) | 1 / 2 / 3 trees next to the target: the enemies nearby are rooted and lose 10 / 20 / 30 |
 
 - The trees of the Living Wood are obstacles like rocks, but they can be removed: the Pyre burns them, the giant's Earthquake uproots them.

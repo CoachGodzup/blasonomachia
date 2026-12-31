@@ -96,7 +96,7 @@
     "nero": "una volta, +{value} danni, −{price}% salute",
     "azzurro": "una volta, spinge di {value} il nemico colpito, anche da lontano, −{price}% salute",
     "verde": "una volta, +{value} danni e il nemico colpito non può muoversi, −{price}% salute",
-    "oro": "una volta, subisce {value} danni in meno, −{price}% salute",
+    "oro": "una volta, subisce {value} danni in meno e sopravvive all'Abisso, −{price}% salute",
     "argento": "una volta ferita, recupera {value} di salute, −{price}% salute"
   },
   "spells": {

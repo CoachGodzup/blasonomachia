@@ -93,7 +93,7 @@
     "nero": "once, +{value} damage, −{price}% health",
     "azzurro": "once, pushes the enemy it hits by {value}, from afar too, −{price}% health",
     "verde": "once, +{value} damage and the enemy it hits cannot move, −{price}% health",
-    "oro": "once, takes {value} less damage, −{price}% health",
+    "oro": "once, takes {value} less damage and survives the Abyss, −{price}% health",
     "argento": "once wounded, recovers {value} health, −{price}% health"
   },
   "spells": {

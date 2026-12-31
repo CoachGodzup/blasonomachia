@@ -137,12 +137,18 @@ test('under the dome the spark of Or is not spent either', () => {
   assert.deepEqual([e.hp, e.spark], [60, 'oro']);
 });
 
-test('the Abyss at full strength kills whoever carries the spark of Or', () => {
+test('the spark of Or holds back the Abyss at full strength, once', () => {
   const { S, e } = duel('leone', 'leone', { foeSpark: 'oro' });
   g.COMP.A = g.company('a', 'semplice', [{ ...field('leone'), bg: 'nero' }]);
-  Object.assign(S, { turn: 'A' });
-  S.mana.A = 3;
-  assert.ok(g.cast('A', 'nero', { q: e.q, r: e.r }, 3));
+  const abyss = () => {
+    S.turn = 'A';
+    S.mana.A = 3;
+    assert.ok(g.cast('A', 'nero', { q: e.q, r: e.r }, 3));
+  };
+  assert.equal(g.softened(e, Infinity), 50, 'the preview says the same');
+  abyss();
+  assert.deepEqual([e.hp, e.spark, S.map.cells.get(g.key(e.q, e.r)).wall], [10, null, undefined]);
+  abyss();
   assert.equal(e.hp, 0);
 });
 

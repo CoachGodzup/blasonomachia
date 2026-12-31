@@ -116,7 +116,7 @@ test('la scheda scudo mostra i valori della pedina, i capi e le magie', async ()
     ['30', '20', '4'],
     "leone d'oro: un quarto di salute in meno"
   );
-  assert.match(s.text, /oro, una volta, subisce 10 danni in meno, −25% salute/);
+  assert.match(s.text, /oro, una volta, subisce 10 danni in meno e sopravvive all'Abisso, −25% salute/);
   assert.doesNotMatch(s.text, /Pedine|Raggio|Cinghiale e gigante incassano/);
   assert.match(await p.eval(() => document.querySelector('.spell').textContent), /Rogo/);
   await p.click(opt('t:nat'));

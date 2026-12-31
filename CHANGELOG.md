@@ -14,7 +14,7 @@ What went into each version, newest first. Up to 0.10.0 the game was in Italian 
 
 ### Changed
 
-- **Colours**: every coloured figure now carries a *spark*, a small version of the spell of its colour, which goes off by itself once a game: gules sets fire to the hex of the enemy, vert roots it and deals 10 more damage, sable deals 10 more, azure pushes, Or softens the first blow, argent heals. In exchange every colour takes away a quarter of the health. It replaces the fixed bonuses and penalties.
+- **Colours**: every coloured figure now carries a *spark*, a small version of the spell of its colour, which goes off by itself once a game: gules sets fire to the hex of the enemy, vert roots it and deals 10 more damage, sable deals 10 more, azure pushes, Or softens the first blow and survives the Abyss once, argent heals. In exchange every colour takes away a quarter of the health. It replaces the fixed bonuses and penalties.
 - **Spells** no longer use up a unit: they are cast at any moment of your turn, with or without a unit chosen, and the only limit is the mana.
 - **Giant**: its card and the hint say how the earthquake works, and the earthquake is no longer lost by casting a spell.
 - **Towers** have 90 health instead of 120.
