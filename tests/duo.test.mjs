@@ -33,6 +33,7 @@ async function player(opts) {
   };
   /* Il centro della casella sullo schermo */
   page.cell = async ({ q, r }) => {
+    if (opts.touch) await page.waitFor(() => !document.querySelector('#board.gliding'));
     const at = await page.eval(
       (q, r) => {
         const c = window.blasonomachia.rules.hexCenter(q, r),

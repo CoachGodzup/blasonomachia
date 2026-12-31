@@ -77,7 +77,7 @@ import {
   type SavedShield
 } from '../shared/storage.ts';
 import { achievementSvg, armsSvg, defeatSvg, drawSvg } from './arms.ts';
-import { fitBoard, initZoom, zoomBy } from './camera.ts';
+import { cameraBusy, fitBoard, initZoom, lookAt, lookAway, zoomBy } from './camera.ts';
 import { FX_MS, VFX, calm, fxSvg, type Effect, type Shot } from './effects.ts';
 import { edgePath, hexVerts, pts, reachBorderSvg, type Vertex } from './hexes.ts';
 import { DECOR, SPRITES, TREES, propSvg, shadeHex } from './scenery.ts';
@@ -909,6 +909,7 @@ function hintText(): string {
   );
 }
 function renderHint() {
+  if (!ui.confirm) lookAway(); // colpo dato o lasciato perdere
   const h = $('hintbar'),
     tip = hintText();
   h.className =
@@ -1152,7 +1153,7 @@ function pick(u: Unit | null): void {
   render();
 }
 function boardClick(q: number, r: number, touch = false): void {
-  if (!mine()) return;
+  if (!mine() || cameraBusy()) return;
   const asked = ui.confirm;
   ui.note = ui.confirm = null;
   if (ui.spell) return spellClick(q, r);
@@ -1166,8 +1167,14 @@ function boardClick(q: number, r: number, touch = false): void {
     if (touch && asked !== key(q, r)) {
       ui.confirm = key(q, r);
       ui.hover = [q, r];
+      const { land } = outcome(act, tgt);
+      lookAt(
+        hexCenter(q, r),
+        [act, land].flatMap(at => (at ? [hexCenter(at.q, at.r)] : []))
+      );
       return renderHint();
     }
+    lookAway(600);
     return strike(act, tgt);
   }
   const step = reachable(act).get(key(q, r));
@@ -1176,7 +1183,7 @@ function boardClick(q: number, r: number, touch = false): void {
     if (S.over) return render();
     if (!G.canAct(act)) return endMove(act); // senza altre azioni la mossa si chiude subito
     render();
-  }
+  } else renderHint();
 }
 const pass = () => {
   const u = activeUnit();
