@@ -38,6 +38,8 @@ const TYPES = {
 };
 let base;
 export const pageUrl = (name, hash = '') => base + name + hash;
+/** A browser language for each language of the game. */
+export const LANGUAGES = ['it-IT', 'en-GB'];
 async function serve() {
   if (!existsSync(join(DIST, 'index.html'))) throw new Error('manca dist/: lancia npm run build');
   const server = createServer(async (req, res) => {
@@ -122,7 +124,7 @@ export async function launch() {
 
   /* Ogni pagina ha un contesto isolato: localStorage sempre vuoto.
      speed > 1 accorcia i timer (IA, effetti) senza cambiarne l'ordine. */
-  async function newPage({ width = 1440, height = 900, speed = 1, touch = false, seed } = {}) {
+  async function newPage({ width = 1440, height = 900, speed = 1, touch = false, seed, lang = 'it-IT' } = {}) {
     const { browserContextId } = await send('Target.createBrowserContext');
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
@@ -136,6 +138,10 @@ export async function launch() {
     });
     await c('Page.enable');
     await c('Runtime.enable');
+    // the game speaks the language of the browser: fixed here, whatever the machine speaks. Most tests read Italian sentences
+    await c('Page.addScriptToEvaluateOnNewDocument', {
+      source: `Object.defineProperty(navigator, 'language', { get: () => '${lang}' });`
+    });
     // con un seme, il caso di ogni pagina aperta qui è sempre lo stesso
     if (seed !== undefined)
       await c('Page.addScriptToEvaluateOnNewDocument', {
@@ -249,7 +255,7 @@ export async function launch() {
       server.closeAllConnections();
       server.close();
       proc.stderr.destroy(); // i processi figli di Chrome possono tenerla aperta
-      rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      rmSync(profile, { recursive: true, force: true, maxRetries: 12, retryDelay: 100 });
     }
   };
 }

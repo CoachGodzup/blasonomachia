@@ -5,7 +5,6 @@ import { badgeUrl, tokenUrl, type Drawing } from './assets.ts';
 import { iconPaths } from './icons.ts';
 
 export interface ChiefLook {
-  name: string;
   bg: string;
   /** The badge comes from a real coat of arms (assets/insegne, see CREDITS.md), a token of the game or a drawn icon. */
   img?: string;
@@ -13,15 +12,15 @@ export interface ChiefLook {
   icon?: 'croce';
 }
 export const CHIEF_LOOKS: Record<ChiefId, ChiefLook> = {
-  spada: { name: 'Capo di spada', img: 'spada', bg: '#CD0707' },
-  aquila: { name: "Capo d'aquila", token: 'aquila', bg: '#E0A81E' },
-  croce: { name: 'Capo di ospedaliere', icon: 'croce', bg: '#B32020' },
-  cannone: { name: 'Capo di cannone', img: 'cannone', bg: '#1B7F4B' },
-  giglio: { name: 'Capo del giglio', img: 'giglio', bg: '#1E5AA8' },
-  api: { name: 'Capo delle api', img: 'api', bg: '#C62828' },
-  arco: { name: "Capo d'arco", img: 'arco', bg: '#8E3A8C' },
-  spinta: { name: 'Capo di spinta', img: 'ariete', bg: '#141F4A' },
-  luna: { name: 'Capo di luna', img: 'luna', bg: '#22222A' }
+  spada: { img: 'spada', bg: '#CD0707' },
+  aquila: { token: 'aquila', bg: '#E0A81E' },
+  croce: { icon: 'croce', bg: '#B32020' },
+  cannone: { img: 'cannone', bg: '#1B7F4B' },
+  giglio: { img: 'giglio', bg: '#1E5AA8' },
+  api: { img: 'api', bg: '#C62828' },
+  arco: { img: 'arco', bg: '#8E3A8C' },
+  spinta: { img: 'ariete', bg: '#141F4A' },
+  luna: { img: 'luna', bg: '#22222A' }
 };
 
 const BAND = 80;

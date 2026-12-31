@@ -11,14 +11,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* La pagina con i gesti di chi gioca: clic col mouse, o tocco sui telefoni */
 async function player(opts) {
   const page = await browser.newPage(opts);
+  page.touch = !!opts.touch;
   const press = (x, y) => (opts.touch ? page.tapAt(x, y) : page.clickAt(x, y));
   page.press = async selector => {
     await page.settle();
     const at = await page.eval(sel => {
       const el = document.querySelector(sel);
       if (!el) throw new Error('manca ' + sel);
-      // le magie scorrono di lato nella loro fila
-      el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      el.scrollIntoView({ block: 'nearest' });
       const b = el.getBoundingClientRect(),
         x = b.x + b.width / 2,
         y = b.y + b.height / 2;
@@ -126,6 +126,10 @@ async function move(page, side) {
   if (plan.target && (await mine())) {
     const before = await page.log();
     await page.cell(plan.target);
+    if (page.touch) {
+      assert.equal(await page.log(), before, 'il primo tocco mostra solo il colpo, ' + what);
+      await page.cell(plan.target);
+    }
     assert.notEqual(await page.log(), before, 'il colpo parte, ' + what);
     did = 'colpo';
   }
@@ -220,6 +224,49 @@ test("in due ognuno comanda solo le sue pedine, e la mano passa dall'uno all'alt
     await move(page, side);
     assert.equal(await seat(page), other, 'la mano passa');
   }
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('in due chi gioca da tastiera non perde il fuoco quando le magie cambiano colonna', async () => {
+  const pack = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const shield = (nome, fields) => ({
+    forma: 'quadripartito',
+    nome,
+    campi: fields.map((sfondo, i) => ({
+      cre: ['leone', 'aquila', 'cavallo', 'angelo'][i],
+      animale: null,
+      nat: true,
+      sfondo
+    }))
+  });
+  const one = shield('Uno', ['rosso', 'azzurro', 'nero', 'verde']),
+    two = shield('Due', ['oro', 'azzurro', 'argento', 'verde']);
+  const page = await player({});
+  await page.goto(pageUrl('battle.html', `#stemma=${pack(one)}&stemma2=${pack(two)}&seed=classico&due=1`));
+  /* mette il fuoco, passa la mano e dice in che colonna e dove è finito */
+  const pass = selector =>
+    page.eval(sel => {
+      const G = window.blasonomachia.rules;
+      document.querySelector(`[data-chip="${G.alive(G.S.turn).find(G.canAct).id}"]`).click();
+      document.querySelector('#spells ' + sel).focus();
+      const from = document.querySelector('#spells').parentElement.id;
+      document.getElementById('btnWait').click();
+      const el = document.activeElement;
+      return [from, el.closest('.team')?.id, el.dataset.spell ?? 'i ' + el.dataset.info];
+    }, selector);
+  const first = await pass('[data-spell="azzurro"]');
+  assert.notEqual(first[0], first[1], 'le magie hanno cambiato colonna');
+  assert.equal(first[2], 'azzurro', 'la stessa magia, che hanno tutti e due');
+  await sleep(400);
+  const second = await pass('[data-info="verde"]');
+  assert.notEqual(second[0], second[1]);
+  assert.equal(second[2], 'i verde', 'anche sulla «i»');
+  await sleep(400);
+  const own = first[0] === 'teamA' ? 'rosso' : 'oro';
+  const third = await pass(`[data-spell="${own}"]`);
+  assert.notEqual(third[0], third[1]);
+  assert.equal(third[2], first[0] === 'teamA' ? 'oro' : 'rosso', "la prima magia, se l'altra squadra non ha quella");
   assert.deepEqual(page.errors, []);
   await page.close();
 });

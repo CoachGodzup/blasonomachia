@@ -1,27 +1,29 @@
 /* Pagina d'ingresso: le voci portano dove dicono, e i vecchi link con lo scudo vanno all'editor. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fileBrowser, pageUrl } from './browser.mjs';
+import { fileBrowser, pageUrl, LANGUAGES } from './browser.mjs';
 
 const browser = fileBrowser();
 
 test('ingresso: scritta, difficoltà ricordata, voci che portano al gioco', async () => {
-  for (const [width, height] of [
+  const screens = [
     [1440, 900],
     [390, 844],
     [844, 390]
-  ]) {
-    const p = await browser.newPage({ width, height });
+  ];
+  for (const [lang, [width, height]] of LANGUAGES.flatMap(l => screens.map(s => [l, s]))) {
+    const p = await browser.newPage({ width, height, lang });
     await p.goto(pageUrl('index.html'));
+    assert.equal(await p.eval(() => document.documentElement.lang), lang.slice(0, 2));
     assert.ok(await p.eval(() => document.querySelector('h1 img').naturalWidth > 0));
-    // audio e difficoltà stanno in riga, e la pagina non scorre
+    // audio, difficoltà e lingua stanno in riga, e la pagina non scorre
     const layout = await p.eval(() => ({
       rows: [...document.querySelectorAll('.toggles')].map(
         g => new Set([...g.children].map(b => Math.round(b.getBoundingClientRect().y))).size
       ),
       scroll: document.documentElement.scrollHeight - innerHeight
     }));
-    assert.deepEqual(layout, { rows: [1, 1], scroll: 0 }, `${width}×${height}`);
+    assert.deepEqual(layout, { rows: [1, 1, 1], scroll: 0 }, `${lang} ${width}×${height}`);
     await p.click('[data-diff="difficile"]');
     let load = p.nextLoad();
     await p.click('#goBattle');

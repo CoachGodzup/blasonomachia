@@ -1,4 +1,5 @@
 /* The two companies on the board, and the opponent drawn from a seed. */
+import { T } from '../i18n/index.ts';
 import { CAPI } from './chiefs.ts';
 import { CREATURES, ROSTER } from './creatures.ts';
 import { hashSeed, mulberry32 } from './random.ts';
@@ -20,7 +21,7 @@ export const company = (name: string, forma: FormId, fields: Field[], capo: Chie
   capo
 });
 export const COMP: Record<Side, Company> = {
-  A: company('Casa del Grifone', 'bipartito', [
+  A: company(T.houses.player, 'bipartito', [
     { bg: 'rosso', animal: 'oro', cre: 'leone' },
     { bg: 'oro', animal: 'rosso', cre: 'grifone' }
   ]),
@@ -42,23 +43,9 @@ export function magie(side: Side): KnownSpell[] {
    il bilanciamento IA-contro-IA (tools/balance.mjs e i test) resta a 1 per entrambi. */
 export const DIFFICULTY: Record<Side, number> = { A: 1, B: 1 };
 
-const RIVAL_NAMES = [
-  'Casa del Lupo',
-  "Casa dell'Aquila",
-  'Casa del Serpente',
-  'Casa della Viverna',
-  'Casa del Cinghiale',
-  'Casa del Leone',
-  'Casa del Drago',
-  'Casa del Falco',
-  'Casa del Cervo',
-  'Casa del Corvo',
-  "Casa dell'Orso",
-  'Casa del Cigno'
-];
 export function opponentFromSeed(seed: string): Company {
   if (seed === 'classico')
-    return company('Casa del Cinghiale', 'bipartito', [
+    return company(T.houses.classic, 'bipartito', [
       { bg: 'azzurro', animal: 'argento', cre: 'grifone' },
       { bg: 'oro', animal: 'nero', cre: 'cinghiale' }
     ]);
@@ -67,7 +54,7 @@ export function opponentFromSeed(seed: string): Company {
   const forma = take(Object.keys(FORMS) as FormId[]),
     bgs = TINTS.slice(),
     beasts = ROSTER.slice(),
-    name = take(RIVAL_NAMES.filter(n => n !== COMP.A.name));
+    name = take(T.houses.rivals.filter(n => n !== COMP.A.name));
   const fields = Array.from({ length: FORMS[forma].fields }, () => {
     const bg = take(bgs);
     return { bg, animal: take(TINTS.filter(t => t !== bg)), cre: take(beasts) };

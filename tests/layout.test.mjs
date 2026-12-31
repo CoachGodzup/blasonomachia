@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { fileBrowser, pageUrl } from './browser.mjs';
+import { fileBrowser, pageUrl, LANGUAGES } from './browser.mjs';
 
 const browser = fileBrowser();
 
@@ -31,7 +31,7 @@ const move = () => {
 
 /* Dove stanno i pezzi della pagina: ognuno deve avere sempre lo stesso posto */
 const places = () =>
-  ['.top', '#board', '#hintbar', '#spells', '.side-btns'].map(s => {
+  ['.team-head', '.b .team-head', '#board', '#hintbar', '#spells', '.side-btns'].map(s => {
     const b = document.querySelector(s).getBoundingClientRect();
     return `${s} ${[b.x, b.y, b.width, b.height].map(Math.round).join(' ')}`;
   });
@@ -46,12 +46,15 @@ test('la plancia ha il suo posto anche prima che lo script la disegni', async ()
   await page.close();
 });
 
-for (const [w, h] of SCREENS) {
-  test(`battaglia a ${w}×${h}: plancia e comandi non si spostano mentre si gioca`, async () => {
-    const page = await browser.newPage({ width: w, height: h, seed: 7, speed: 8 });
+/* Le frasi inglesi e italiane sono lunghe diverse: si prova con tutte e due */
+for (const [lang, [w, h]] of LANGUAGES.flatMap(l => SCREENS.map(s => [l, s]))) {
+  test(`battaglia ${lang} a ${w}×${h}: plancia e comandi non si spostano mentre si gioca`, async () => {
+    const page = await browser.newPage({ width: w, height: h, seed: 7, speed: 8, lang });
     await page.goto(pageUrl('battle.html', '#seed=classico'));
     await page.waitFor(() => document.querySelector('.queue li'));
     await page.settle();
+    assert.equal(await page.eval(() => document.documentElement.lang), lang.slice(0, 2));
+    assert.equal(await page.eval(() => document.documentElement.scrollWidth - innerWidth), 0);
     const start = await page.eval(places);
     for (let i = 0; i < 12; i++) {
       await page.eval(move);

@@ -1,8 +1,30 @@
 # Changelog
 
-What went into each version, newest first. The game text is in Italian for now, so names in the game are given in Italian where it helps.
+What went into each version, newest first. Up to 0.10.0 the game was in Italian only, so the names of that time are given in Italian where it helps.
 
 ## Unreleased
+
+### Added
+
+- **English**, now the main language of the game: a browser set to Italian still gets Italian, every other one gets English. The title page has the two buttons to choose, and the choice stays.
+- In English the tinctures have their heraldic names (*Or*, *argent*, *gules*, *azure*, *sable*, *vert*) and follow the figure: *Lion Or*, *Eagle Gules*.
+- The page titles, the descriptions for search engines and the social preview are in English.
+
+### Changed
+
+- **Battle screen** redrawn: one column for each house, red on the left and blue on the right, with its arms, its units and its mana. The spells are on the side of whoever is moving. On upright phones and tablets the houses become two banners above the board, and all the spells are in view.
+- **Mana** stands out above the spells, and every spell carries its cost.
+- **One ring under each unit**, in the colour of its team: it pulses under the unit that is moving and turns, dashed, under those you can choose.
+- **Health** is written on every unit.
+- **Damage preview**: the health about to be lost blinks in the bar, with the damage next to it and a skull for a fatal blow. It replaces the red labels.
+- **Less text**: abilities and spells are read by opening the *i* on their card; on phones and upright tablets they all open in the same sliding panel. The hint no longer says whose turn it is, and from the second round it appears only when it says something the board does not show.
+- **Touch**: the first touch on an enemy shows what the blow does, the second one strikes.
+- **End of the battle**: the scene fades to grey, and the result comes 0.7 seconds later. Losing against the computer shows the bored skeleton of the arms of Derry on a black shield, under a white flag, with the motto *Gaudium Derriense* (the joy of Derry), instead of the arms of the winner; a draw has its own arms too, with two clasped hands, three white feathers and the motto *Aequo Marte* (an even battle). Every helmet has a torse.
+- **Computer opponent**: its blow is announced for longer before it lands.
+
+### Fixed
+
+- In the maps with a wall around them, the first line of the log showed `${G.URTO}` instead of the damage.
 
 ## 0.10.0 — 2026-12-29
 

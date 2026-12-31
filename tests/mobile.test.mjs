@@ -31,9 +31,6 @@ const hidden = (page, selector) =>
       const out = [];
       for (const el of document.querySelectorAll(sel)) {
         if (!el.checkVisibility({ visibilityProperty: true })) continue;
-        // le magie scorrono di lato nella loro fila (la pagina no): si porta in vista quella da controllare
-        const row = el.closest('.spell-row');
-        if (row) row.scrollLeft += el.getBoundingClientRect().left - row.getBoundingClientRect().left;
         const b = el.getBoundingClientRect(),
           name = el.id || el.dataset.spell || el.getAttribute('aria-label') || el.textContent.trim().slice(0, 20);
         if (b.left < 0 || b.top < 0 || b.right > width + 1 || b.bottom > height + 1) {
@@ -82,10 +79,6 @@ for (const [w, h] of PHONES) {
     await page.waitFor(() => window.blasonomachia.rules.ready('A').length && !document.querySelector('.hint.ai'));
     assert.equal(await page.eval(() => document.querySelectorAll('.spell').length), 4);
     assert.deepEqual(await hidden(page, 'button'), []);
-    const tops = await page.eval(() =>
-      [...document.querySelectorAll('.spell')].map(b => Math.round(b.getBoundingClientRect().top))
-    );
-    assert.equal(new Set(tops).size, 1, 'le magie stanno su una riga sola: ' + tops);
     await select(page);
     await page.settle();
     assert.deepEqual(await hidden(page, 'button'), [], 'con la scheda della pedina aperta');
@@ -104,7 +97,7 @@ for (const [w, h] of PHONES) {
         return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('button, .card, .hint');
       });
       if (covered.length) out.push(`${covered.length} caselle coperte`);
-      const boxes = ['#spells', '#hintbar', '#unitCard', '#abil', '.side-btns'].map(s => [
+      const boxes = ['#spells', '#hintbar', '#cardA', '#cardB', '.side-btns'].map(s => [
         s,
         document.querySelector(s).getBoundingClientRect()
       ]);
@@ -123,34 +116,101 @@ for (const [w, h] of PHONES) {
   });
 }
 
-test('toccando una magia non si apre nessun popup: il testo va nel suggerimento', async () => {
+test('toccando una magia il suggerimento dice che cosa manca, o dove toccare', async () => {
   const page = await battle(390, 844);
   await page.waitFor(() => window.blasonomachia.rules.ready('A').length && !document.querySelector('.hint.ai'));
   const hint = () => page.eval(() => document.getElementById('hintbar').textContent);
-  const popup = () =>
-    page.eval(() => [...document.querySelectorAll('.tip')].some(t => t.checkVisibility({ visibilityProperty: true })));
-
-  await page.click('[data-spell="rosso"]'); // senza pedina scelta: dice che cosa fa e perché non parte
-  assert.ok(!(await popup()));
-  assert.match(await hint(), /Rogo.*10 danni.*Scegli prima una pedina/);
+  await page.click('[data-spell="rosso"]'); // senza pedina scelta
+  assert.match(await hint(), /Rogo.*Scegli prima una pedina/);
   await select(page);
   await page.click('[data-spell="rosso"]'); // armata
-  assert.ok(!(await popup()));
   assert.match(await hint(), /Rogo \(forza 1\).*tocca l'esagono/i);
   assert.deepEqual(page.errors, []);
   await page.close();
 });
 
-test('scorrendo le magie si arriva all’ultima, e ridisegnando la fila non torna indietro', async () => {
-  const page = await battle(360, 640);
+test('i dettagli si aprono in un pannello solo, che non sposta niente e si chiude toccando altrove', async () => {
+  for (const [w, h] of [...PHONES, [820, 1180]]) {
+    const page = await battle(w, h);
+    page.size = [w, h];
+    const size = `${w}×${h}`;
+    await page.waitFor(() => window.blasonomachia.rules.ready('A').length && !document.querySelector('.hint.ai'));
+    await select(page);
+    await page.settle();
+    const places = () =>
+      page.eval(() =>
+        ['#board', '#hintbar', '#cardA', '#cardB', '.manabar', '.spell-row', '.side-btns'].map(s => {
+          const b = document.querySelector(s).getBoundingClientRect();
+          return s + [b.x, b.y, b.width, b.height].map(Math.round).join(' ');
+        })
+      );
+    const panel = () =>
+      page.eval(() => {
+        const el = document.getElementById('infoPanel'),
+          b = el.getBoundingClientRect();
+        if (!el.checkVisibility({ visibilityProperty: true })) return null;
+        return {
+          title: el.querySelector('h2').textContent,
+          inside: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight
+        };
+      });
+    const was = await places();
+    assert.equal(await panel(), null, size);
+    // dalla pedina a una magia all'altra senza chiudere: con la pedina aperta le magie restano toccabili
+    for (const [key, title] of [
+      ['A', 'Leone al naturale'],
+      ['rosso', 'Rogo'],
+      ['argento', 'Rugiada Lunare']
+    ]) {
+      await page.click(`[data-info="${key}"]`);
+      await page.settle();
+      assert.deepEqual(await panel(), { title, inside: true }, size);
+      assert.deepEqual(await places(), was, `${size}, ${key}`);
+      assert.deepEqual(await hidden(page, '.side-btns button'), [], `${size}, ${key}`);
+    }
+    await page.click('#infoClose');
+    await page.settle();
+    assert.equal(await panel(), null, size + ': si chiude con la ✕');
+    await page.click('[data-info="rosso"]');
+    await page.click('#roundLabel');
+    await page.settle();
+    assert.equal(await panel(), null, size + ': si chiude toccando altrove');
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  }
+});
+
+test('col tocco il primo tocco su un nemico mostra il colpo, il secondo colpisce', async () => {
+  const page = await battle(390, 844);
   await page.waitFor(() => window.blasonomachia.rules.ready('A').length && !document.querySelector('.hint.ai'));
-  const left = () => page.eval(() => document.querySelector('.spell-row').scrollLeft);
-  await page.eval(() => void (document.querySelector('.spell-row').scrollLeft = 999));
-  const end = await left();
-  assert.ok(end > 0, 'la fila scorre');
-  await page.click('[data-spell="argento"]');
-  assert.match(await page.eval(() => document.getElementById('hintbar').textContent), /Rugiada Lunare/);
-  assert.equal(await left(), end);
+  await page.eval(() => {
+    const G = window.blasonomachia.rules;
+    Object.assign(G.alive('A')[0], { q: 3, r: 4 });
+    Object.assign(G.alive('B')[0], { q: 4, r: 4 });
+  });
+  const tap = async (q, r) => {
+    await page.settle();
+    const at = await page.eval(
+      (q, r) => {
+        const b = document.querySelector(`.hex[data-q="${q}"][data-r="${r}"] .lit`).getBoundingClientRect();
+        return [b.x + b.width / 2, b.y + b.height / 2];
+      },
+      q,
+      r
+    );
+    await page.tapAt(...at);
+  };
+  const hp = () => page.eval(() => window.blasonomachia.rules.alive('B')[0].hp),
+    full = await hp();
+  await tap(3, 4);
+  await page.waitFor(() => window.blasonomachia.rules.activeUnit());
+  await tap(4, 4);
+  await page.waitFor(() => /Tocca di nuovo/.test(document.getElementById('hintbar').textContent));
+  assert.equal(await hp(), full, 'il primo tocco non colpisce');
+  assert.ok(await page.eval(() => document.querySelector('.prevlayer .change')));
+  await tap(4, 4);
+  await page.waitFor(() => / attacca | colpisce /.test(document.getElementById('logList').textContent));
+  assert.ok((await hp()) < full);
   assert.deepEqual(page.errors, []);
   await page.close();
 });

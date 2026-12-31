@@ -118,7 +118,7 @@ async function monkey({ seed, hash, size, steps, speed }) {
   for (let i = 0; i < steps; i++) {
     // in due, al cambio di mano la pagina ignora i comandi per un attimo
     const now = await page.eval(() => document.querySelector('#hintbar .turno')?.textContent || '');
-    if (now !== turn) await new Promise(r => setTimeout(r, 360));
+    if (now !== turn) await new Promise(r => setTimeout(r, 360 / speed + 20));
     turn = now;
     const kind = rnd.of(kinds),
       pick = rnd.n(1e9);

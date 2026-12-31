@@ -2,7 +2,7 @@
 """Prepara cornici, pulsanti e icone dell'interfaccia da cinque pacchetti di Kenney (CC0).
 
 Scrive gli SVG in assets/kenney/ui/ (con le licenze) e le icone in src/shared/icons.json; li usa src/styles/components.css.
-L'alloro e il teschio ridisegnati stanno in assets/victory/; la croce è in DRAWN.
+L'alloro ridisegnato sta in assets/victory/; la croce è in DRAWN.
 
 Uso: python3 tools/build-ui.py UI-pack-RPG Fantasy-UI-Borders Board-Game-Icons Game-icons UI-pack-adventure
      (le cinque cartelle estratte; le trovi su opengameart.org:
@@ -43,7 +43,7 @@ DRAWN = {
     'croce': 'M-3 -3 -13 -29 0 -21 13 -29 3 -3 3 -3 29 -13 21 0 29 13 3 3 3 3 13 29 0 21 -13 29 -3 3 -3 3 -29 13 -21 0 -29 -13 -3 -3Z',
 }
 # icone ridisegnate per la schermata di vittoria (SVG in assets/victory, viewBox -32 -32 64 64)
-DRAWN_FILES = {'vittoria': 'alloro.svg', 'sconfitta': 'teschio.svg'}
+DRAWN_FILES = {'vittoria': 'alloro.svg'}
 
 
 def white_pixels(path):
