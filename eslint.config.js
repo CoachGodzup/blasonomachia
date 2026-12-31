@@ -31,8 +31,8 @@ export default ts.config(
     extends: [ts.configs.recommendedTypeChecked],
     languageOptions: { parserOptions: { projectService: true } },
     rules: {
-      // The longest file today (src/battle/main.ts). Lower it when a file is split, never raise it.
-      'max-lines': ['error', { max: 1209 }]
+      // The longest file today (src/core/game.ts). Lower it when a file is split, never raise it.
+      'max-lines': ['error', { max: 734 }]
     }
   },
   // Tests and tools run in Node, but pass functions that run in the page
