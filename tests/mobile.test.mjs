@@ -220,6 +220,95 @@ test('col tocco il primo tocco su un nemico mostra il colpo, il secondo colpisce
   await page.close();
 });
 
+/* Una pedina scelta e un nemico accanto; restituisce dove si trova una casella sullo schermo */
+async function duel(width, height) {
+  const page = await battle(width, height);
+  await page.waitFor(() => window.blasonomachia.rules.ready('A').length && !document.querySelector('.hint.ai'));
+  await page.eval(() => {
+    const G = window.blasonomachia.rules;
+    Object.assign(G.alive('A')[0], { q: 3, r: 4 });
+    Object.assign(G.alive('B')[0], { q: 4, r: 4 });
+  });
+  page.at = (q, r) =>
+    page.eval(
+      (q, r) => {
+        const b = document.querySelector(`.hex[data-q="${q}"][data-r="${r}"] .lit`).getBoundingClientRect();
+        return [b.x + b.width / 2, b.y + b.height / 2];
+      },
+      q,
+      r
+    );
+  page.view = () => page.eval(() => document.getElementById('board').getAttribute('viewBox'));
+  page.zoom = async () => 893 / (await page.view()).split(' ')[2];
+  await page.tapAt(...(await page.at(3, 4)));
+  await page.waitFor(() => window.blasonomachia.rules.activeUnit());
+  await page.settle();
+  return page;
+}
+const WHOLE = '14.0 12.0 893.0 557.0';
+
+test('sul telefono la plancia si avvicina al colpo, e il secondo tocco nello stesso punto colpisce', async () => {
+  for (const [w, h] of PHONES) {
+    const page = await duel(w, h),
+      size = `${w}×${h}`;
+    assert.equal(await page.view(), WHOLE, size);
+    const finger = await page.at(4, 4),
+      hp = await page.eval(() => window.blasonomachia.rules.alive('B')[0].hp);
+    await page.tapAt(...finger);
+    await page.settle();
+    assert.ok((await page.zoom()) > 1.2, size + ': si avvicina');
+    const now = await page.at(4, 4);
+    assert.ok(Math.hypot(now[0] - finger[0], now[1] - finger[1]) < 8, `${size}: resta sotto il dito ${finger} ${now}`);
+    if (process.env.SHOTS) await page.screenshot(`${process.env.SHOTS}/zoom-${w}.png`);
+    await page.tapAt(...finger);
+    await page.waitFor(hp => window.blasonomachia.rules.S.units.some(u => u.side === 'B' && u.hp < hp), hp);
+    await page.waitFor(whole => document.getElementById('board').getAttribute('viewBox') === whole, WHOLE);
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  }
+});
+
+test('lasciando perdere il colpo la plancia torna intera', async () => {
+  const page = await duel(390, 844);
+  await page.tapAt(...(await page.at(4, 4)));
+  await page.settle();
+  assert.ok((await page.zoom()) > 1.2);
+  await page.tapAt(...(await page.at(3, 4)));
+  await page.settle();
+  assert.equal(await page.view(), WHOLE);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('la plancia non si muove da sola se lo zoom l’ha scelto il giocatore, o se lo schermo è grande', async () => {
+  const phone = await duel(390, 844);
+  // sul telefono si ingrandisce con due dita: qui basta la rotella, che fa lo stesso zoom
+  await phone.eval(() => {
+    const board = document.getElementById('board'),
+      b = board.getBoundingClientRect();
+    board.dispatchEvent(
+      new WheelEvent('wheel', {
+        deltaY: -250,
+        clientX: b.x + b.width / 2,
+        clientY: b.y + b.height / 2,
+        cancelable: true
+      })
+    );
+  });
+  const chosen = await phone.view();
+  assert.notEqual(chosen, WHOLE);
+  await phone.tapAt(...(await phone.at(4, 4)));
+  await phone.settle();
+  assert.equal(await phone.view(), chosen);
+  await phone.close();
+  const tablet = await duel(1180, 820);
+  await tablet.tapAt(...(await tablet.at(4, 4)));
+  await tablet.settle();
+  assert.match(await tablet.eval(() => document.getElementById('hintbar').textContent), /Tocca di nuovo/);
+  assert.equal(await tablet.view(), WHOLE);
+  await tablet.close();
+});
+
 test('col tocco vero si sceglie la pedina, si arma una magia e la si lancia', async () => {
   const page = await battle(390, 844);
   await page.waitFor(() => window.blasonomachia.rules.ready('A').length && !document.querySelector('.hint.ai'));

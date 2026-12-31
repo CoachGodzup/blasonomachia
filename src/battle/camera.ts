@@ -1,15 +1,13 @@
 /* The view of the board: zoom from 1 (all of it) to 3, always inside the edges. */
-import { VBH, VBW } from '../core/hex.ts';
+import type { Point } from '../core/types.ts';
 import { $ } from '../shared/dom.ts';
+import { VIEW, WHOLE, clamp, closeUp, type Shot } from './closeup.ts';
+import { calm } from './effects.ts';
 
 const board = () => $<SVGSVGElement>('board');
 const button = (id: string) => $<HTMLButtonElement>(id);
 
-/* Inquadratura: solo gli esagoni, con lo spazio per le teste delle pedine in alto */
-const VIEW = { x: 14, y: 12, w: VBW - 28, h: VBH - 18 };
-
 const cam = { z: 1, x: 0, y: 0 };
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 function applyCam(): void {
   const v = VIEW,
     w = v.w / cam.z,
@@ -22,11 +20,69 @@ function applyCam(): void {
   button('zoomOut').disabled = button('zoomFit').disabled = cam.z <= 1;
 }
 export function fitBoard(): void {
+  takeOver();
   cam.z = 1;
   applyCam();
 }
+
+/* ---------- Da vicino: sugli schermi piccoli, il primo tocco su un nemico avvicina la plancia al colpo ---------- */
+const GLIDE_MS = 260;
+let near = false, // la plancia si è avvicinata da sola, e da sola tornerà indietro
+  frame = 0,
+  leaving = 0;
+/** The board is moving, or about to: what is under the finger is about to change, so touches wait. */
+export const cameraBusy = (): boolean => frame > 0 || leaving > 0;
+const markBusy = () => board().classList.toggle('gliding', cameraBusy());
+/* Chi usa lo zoom comanda: niente più ritorno automatico */
+function takeOver(): void {
+  cancelAnimationFrame(frame);
+  clearTimeout(leaving);
+  near = false;
+  frame = leaving = 0;
+  markBusy();
+}
+function glide(to: Shot): void {
+  cancelAnimationFrame(frame);
+  frame = 0;
+  const from = { ...cam },
+    t0 = performance.now();
+  const step = () => {
+    const t = calm.matches ? 1 : Math.min(1, (performance.now() - t0) / GLIDE_MS),
+      k = t * (2 - t);
+    cam.z = from.z + (to.z - from.z) * k;
+    // lo spostamento segue l'ingrandimento, così il punto sotto il dito non scivola via a metà strada
+    const m = to.z === from.z ? k : (1 / from.z - 1 / cam.z) / (1 / from.z - 1 / to.z);
+    cam.x = from.x + (to.x - from.x) * m;
+    cam.y = from.y + (to.y - from.y) * m;
+    frame = t < 1 ? requestAnimationFrame(step) : 0;
+    applyCam();
+    markBusy();
+  };
+  step();
+}
+/** Moves closer to a blow about to be struck; not if the player has chosen a zoom of their own. */
+export function lookAt(target: Point, others: Point[]): void {
+  if (cam.z > 1 && !near) return;
+  const shot = closeUp(board().getScreenCTM()!.a / cam.z, cam, target, others);
+  if (!shot) return lookAway();
+  near = true;
+  glide(shot);
+}
+/** Back to the whole board, after `wait` ms: the time to see the blow land. */
+export function lookAway(wait = 0): void {
+  if (!near || leaving) return;
+  const go = () => {
+    near = false;
+    leaving = 0;
+    glide(WHOLE);
+  };
+  if (!wait) return go();
+  leaving = window.setTimeout(go, wait);
+  markBusy();
+}
 const toBoard = (x: number, y: number) => new DOMPoint(x, y).matrixTransform(board().getScreenCTM()!.inverse());
 export function zoomBy(k: number, x?: number, y?: number): void {
+  takeOver();
   // il punto sotto il puntatore (o il centro) resta fermo
   const p = x === undefined || y === undefined ? cam : toBoard(x, y),
     z = clamp(cam.z * k, 1, 3),
@@ -77,6 +133,7 @@ export function initZoom(board: SVGSVGElement): void {
     }
     if (!dragged && (cam.z === 1 || Math.hypot(e.clientX - start.x, e.clientY - start.y) < 6)) return;
     if (!dragged) {
+      takeOver();
       dragged = true;
       board.setPointerCapture(e.pointerId);
       board.classList.add('panning');
