@@ -67,6 +67,8 @@ function chromePath() {
   return found;
 }
 
+/* Su una macchina carica, come quelle di GitHub, tre Chrome che partono insieme possono metterci più di 20 secondi */
+const START_MS = 60000;
 export async function launch() {
   const server = await serve();
   const profile = mkdtempSync(join(tmpdir(), 'hornm-test-'));
@@ -85,19 +87,30 @@ export async function launch() {
     ],
     { stdio: ['ignore', 'ignore', 'pipe'] }
   );
-  const exited = new Promise(r => proc.once('exit', r));
   const wsUrl = await new Promise((resolve, reject) => {
     let out = '';
-    const timer = setTimeout(() => reject(new Error('Chrome non si avvia:\n' + out)), 20000);
+    // senza chiudere tutto, il file di test resterebbe appeso fino al suo limite di tempo
+    const fail = why => {
+      clearTimeout(timer);
+      proc.kill('SIGKILL');
+      proc.stderr.destroy();
+      server.close();
+      reject(new Error(`Chrome non si avvia (${why}):\n${out}`));
+    };
+    const timer = setTimeout(() => fail('tempo scaduto'), START_MS);
+    const died = code => fail(`uscito con ${code}`);
+    proc.once('exit', died);
     proc.stderr.on('data', d => {
       out += d;
       const m = out.match(/ws:\/\/\S+/);
       if (m) {
         clearTimeout(timer);
+        proc.off('exit', died);
         resolve(m[0]);
       }
     });
   });
+  const exited = new Promise(r => proc.once('exit', r));
   const ws = new WebSocket(wsUrl);
   await new Promise((r, j) => {
     ws.onopen = r;
