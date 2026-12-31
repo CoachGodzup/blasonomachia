@@ -183,6 +183,8 @@ export async function launch() {
         page.eval(async () => {
           const frames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
           await frames();
+          // la plancia che si avvicina o si allontana da sola
+          while (document.querySelector('#board.gliding')) await new Promise(r => setTimeout(r, 20));
           await Promise.all(
             document
               .getAnimations()

@@ -22,6 +22,7 @@ import type { Outcome, Side, Step, Unit } from '../core/types.ts';
 import { $, esc, paint } from '../shared/dom.ts';
 import { icon, type IconName } from '../shared/icons.ts';
 import { SKULL, backdrop, barSvg, label, portrait, tokenUse } from './board.ts';
+import { lookAway } from './camera.ts';
 import { details, infoButton, infoHtml, type Info } from './info.ts';
 import { spellAim, spellInfo, spellWhy } from './spells.ts';
 import { S, duo, mine, nameOf, seat, siteNote, teamOf, ui, type Aim } from './state.ts';
@@ -258,6 +259,7 @@ function hintText(): string {
   );
 }
 function renderHint() {
+  if (!ui.confirm) lookAway(); // colpo dato o lasciato perdere
   const h = $('hintbar'),
     tip = hintText();
   h.className =

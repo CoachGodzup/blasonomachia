@@ -47,7 +47,7 @@ import {
 } from '../shared/storage.ts';
 import { achievementSvg, armsSvg, defeatSvg, drawSvg } from './arms.ts';
 import { animateClash, backdrop, buildBoard, portrait, renderBoard, resetMotion } from './board.ts';
-import { fitBoard, initZoom, zoomBy } from './camera.ts';
+import { cameraBusy, fitBoard, initZoom, lookAt, lookAway, zoomBy } from './camera.ts';
 import { FX_MS, VFX, calm, type Effect } from './effects.ts';
 import { renderPanels } from './preview.ts';
 import { dirOf, keepSpellFocus, pips, renderSpells, spellTargetAt, spellWhy } from './spells.ts';
@@ -321,8 +321,16 @@ function pick(u: Unit | null): void {
   G.select(u);
   render();
 }
+/** Moves the board closer to a blow, keeping in view the attacker and the hex the target would land on. */
+function lookAtBlow(act: Unit, tgt: Unit): void {
+  const { land } = outcome(act, tgt);
+  lookAt(
+    hexCenter(tgt.q, tgt.r),
+    [act, land].flatMap(at => (at ? [hexCenter(at.q, at.r)] : []))
+  );
+}
 function boardClick(q: number, r: number, touch = false): void {
-  if (!mine()) return;
+  if (!mine() || cameraBusy()) return;
   const asked = ui.confirm;
   ui.note = ui.confirm = null;
   if (ui.spell) return spellClick(q, r);
@@ -336,8 +344,10 @@ function boardClick(q: number, r: number, touch = false): void {
     if (touch && asked !== key(q, r)) {
       ui.confirm = key(q, r);
       ui.hover = [q, r];
+      lookAtBlow(act, tgt);
       return renderPanels();
     }
+    lookAway(600);
     return strike(act, tgt);
   }
   const step = reachable(act).get(key(q, r));
@@ -346,7 +356,7 @@ function boardClick(q: number, r: number, touch = false): void {
     if (S.over) return render();
     if (!G.canAct(act)) return endMove(act); // senza altre azioni la mossa si chiude subito
     render();
-  }
+  } else renderPanels();
 }
 const pass = () => {
   const u = activeUnit();
