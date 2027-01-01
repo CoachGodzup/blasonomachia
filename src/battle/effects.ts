@@ -64,6 +64,13 @@ export const VFX: Record<FxKind, Layer[]> = {
     ['scudo-cupola', 150, 'ring', 0, 0, 14, 1],
     ['scudo-cupola', 150, 'ring', 0.2, 0, 14, 1]
   ],
+  terremoto: [
+    ['scudo-cupola', 300, 'ring', 0, 0, 14, 1],
+    ['radice-terra', 150, 'burst', 0, 0, 8],
+    ['ko-fumo', 110, 'burst', 0.05, -62, 10],
+    ['ko-fumo', 110, 'burst', 0.05, 62, 10],
+    ['ko-fumo', 90, 'burst', 0.12, 0, 34]
+  ],
   scudo: [
     ['scudo-rune', 150, 'spin', 0, 0, 14, 1],
     ['scudo-cupola', 120, 'glow', 0.06],

@@ -71,26 +71,59 @@ test('in due: scelta della pedina, anteprima della spinta e colpo', async () => 
   await p.close();
 });
 
-test("gigante: l'anteprima dello spostamento mostra il terremoto", async () => {
-  const p = await chrome.newPage();
-  await p.goto(
-    pageUrl(
-      'battle.html',
-      `#stemma=${shield(['gigante', 'leone', 'leone', 'leone'], 'Uno')}&stemma2=${shield(['leone', 'leone', 'leone', 'leone'], 'Due')}&seed=classico`
-    )
-  );
-  await p.eval(() => {
-    const C = window.blasonomachia.rules,
-      put = (id, q, r) => Object.assign(C.unitById(id), { q, r });
-    put(1, 2, 4);
-    put(9, 4, 4);
-  });
+/* In due: il gigante della squadra 1, già scelto, in (q, 4) e un leone della squadra 2 in (4, 4) */
+async function giantNear(q) {
+  const p = await chrome.newPage(),
+    lions = ['leone', 'leone', 'leone'];
+  const arms = `#stemma=${shield(['gigante', ...lions], 'Uno')}&stemma2=${shield(['leone', ...lions], 'Due')}`;
+  await p.goto(pageUrl('battle.html', arms + '&seed=classico'));
+  await p.eval(at => {
+    const { unitById } = window.blasonomachia.rules;
+    Object.assign(unitById(1), { q: at, r: 4 });
+    Object.assign(unitById(9), { q: 4, r: 4 });
+  }, q);
   await p.key('Escape');
   await new Promise(r => setTimeout(r, 450));
-  await tap(p, 2, 4);
+  await tap(p, q, 4);
+  return p;
+}
+
+test("gigante: l'anteprima dello spostamento mostra il terremoto", async () => {
+  const p = await giantNear(2);
   await p.hover(hex(3, 4));
   await p.settle();
   assert.match(await p.eval(() => document.getElementById('hintbar').textContent), /Terremoto: −20/);
+  assert.equal(
+    await p.eval(() => document.querySelectorAll('.prevlayer polygon').length),
+    6,
+    'si vede fin dove arriva il terremoto'
+  );
+  assert.equal(await p.eval(() => document.querySelectorAll('.prevlayer [marker-end]').length), 1, 'e la spinta');
+  await shot(p, 'terremoto-anteprima');
+  await tap(p, 3, 4);
+  await new Promise(r => setTimeout(r, 620));
+  await shot(p, 'terremoto');
+  const foe = await unit(p, 9);
+  assert.deepEqual([foe.q, foe.hp], [5, 20]);
+  assert.equal((await unit(p, 1)).done, true, 'il terremoto chiude la mossa');
+  assert.deepEqual(p.errors, []);
+  await p.close();
+});
+
+test('gigante fermo accanto a un nemico: un clic sul nemico lo scuote; col dito prima si vede, poi si colpisce', async () => {
+  const p = await giantNear(3);
+  const touch = (q, r) =>
+    p.eval(
+      s => document.querySelector(s).dispatchEvent(new PointerEvent('click', { bubbles: true, pointerType: 'touch' })),
+      hex(q, r)
+    );
+  await touch(4, 4);
+  assert.equal((await unit(p, 9)).hp, 40, 'il primo tocco fa solo vedere');
+  assert.match(await p.eval(() => document.getElementById('hintbar').textContent), /−20.*Tocca di nuovo/);
+  await new Promise(r => setTimeout(r, 700));
+  await touch(4, 4);
+  const foe = await unit(p, 9);
+  assert.deepEqual([foe.q, foe.hp], [5, 20]);
   assert.deepEqual(p.errors, []);
   await p.close();
 });

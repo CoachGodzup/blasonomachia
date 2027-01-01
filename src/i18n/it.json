@@ -14,7 +14,7 @@
     },
     "gigante": {
       "name": "Gigante",
-      "ability": "Non attacca e non risponde: colpisce col terremoto, da solo, dove finisce la mossa. Scuote tutti i nemici accanto e abbatte gli alberi."
+      "ability": "Non attacca e non risponde: dove finisce la mossa, il terremoto colpisce tutti i nemici accanto, li spinge di 1 e abbatte gli alberi."
     },
     "aquila": {
       "name": "Aquila",
@@ -439,7 +439,7 @@
     "attackOrMove": "Attacca un nemico rosso o muovi",
     "attack": "Attacca un nemico rosso",
     "move": "Muovi {unit}",
-    "moveGiant": "Muovilo accanto ai nemici: dove si ferma, il terremoto toglie {damage} a tutti",
+    "moveGiant": "Muovilo accanto ai nemici: dove si ferma, il terremoto toglie {damage} a tutti e li spinge via",
     "noMove": "Nessuna mossa: premi Fine mossa",
     "canUndo": " (Esc torna indietro)",
     "recruit": ", recluta",

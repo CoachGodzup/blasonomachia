@@ -33,6 +33,7 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
     cuori: 60,
     danno: 20,
     vel: 2,
+    spinge: 1,
     fermo: true,
     terremoto: true
   },

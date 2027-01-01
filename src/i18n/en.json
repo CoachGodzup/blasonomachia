@@ -14,7 +14,7 @@
     },
     "gigante": {
       "name": "Giant",
-      "ability": "Never attacks and never strikes back: it hits with the earthquake, by itself, where its move ends. All the enemies next to it are struck and the trees fall."
+      "ability": "Never attacks and never strikes back: where its move ends, the earthquake strikes all the enemies next to it, pushes them by 1 and fells the trees."
     },
     "aquila": {
       "name": "Eagle",
@@ -436,7 +436,7 @@
     "attackOrMove": "Attack a red enemy or move",
     "attack": "Attack a red enemy",
     "move": "Move {unit}",
-    "moveGiant": "Move next to the enemies: where it ends, the earthquake takes {damage} from all of them",
+    "moveGiant": "Move next to the enemies: where it ends, the earthquake takes {damage} from all of them and pushes them away",
     "noMove": "No move left: press End move",
     "canUndo": " (Esc takes it back)",
     "recruit": ", recruit",

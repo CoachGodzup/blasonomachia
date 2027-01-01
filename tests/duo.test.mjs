@@ -117,6 +117,8 @@ async function move(page, side) {
   let did = 'attesa';
   if (plan.dest) {
     await page.cell(plan.dest);
+    // col dito il gigante fa prima vedere chi scuote
+    if (page.touch && /Tocca di nuovo/.test(await page.textOf('#hintbar'))) await page.cell(plan.dest);
     const moved = await page.eval(id => {
       const u = window.blasonomachia.rules.unitById(id);
       return { q: u.q, r: u.r };

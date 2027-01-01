@@ -199,11 +199,14 @@ function trackMove(u: Unit): void {
   if (!p || (p.x === c.x && p.y === c.y)) return;
   const dx = p.x - c.x,
     dy = p.y - c.y,
-    hop = u.slid ? 0 : CREATURES[u.cre].fly ? 46 : 16; // chi è spinto striscia
-  if (u.slid) {
-    u.slid = false;
-    const from = { transform: shift(dx, dy) };
-    return startAnim(u, [from, { ...from, offset: 0.35 }, { transform: 'none' }], 650);
+    hop = CREATURES[u.cre].fly ? 46 : 16;
+  if (u.slid !== undefined) {
+    // chi è spinto striscia
+    const from = { transform: shift(dx, dy) },
+      dur = u.slid + 420,
+      offset = u.slid / dur;
+    delete u.slid;
+    return startAnim(u, [from, { ...from, offset }, { transform: 'none' }], dur);
   } // prima il colpo, poi la scivolata
   startAnim(
     u,
@@ -280,7 +283,7 @@ function boardCtx(): BoardContext {
   }
   if (!act) return ctx;
   ctx.reach = reachable(act);
-  for (const e of targetsOf(act)) ctx.atk.add(key(e.q, e.r));
+  for (const e of [...targetsOf(act), ...G.quakeBlows(act).map(b => b.foe)]) ctx.atk.add(key(e.q, e.r));
   return ctx;
 }
 /* Cupole, fuochi e voragini che restano sulla plancia */

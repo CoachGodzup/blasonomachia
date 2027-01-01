@@ -25,7 +25,7 @@ import {
 } from './game.ts';
 import { DIRS, fromCube, hexDist, inBoard, key, neighbors, toCube } from './hex.ts';
 import { wallAt } from './map.ts';
-import { quake, stompTargets } from './quake.ts';
+import { quakeBlows } from './quake.ts';
 import { softened } from './sparks.ts';
 import { FUOCO, SPELLS } from './spells.ts';
 import type { Hex, KnownSpell, Outcome, Pair, Plan, Side, SpellTarget, Step, Unit } from './types.ts';
@@ -249,22 +249,13 @@ export function plan(side: Side): Plan | null {
       Object.assign(u, was);
       const risk = danger(u, i.q, i.r) / u.hp;
       Object.assign(u, { q: i.q, r: i.r, moved: i.d });
-      const tremor = quake(u);
-      const stunned = tremor ? stompTargets(u, i.q, i.r).filter(e => !warded(e)) : [];
-      const stompGain = stunned.reduce((n, e) => n + hitGain(e, tremor, FOCUS[side]), 0);
-      const slain = new Set(stunned.filter(e => e.hp <= softened(e, tremor)));
+      const shaken = quakeBlows(u),
+        quakeGain = shaken.reduce((n, { foe, o }) => n + rate(u, foe, o, FOCUS[side]), 0);
       const roar = roarTargets(u)
         .filter(e => !warded(e) && !e.rooted)
         .reduce((n, e) => n + e.danno * (e.done ? 0.2 : 0.6), 0);
-      for (const e of targetsOf(u)) {
-        if (slain.has(e)) continue;
-        const hp = e.hp,
-          shaken = tremor && stunned.includes(e);
-        if (shaken) e.hp -= softened(e, tremor);
-        const o = outcome(u, e);
-        e.hp = hp;
-        keep({ u, dest: i, target: e, score: rate(u, e, o, FOCUS[side]) + stompGain - risk * 5 });
-      }
+      for (const e of targetsOf(u))
+        keep({ u, dest: i, target: e, score: rate(u, e, outcome(u, e), FOCUS[side]) - risk * 5 });
       const st = siteAt(i.q, i.r),
         gain = st ? (st.cura ? Math.min(st.cura, u.maxHp - u.hp) * 0.6 : C(u).range ? 6 : 0) : 0;
       keep({
@@ -274,9 +265,9 @@ export function plan(side: Side): Plan | null {
         score:
           gain +
           roar -
-          (stompGain || roar ? 0 : 20) +
+          (shaken.length || roar ? 0 : 20) +
           (d0 - steps(i.q, i.r)) * 3.5 +
-          stompGain -
+          quakeGain -
           risk * bold -
           i.d * 0.1
       });

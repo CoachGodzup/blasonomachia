@@ -55,7 +55,7 @@ export interface CreatureSpec {
   ruggito?: boolean;
   /** Cannot be moved by anyone. */
   fermo?: boolean;
-  /** Never strikes: at every move its damage lands on every enemy next to it. */
+  /** Never strikes: where its move ends, its damage and its push land on every enemy next to it. */
   terremoto?: boolean;
   fly?: boolean;
   /** Steps always left to run away after hitting. */
@@ -204,8 +204,8 @@ export interface Unit extends Hex {
   novice?: boolean;
   rooted?: boolean;
   rootedRound?: number;
-  /** Just pushed: the page makes it slide instead of hop. */
-  slid?: boolean;
+  /** Just pushed: the page makes it slide instead of hop, after this many ms. */
+  slid?: number;
 }
 
 export interface Zone {
@@ -275,12 +275,12 @@ export interface Plan {
   score: number;
 }
 
-export type FxKind = Exclude<Tincture, 'oro' | 'argento'> | 'cura' | 'scudo' | 'ko' | 'colpo' | 'ruggito';
+export type FxKind = Exclude<Tincture, 'oro' | 'argento'> | 'cura' | 'scudo' | 'ko' | 'colpo' | 'ruggito' | 'terremoto';
 export type FloatKind = 'heal' | 'dmg' | 'ward';
 /** What the page plugs into the rules: log, sounds and animations. */
 export interface Hooks {
   log(side: Side | 'sys', html: string, cls?: string): void;
-  float(u: Unit, text: string, kind: FloatKind): void;
+  float(u: Unit, text: string, kind: FloatKind, wait?: number): void;
   fx(at: Hex, kind: FxKind, wait?: number, quiet?: boolean): void;
   clash(att: Unit, def: Unit, far: boolean): void;
   step(u: Unit): void;

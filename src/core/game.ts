@@ -20,7 +20,8 @@ import {
 import { SITE, makeMap, wallAt } from './map.ts';
 import { hashSeed } from './random.ts';
 import { FUOCO, MANA_MAX, SPELLS } from './spells.ts';
-import { fellTree, quake, stomp, stompTargets } from './quake.ts';
+import { blankOutcome, fate } from './outcome.ts';
+import { fellTree, quakeBlows, stomp } from './quake.ts';
 import { kindle, softened, sparkOf, spend } from './sparks.ts';
 import { healthOf, stepsOf } from './tinctures.ts';
 import type {
@@ -81,7 +82,7 @@ export const canAct = (u: Unit | null): boolean => {
   if (!u || u.tower || u.hp <= 0 || u.done) return false;
   if ([...reachable(u).values()].some(x => x.d > 0)) return true;
   if (targetsOf(u).length) return true;
-  return !!quake(u) && !u.stomped && stompTargets(u, u.q, u.r).length > 0;
+  return quakeBlows(u).length > 0;
 };
 export const ready = (side: Side) => alive(side).filter(canAct);
 export const activeUnit = () => (S.active == null ? null : unitById(S.active));
@@ -266,14 +267,14 @@ export function hurt(u: Unit, n: number, wait = 0): void {
   const loss = Math.min(softened(u, n), u.hp);
   if (n > 0 && sparkOf(u).para) spend(u);
   u.hp -= loss;
-  on.float(u, `-${loss}`, 'dmg');
+  on.float(u, `-${loss}`, 'dmg', wait);
   on.fx(u, u.hp ? 'colpo' : 'ko', wait);
   then(u.side, fill(u.hp ? T.log.loses : T.log.dies, { who: label(u), loss, left: u.hp }));
 }
 
 /* ---------- Mosse ---------- */
 export function reachable(u: Unit): Map<string, Step> {
-  if (u.rooted) return new Map([[key(u.q, u.r), { q: u.q, r: u.r, d: 0 }]]);
+  if (u.rooted || u.stomped) return new Map([[key(u.q, u.r), { q: u.q, r: u.r, d: 0 }]]);
   const res = new Map([[key(u.q, u.r), { q: u.q, r: u.r, d: 0 }]]),
     seen = new Set(res.keys());
   let edge = [{ q: u.q, r: u.r }];
@@ -378,31 +379,8 @@ export function outcome(att: Unit, def: Unit): Outcome {
   const spark = sparkOf(att);
   const dmg =
     (far ? att.danno + post : closeHit(att) + att.lama + (A.assalto && ran ? A.assalto : 0)) + (spark.danno || 0);
-  const o: Outcome = {
-    dmg,
-    far,
-    land: null,
-    crash: null,
-    rock: false,
-    edge: false,
-    fall: false,
-    drown: false,
-    pit: false,
-    bump: URTO,
-    kill: false,
-    answer: false,
-    ret: 0,
-    heal: 0,
-    stun: false,
-    mute: false,
-    ward: false,
-    lost: 0,
-    near: [],
-    blast: 0,
-    burn: false,
-    root: false,
-    spark: !!spark.danno
-  };
+  const o = blankOutcome(dmg, far);
+  o.spark = !!spark.danno;
   if (warded(def)) {
     o.dmg = 0;
     o.ward = true;
@@ -421,8 +399,7 @@ export function outcome(att: Unit, def: Unit): Outcome {
       if (o.rock || o.crash) hp -= o.bump;
     }
   }
-  o.lost = o.drown || o.fall ? def.hp : Math.min(def.hp, def.hp - hp);
-  o.kill = o.drown || o.fall || hp <= 0;
+  Object.assign(o, fate(o, def, hp));
   const at = o.land || def,
     { scoppio = 0 } = Kc;
   o.near = scoppio ? alive(def.side).filter(e => e !== def && hexDist(e.q, e.r, def.q, def.r) === 1) : [];
@@ -473,32 +450,32 @@ export const roarTargets = (u: Unit) =>
     ? S.units.filter(e => e.side !== u.side && e.hp > 0 && !e.tower && !e.novice && hexDist(u.q, u.r, e.q, e.r) === 1)
     : [];
 /* Finché non ha colpito, una pedina può tornare da dov'era partita; dopo il terremoto no */
-export const canUndo = (u: Unit) => !u.attacked && !!u.moved && !u.stomped && !!u.from;
+export const canUndo = (u: Unit) => !u.attacked && !!u.moved && !!u.from;
 export function undo(u: Unit): boolean {
   if (!canUndo(u)) return false;
   Object.assign(u, u.from, { moved: 0 });
   return true;
 }
 
-/* Quel che succede a chi è stato spinto: sposta, annega, cade nel vuoto o urta */
-export function settle(def: Unit, o: Shove): void {
+/* Quel che succede a chi è stato spinto: sposta, annega, cade nel vuoto o urta. `wait`: quando parte la spinta, in ms */
+export function settle(def: Unit, o: Shove, wait = 230): void {
   if (o.land && !o.fall) {
     def.q = o.land.q;
     def.r = o.land.r;
-    def.slid = true;
+    def.slid = wait;
   }
   if (o.fall) {
     def.hp = 0;
-    on.fx(def, 'ko', 260);
+    on.fx(def, 'ko', wait + 30);
     then(def.side, fill(T.log.fallsOff, { who: label(def) }));
   } else if (o.drown) {
     def.hp = 0;
-    on.fx(def, o.pit ? 'nero' : o.lava ? 'rosso' : 'azzurro', 260);
+    on.fx(def, o.pit ? 'nero' : o.lava ? 'rosso' : 'azzurro', wait + 30);
     then(def.side, fill(T.log.sinks[o.pit ? 'chasm' : o.lava ? 'lava' : 'water'], { who: label(def) }));
   } else if (o.rock || o.crash) {
     then(def.side, fill(T.log.crash, { into: o.edge ? T.log.wall : o.rock ? T.log.rock : label(o.crash!) }));
-    hurt(def, o.bump, 320);
-    if (o.crash) hurt(o.crash, URTO, 320);
+    hurt(def, o.bump, wait + 90);
+    if (o.crash) hurt(o.crash, URTO, wait + 90);
   }
 }
 

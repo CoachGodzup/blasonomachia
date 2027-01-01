@@ -4,6 +4,15 @@ What went into each version, newest first. Up to 0.10.0 the game was in Italian 
 
 ## Unreleased
 
+### Changed
+
+- **Giant**: the Earthquake also pushes the enemies next to it 1 hex away, with the usual collisions and falls (not towers, nor other giants), and it ends the move, like a blow.
+- **Giant**: before it moves, the board shows the hexes that will shake, who is pushed and where; then the ground shakes when it lands. The computer's giant announces its earthquake too. Next to an enemy, a click on that enemy is enough to shake it without moving. On a touch screen the first touch shows, the second one does it.
+
+### Fixed
+
+- **Giant**: after a first step with an earthquake, a second step promised another one that never came. Felling a tree alone no longer uses up the earthquake.
+
 ## 0.10.1 — 2026-12-31
 
 ### Added

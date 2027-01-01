@@ -2,19 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as g from '../../src/core/rules.ts';
+import { bareBoard, field } from './field.mjs';
 
-const field = cre => ({ bg: 'oro', animal: null, nat: true, cre });
 /** One unit each, away from the towers, on a board with no obstacles. */
 function duel(mine, foe, { at = [5, 4], foeAt = [6, 4], spark = null, foeSpark = null } = {}) {
-  g.COMP.A = g.company('a', 'semplice', [field(mine)]);
-  g.COMP.B = g.company('b', 'semplice', [field(foe)]);
-  const S = g.newGame('classico');
-  for (const c of S.map.cells.values()) {
-    delete c.wall;
-    delete c.site;
-    c.rock = 0;
-  }
-  g.startRound(1);
+  const S = bareBoard(mine, foe);
   const u = g.alive('A')[0],
     e = g.alive('B')[0];
   S.units = S.units.filter(x => x.tower || x === u || x === e);
@@ -87,7 +79,7 @@ test('under the dome a spark is not wasted', () => {
 
 test('the giant spends its spark with the earthquake', () => {
   const { u, e } = duel('gigante', 'leone', { spark: 'verde' });
-  g.endMove(u);
+  g.stomp(u);
   assert.equal(e.hp, 30, '20 of the quake and 10 of the spark');
   assert.equal(e.rooted, true);
   assert.equal(u.spark, null);
@@ -114,9 +106,10 @@ test('after a spell a move cannot be taken back: the board has changed', () => {
 });
 
 test('the preview of the earthquake knows whom the spark will strike', () => {
-  const { e } = duel('gigante', 'leone');
-  assert.equal(g.quakeSparkTarget([e], 20), e);
-  assert.equal(g.quakeSparkTarget([e], 60), undefined);
+  const { u, e } = duel('gigante', 'leone', { spark: 'nero' });
+  assert.deepEqual([g.quakeBlows(u)[0].o.lost, g.quakeBlows(u)[0].o.spark], [30, true]);
+  e.hp = 20;
+  assert.equal(g.quakeBlows(u)[0].o.spark, false, 'whoever falls to the earthquake does not get it');
 });
 
 test('a push always goes one hex away from the attacker, along the edges of the board too', () => {
