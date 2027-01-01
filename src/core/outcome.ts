@@ -23,6 +23,7 @@ export const blankOutcome = (dmg: number, far: boolean): Outcome => ({
   lost: 0,
   near: [],
   blast: 0,
+  flung: [],
   burn: false,
   root: false,
   spark: false

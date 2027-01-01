@@ -10,9 +10,9 @@ import { LOOKS, OLD_CREATURES, drawingOf } from '../../src/shared/heraldry.ts';
 test('every creature can be hurt and can hurt, and shooters have a range', () => {
   for (const [id, c] of Object.entries(CREATURES)) {
     assert.ok(c.cuori > 0 && c.danno > 0 && c.vel >= 0, id);
-    if (c.ruolo === 'tiro') assert.ok(c.range > 1 && c.vicino > 0, id);
+    if (c.ruolo === 'tiro') assert.ok(c.range > 1 && (c.vicino > 0 || c.minima > 1), id);
   }
-  assert.equal(ROSTER.length, 11);
+  assert.equal(ROSTER.length, 12);
   assert.ok(!ROSTER.includes('torre'));
 });
 

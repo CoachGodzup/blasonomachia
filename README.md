@@ -81,7 +81,7 @@ assets/araldica/                 # temple, watchtower and fir of the maps, from 
 assets/menu/, assets/victory/    # title and mantle of the entrance, coat of arms of the winner
 assets/insegne/                  # badges of the chiefs, from coats of arms on Wikimedia Commons (tools/build-insegne.py)
 assets/sodacan/                  # Sodacan source SVGs + manifest (authors, licences)
-assets/tokens/                   # 126 PNG tokens (17 creatures + giantess × 6 tinctures + natural)
+assets/tokens/                   # 133 PNG tokens (18 creatures + giantess × 6 tinctures + natural)
 assets/tokens-hd/                # the same tokens at 512px, for the battle board
 assets/tokens-svg/               # the same figures as vectors, for the giant shield in the editor
 assets/kenney/                   # spell effects, rocks, terrain, frames and buttons (Kenney, CC0)

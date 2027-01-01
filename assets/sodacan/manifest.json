@@ -1330,6 +1330,82 @@
       }
     },
     {
+      "key": "bombarda",
+      "name": "Bombarda",
+      "file": "bombarda.svg",
+      "origin": "Meuble héraldique Canon.svg",
+      "url": "https://commons.wikimedia.org/wiki/File:Meuble_h%C3%A9raldique_Canon.svg",
+      "author": "Etxeko",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "note": "Sodacanizzato: l'originale è a sole linee. Sagome originali; il tratteggio della canna è sostituito da tre toni piatti, con ombre profonde, ombre portate della ruota e luci. Canna e ruota prendono la tinta; l'affusto Brunatre e i chiodi neri sono fissi in tutte le tinte. Canvas quadrato.",
+      "natural": {
+        "tints": {
+          "canna": {
+            "tincture": "eisenfarbe",
+            "uncommon": true
+          },
+          "ruota": {
+            "tincture": "tenne",
+            "uncommon": true
+          },
+          "affusto": {
+            "tincture": "brunatre",
+            "uncommon": true
+          }
+        },
+        "note": "Al naturale: canna di ferro Eisenfarbe, ruota Tenne, affusto Brunatre."
+      },
+      "parts": {
+        "canna": {
+          "chiaro": [
+            "#ee6c6c"
+          ],
+          "medio": [
+            "#e94545"
+          ],
+          "scuro": [
+            "#cd0707"
+          ],
+          "bordo": [
+            "#920000"
+          ]
+        },
+        "ruota": {
+          "chiaro": [
+            "#21cb6d"
+          ],
+          "medio": [
+            "#21ad5e"
+          ],
+          "scuro": [
+            "#218b4d"
+          ],
+          "bordo": [
+            "#2a4a16"
+          ]
+        },
+        "affusto": {
+          "chiaro": [
+            "#7b3c13"
+          ],
+          "medio": [
+            "#693310"
+          ],
+          "scuro": [
+            "#50270c"
+          ],
+          "bordo": [
+            "#311807"
+          ],
+          "tinta": {
+            "tincture": "brunatre",
+            "uncommon": true
+          }
+        }
+      }
+    },
+    {
       "key": "albero",
       "name": "Albero",
       "file": "albero.svg",

@@ -9,6 +9,7 @@ export * from './hex.ts';
 export * from './map.ts';
 export * from './quake.ts';
 export * from './random.ts';
+export * from './scatter.ts';
 export * from './sparks.ts';
 export * from './spells.ts';
 export * from './status.ts';

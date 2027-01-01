@@ -23,6 +23,7 @@ import { FUOCO, MANA_MAX, SPELLS } from './spells.ts';
 import { shieldFriends } from './aegis.ts';
 import { blankOutcome, fate } from './outcome.ts';
 import { fellTree, quakeBlows, stomp } from './quake.ts';
+import { aimsOf, fling, scatter } from './scatter.ts';
 import { kindle, softened, sparkOf, spend } from './sparks.ts';
 import { healthOf, stepsOf } from './tinctures.ts';
 import type {
@@ -82,7 +83,7 @@ export const towerOf = (side: Side) => S.units.find(u => u.tower && u.side === s
 export const canAct = (u: Unit | null): boolean => {
   if (!u || u.tower || u.hp <= 0 || u.done) return false;
   if ([...reachable(u).values()].some(x => x.d > 0)) return true;
-  if (targetsOf(u).length) return true;
+  if (targetsOf(u).length || aimsOf(u).length) return true;
   return quakeBlows(u).length > 0;
 };
 export const ready = (side: Side) => alive(side).filter(canAct);
@@ -298,16 +299,15 @@ export function reachable(u: Unit): Map<string, Step> {
   }
   return res;
 }
+export const inReach = (u: Unit, d: number) => d >= (C(u).minima || 1) && d <= (C(u).range || 1);
+/** No rock between two hexes: `hexLine` goes on past the second one, and what is behind does not count. */
+export const inSight = (q: number, r: number, a: number, b: number) =>
+  !hexLine(q, r, a, b)
+    .slice(1, hexDist(q, r, a, b))
+    .some(([x, y]) => isRock(x, y));
 export function canHit(u: Unit, e: Unit, q = u.q, r = u.r): boolean {
   if (e.novice) return false; // al riparo fino al round dopo: le reclute, e le torri al primo round
-  const d = hexDist(q, r, e.q, e.r);
-  if (d <= 1) return d === 1;
-  return (
-    d <= (C(u).range || 1) &&
-    !hexLine(q, r, e.q, e.r)
-      .slice(1, d)
-      .some(([a, b]) => isRock(a, b))
-  );
+  return inReach(u, hexDist(q, r, e.q, e.r)) && inSight(q, r, e.q, e.r);
 }
 export const targetsOf = (u: Unit) =>
   u.attacked || C(u).terremoto ? [] : S.units.filter(e => e.side !== u.side && e.hp > 0 && canHit(u, e));
@@ -411,11 +411,12 @@ export function outcome(att: Unit, def: Unit): Outcome {
     { scoppio = 0 } = Kc;
   o.near = scoppio ? alive(def.side).filter(e => e !== def && hexDist(e.q, e.r, def.q, def.r) === 1) : [];
   o.blast = scoppio;
+  o.flung = scatter(att, def, e => (o.near.includes(e) ? o.blast : 0) + (o.crash === e ? URTO : 0));
   o.burn = !!spark.brucia && !o.kill;
   o.root = !!spark.radica && !o.kill && !def.tower;
   o.spark ||= o.burn || o.root;
   o.stun = !!A.pietrifica && !o.kill && !def.tower && !def.awake && !isStone(def);
-  o.mute = !!A.distrae && !o.kill && !def.tower && !def.answered && !isStone(def);
+  o.mute = !!A.distrae && inReach(def, 1) && !o.kill && !def.tower && !def.answered && !isStone(def);
   o.answer =
     !o.kill &&
     !far &&
@@ -425,6 +426,7 @@ export function outcome(att: Unit, def: Unit): Outcome {
     !A.distrae &&
     !def.answered &&
     !C(def).terremoto &&
+    inReach(def, 1) &&
     hexDist(att.q, att.r, at.q, at.r) === 1;
   if (o.answer) o.ret = softened(att, closeHit(def));
   const left = att.hp - o.ret;
@@ -501,6 +503,7 @@ export function attack(att: Unit, def: Unit): Outcome {
     then(att.side, T.log.burst);
     for (const e of o.near) if (e.hp > 0) hurt(e, o.blast, 320);
   }
+  fling(att, o.flung);
   if (o.mute) def.answered = true;
   if (fugge) att.moved = Math.min(att.moved, att.vel - fugge);
   if (o.answer) {

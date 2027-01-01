@@ -14,7 +14,8 @@ export type BeastId =
   | 'viverna'
   | 'arciere'
   | 'centauro'
-  | 'fuciliere';
+  | 'fuciliere'
+  | 'bombarda';
 export type CreatureId = BeastId | 'torre';
 export type ChiefId = 'spada' | 'aquila' | 'croce' | 'cannone' | 'api' | 'arco' | 'spinta' | 'luna' | 'giglio';
 
@@ -46,6 +47,8 @@ export interface CreatureSpec {
   /** Damage of a shooter against an adjacent enemy. */
   vicino?: number;
   range?: number;
+  /** Closest distance it can shoot at: nearer than this it neither strikes nor answers. */
+  minima?: number;
   /** Hexes the target is pushed by; with `rincorsa` only after two steps. */
   spinge?: number;
   rincorsa?: boolean;
@@ -66,6 +69,8 @@ export interface CreatureSpec {
   /** At the end of its move, damage taken away from the next blow on each friend next to it. */
   protegge?: number;
   pietrifica?: boolean;
+  /** Aims at any hex, and throws back by this many hexes whoever is around it, friends too, without hurting them. */
+  sparpaglia?: number;
   ricarica?: boolean;
 }
 
@@ -249,6 +254,12 @@ export interface Shove {
   /** Damage of the collision. */
   bump: number;
 }
+/** Somebody thrown back by a blow on someone else. */
+export interface Flung {
+  foe: Unit;
+  /** `lost` is what the throw alone takes away. */
+  o: Shove & { lost: number; kill: boolean };
+}
 /** Everything an attack does, worked out without doing it. */
 export interface Outcome extends Shove {
   dmg: number;
@@ -265,6 +276,8 @@ export interface Outcome extends Shove {
   lost: number;
   near: Unit[];
   blast: number;
+  /** Thrown back by the shot, around the target. */
+  flung: Flung[];
   /** What the attacker's spark does, and whether it is spent. */
   burn: boolean;
   root: boolean;
@@ -275,6 +288,8 @@ export interface Plan {
   u: Unit;
   dest: Step;
   target: Unit | null;
+  /** An empty hex to shoot at, instead of a target. */
+  aim?: Hex;
   /** A spell to cast before anything else: then the side plans again. */
   spell?: { bg: Tincture; forza: number; tgt: SpellTarget } | null;
   score: number;
@@ -287,7 +302,7 @@ export interface Hooks {
   log(side: Side | 'sys', html: string, cls?: string): void;
   float(u: Unit, text: string, kind: FloatKind, wait?: number): void;
   fx(at: Hex, kind: FxKind, wait?: number, quiet?: boolean): void;
-  clash(att: Unit, def: Unit, far: boolean): void;
+  clash(att: Unit, def: Unit | Hex, far: boolean): void;
   step(u: Unit): void;
   banner(text: string, bg: Tincture): void;
 }

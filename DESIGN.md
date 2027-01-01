@@ -58,7 +58,7 @@ The band at the top of the shield, optional and only one per house. It always co
 | Hospitaller (*ospedaliere*) | at the start of the round every wounded unit recovers 20 health |
 | Cannon (*cannone*) | whoever attacks also deals 10 damage to the enemies next to the target |
 | Bees (*api*) | a recruit every 2 rounds instead of 3, with 10 more health |
-| Bow (*arco*) | +10 damage to archers, centaurs and fusiliers |
+| Bow (*arco*) | +10 damage to archers, centaurs, fusiliers and bombards |
 | Fleur-de-lis (*giglio*) | +1 mana per round |
 | Ram (*spinta*) | whoever strikes up close pushes 1 hex further, giants included (never the tower); a collision with the edge wall costs 20 |
 | Moon (*luna*) | whoever attacks recovers half of the damage dealt, after the answer if there is one |
@@ -87,6 +87,7 @@ Every unit always strikes at full strength, even when wounded. Health and damage
 | **Archer** (*arciere*) | Shooter | 30 | 30 | 2 | 4 | Shoots without an answer. Up close it deals 10 damage. |
 | **Centaur** (*centauro*) | Shooter | 50 | 20 | 5 | 3 | Shoots without an answer, and runs. |
 | **Fusilier** (*fuciliere*) | Shooter | 40 | 40 | 2 | 3 | After every attack it skips a round to reload. Up close it deals 10 damage. |
+| **Bombard** (*bombarda*) | Shooter | 30 | 20 | 1 | 3-5 | Blast: it aims at any hex in range without a friend on it, if the shot hurts or moves somebody. The enemy there takes the damage; everybody next to that hex, friends included, is pushed 1 hex away, unhurt unless they collide or fall (not towers nor giants). Closer than 3 hexes it neither shoots nor answers. |
 
 - **Health follows one scale**, from the giant (80) to the eagle (20): whoever has to walk up to the enemy is sturdier, whoever flies or shoots pays for it in health.
 - Every creature has a different job, chosen by the author of the game: the numbers can be adjusted, the job cannot. There are no bonuses between roles.
@@ -175,6 +176,7 @@ The bestiary assets are **Sodacan-style** SVGs from Wikimedia Commons, chosen fr
 | Archer | [Meuble héraldique Archer.svg](https://commons.wikimedia.org/wiki/File:Meuble_héraldique_Archer.svg), the figure in the [arms of Morsleben](https://commons.wikimedia.org/wiki/File:Wappen_Morsleben.png) | not stated on Commons | CC0 1.0 |
 | Tower | [Palacio torreado01.svg](https://commons.wikimedia.org/wiki/File:Palacio_torreado01.svg) | Xavigivax | CC BY-SA 4.0 |
 | Fusilier | [Coat of arms of Hetmanate.svg](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Hetmanate.svg) | Wowthatsmeow (with elements by Sodacan, MihalyVG, Felipe Fidelis Tobias) | CC BY-SA 4.0 |
+| Bombard | [Meuble héraldique Canon.svg](https://commons.wikimedia.org/wiki/File:Meuble_h%C3%A9raldique_Canon.svg) | Etxeko | CC BY-SA 4.0 |
 | Footman | [Coat of Arms of Posen.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Posen.svg) | Glasshouse (with elements by Sodacan and Heralder) | CC BY-SA 3.0 |
 | Knight | [Emblem of the Royal Cavalry Armory of Seville.svg](https://commons.wikimedia.org/wiki/File:Emblem_of_the_Royal_Cavalry_Armory_of_Seville.svg) | Heralder (horse and rider by Sodacan) | CC BY-SA 4.0 |
 | Giant | [Coat of Arms of Posen.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Posen.svg) and [Wildman Supporter (Heraldry).svg](https://commons.wikimedia.org/wiki/File:Wildman_Supporter_(Heraldry).svg) (club) | Glasshouse; club by Sodacan | CC BY-SA 3.0 |
@@ -185,7 +187,7 @@ The bestiary assets are **Sodacan-style** SVGs from Wikimedia Commons, chosen fr
 
 **Effects and sounds**: sprites from the [Kenney Particle Pack](https://kenney.nl/assets/particle-pack) (CC0) in `assets/kenney/vfx/` (spell animations and icons); sounds in `assets/audio/`. They are rebuilt with `tools/build-fx.py`; sources in `CREDITS.md`.
 
-**Palette and recolouring**: every tincture uses 3 *Inside* shades (light, medium, dark) + 1 *Outline* colour for the outer edges ([Sodacan color palette.svg](https://commons.wikimedia.org/wiki/File:Sodacan_color_palette.svg)); details and the *natural* version use the [uncommon palette](https://commons.wikimedia.org/wiki/File:Sodacan_uncommon_color_palette.svg): lion with Sodacan's original colours (tawny body and brown mane; in the tinctures the mane follows the body, one tone darker), eagle Brunatre with Buff beak and legs and Gules tongue, griffin with a Tenne body and the colours of the American eagle (Argent head, Brunatre wings, Or beak and legs, Sable claws, Gules tongue, natural eyes), boar Brunatre with Sable bristles and hooves, wolf Brunatre, wyvern Orange (a fantastic creature, for contrast) with Buff horns and belly plates, Sable spines and claws, Gules tongue and Argent teeth, serpent Celestial Azure, centaur with Sable hooves, horse with Argent/Sable eyes and Sable hooves; easter egg giantess with Tenne leaves and a covering of leaves on the breast. The tool `tools/sodacan.py` and the agent `.opencode/agents/sodacan.md` do the recolouring; `tools/build-bestiary-tokens.py` generates the **126 PNG tokens at 96×96** (`assets/tokens/`, `assets/tokens.json`) and the 512×512 copies (`assets/tokens-hd/`).
+**Palette and recolouring**: every tincture uses 3 *Inside* shades (light, medium, dark) + 1 *Outline* colour for the outer edges ([Sodacan color palette.svg](https://commons.wikimedia.org/wiki/File:Sodacan_color_palette.svg)); details and the *natural* version use the [uncommon palette](https://commons.wikimedia.org/wiki/File:Sodacan_uncommon_color_palette.svg): lion with Sodacan's original colours (tawny body and brown mane; in the tinctures the mane follows the body, one tone darker), eagle Brunatre with Buff beak and legs and Gules tongue, griffin with a Tenne body and the colours of the American eagle (Argent head, Brunatre wings, Or beak and legs, Sable claws, Gules tongue, natural eyes), boar Brunatre with Sable bristles and hooves, wolf Brunatre, wyvern Orange (a fantastic creature, for contrast) with Buff horns and belly plates, Sable spines and claws, Gules tongue and Argent teeth, serpent Celestial Azure, centaur with Sable hooves, horse with Argent/Sable eyes and Sable hooves; easter egg giantess with Tenne leaves and a covering of leaves on the breast. The tool `tools/sodacan.py` and the agent `.opencode/agents/sodacan.md` do the recolouring; `tools/build-bestiary-tokens.py` generates the **133 PNG tokens at 96×96** (`assets/tokens/`, `assets/tokens.json`) and the 512×512 copies (`assets/tokens-hd/`).
 
 **Bear and mounted knight** (not used yet): if they are needed, start from [Coat of arms of Princess Marie of Denmark.svg](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Princess_Marie_of_Denmark.svg) by Sodacan, CC BY-SA 3.0. Once used, it must be added to `CREDITS.md` too.
 

@@ -15,7 +15,8 @@ const ROSTER = [
   'viverna',
   'arciere',
   'centauro',
-  'fuciliere'
+  'fuciliere',
+  'bombarda'
 ];
 
 async function editor(size) {
@@ -83,7 +84,7 @@ test('il popup divide le creature per ruolo, e la magia cresce con lo scudo che 
         r => r.querySelector('h3').textContent + r.querySelectorAll('.tile').length
       )
     ),
-    ['Terra4', 'Volo4', 'Tiro3']
+    ['Terra4', 'Volo4', 'Tiro4']
   );
   await p.click(opt('t:rosso'));
   await p.click(opt('b:oro'));

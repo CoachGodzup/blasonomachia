@@ -44,6 +44,10 @@
       "name": "Fusilier",
       "ability": "Shoots, then reloads for a round. Does 10 damage up close."
     },
+    "bombarda": {
+      "name": "Bombard",
+      "ability": "Blast: shoots any hex from 3 to 5 away. Hurts an enemy there, and pushes everyone around 1 hex away, friends too. Any closer, it neither shoots nor strikes back."
+    },
     "torre": {
       "name": "Tower",
       "ability": "Lose it and you are defeated. At the start of a round it shoots the nearest enemy and gives 10 health back to the friends next to it."
@@ -271,7 +275,11 @@
     "bothFell": "The two houses fell together.",
     "unitsGone": "The units of team {team} have been eliminated.",
     "towerFell": "The tower of team {team} has fallen.",
-    "shields": "{who} <b>shields</b> the friends next to it."
+    "shields": "{who} <b>shields</b> the friends next to it.",
+    "scatters": {
+      "one": "The blast pushes {who} away.",
+      "other": "The blast pushes {n} units away."
+    }
   },
   "editor": {
     "title": "Blasonomachia: your shield",
@@ -471,7 +479,17 @@
     "roar": {
       "one": "roar: {who} cannot move",
       "other": "roar: {n} enemies cannot move"
-    }
+    },
+    "scatters": {
+      "one": "pushes {who} away",
+      "other": "pushes {n} units away"
+    },
+    "blastAt": {
+      "one": "Shoot here: pushes {who} away",
+      "other": "Shoot here: pushes {n} units away"
+    },
+    "moveOrAim": "Move {unit}, or shoot at a marked hex",
+    "aimAnywhere": "Shoot at a marked hex, or press <b>End move</b>"
   },
   "page": {
     "menuTitle": "Blasonomachia: your coat of arms is your army",

@@ -97,6 +97,15 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
     range: 3,
     ricarica: true
   },
+  bombarda: {
+    ruolo: 'tiro',
+    cuori: 30,
+    danno: 20,
+    vel: 1,
+    minima: 3,
+    range: 5,
+    sparpaglia: 1
+  },
   torre: {
     ruolo: 'torre',
     cuori: 90,

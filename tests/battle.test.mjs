@@ -709,6 +709,24 @@ test('leone: dopo essersi mosso, il suggerimento dice chi resterà immobile dopo
   await done(p);
 });
 
+test('bombarda: si mira a un esagono vuoto, si vede chi viene spinto, e il colpo chiude la mossa', async () => {
+  const p = await battle({ stemma: shield(['bombarda']), stemma2: shield(['leone']) });
+  const foe = await p.eval(() => window.blasonomachia.rules.alive('B')[0].id);
+  await p.put(1, 1, 4);
+  await p.put(foe, 5, 4);
+  await p.tap(1, 4);
+  await p.hover(hex(8, 8));
+  assert.match(await p.text('#hintbar'), /Muovi Bombarda.*o tira a un esagono segnato/);
+  await p.hover(hex(4, 4));
+  assert.match(await p.text('#hintbar'), /Tira qui: spinge via Leone/);
+  assert.equal(await p.eval(() => document.querySelectorAll('.prevlayer [marker-end]').length), 1);
+  await p.click(hex(4, 4));
+  const { q, hp, maxHp } = await p.unit(foe);
+  assert.deepEqual([q, hp], [6, maxHp]);
+  assert.equal((await p.unit(1)).done, true);
+  await done(p);
+});
+
 test('un cerchio per pedina: pulsa chi muove, gira chi si può scegliere, gli altri stanno fermi', async () => {
   const p = await battle({ stemma: shield(['leone']), stemma2: shield(['cavallo']) });
   const rings = () =>

@@ -4,6 +4,10 @@ What went into each version, newest first. Up to 0.10.0 the game was in Italian 
 
 ## Unreleased
 
+### Added
+
+- **Bombard**: a new shooter, fragile and slow (1 step). It aims at any hex from 3 to 5 away, empty ones too: it hurts the enemy there and pushes away everybody around, friends included. Seeds of random shields now give different shields.
+
 ### Changed
 
 - **Creatures**: one scale of health, from the giant (80) to the eagle (20). Whoever walks is sturdier, whoever flies or shoots is more fragile. Health, damage and steps change for almost everyone.

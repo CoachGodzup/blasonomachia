@@ -28,6 +28,8 @@ export interface Aim {
   foe?: Unit;
   o?: Outcome;
   step?: Step;
+  /** An empty hex a bombard aims at. */
+  aim?: Hex;
 }
 export interface Interface {
   hover: Pair | null;

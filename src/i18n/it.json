@@ -46,6 +46,11 @@
       "name": "Fuciliere",
       "ability": "Tira, poi ricarica per un round. Da vicino fa 10 danni."
     },
+    "bombarda": {
+      "name": "Bombarda",
+      "fem": true,
+      "ability": "Scoppio: tira a un esagono qualsiasi, da 3 a 5 di distanza. Ferisce il nemico che c'è e spinge via di 1 tutti quelli attorno, anche gli amici. Più vicino non tira e non risponde."
+    },
     "torre": {
       "name": "Torre",
       "fem": true,
@@ -274,7 +279,11 @@
     "bothFell": "Le due casate sono cadute insieme.",
     "unitsGone": "Le pedine della squadra {team} sono state eliminate.",
     "towerFell": "La torre della squadra {team} è caduta.",
-    "shields": "{who} <b>protegge</b> gli amici accanto."
+    "shields": "{who} <b>protegge</b> gli amici accanto.",
+    "scatters": {
+      "one": "Lo scoppio spinge via {who}.",
+      "other": "Lo scoppio spinge via {n} pedine."
+    }
   },
   "editor": {
     "title": "Blasonomachia: il tuo scudo",
@@ -474,7 +483,17 @@
     "roar": {
       "one": "ruggito: {who} resta immobile",
       "other": "ruggito: {n} nemici restano immobili"
-    }
+    },
+    "scatters": {
+      "one": "spinge via {who}",
+      "other": "spinge via {n} pedine"
+    },
+    "blastAt": {
+      "one": "Tira qui: spinge via {who}",
+      "other": "Tira qui: spinge via {n} pedine"
+    },
+    "moveOrAim": "Muovi {unit}, o tira a un esagono segnato",
+    "aimAnywhere": "Tira a un esagono segnato, o premi <b>Fine mossa</b>"
   },
   "page": {
     "menuTitle": "Blasonomachia: il tuo stemma è il tuo esercito",

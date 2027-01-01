@@ -22,7 +22,7 @@ import {
   unitStatus,
   type UnitStatus
 } from '../core/rules.ts';
-import type { CreatureId, Point, Side, SpellSpec, Unit } from '../core/types.ts';
+import type { CreatureId, Hex, Point, Side, SpellSpec, Unit } from '../core/types.ts';
 import { tokenHdUrl, tokenUrl, vfxUrl, type Drawing } from '../shared/assets.ts';
 import { $, paint } from '../shared/dom.ts';
 import { drawingOf } from '../shared/heraldry.ts';
@@ -47,6 +47,7 @@ const BASE_FACE_RIGHT: Record<string, boolean> = {
   centauro: true,
   arciere: false,
   fuciliere: true,
+  bombarda: false,
   torre: true,
   fante: false,
   cavaliere: true,
@@ -125,7 +126,7 @@ const at = (u: Unit) => {
   const c = hexCenter(u.q, u.r);
   return `transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})"`;
 };
-const SIZE: Partial<Record<CreatureId, number>> = { gigante: 1.5, torre: 1.75 };
+const SIZE: Partial<Record<CreatureId, number>> = { gigante: 1.5, torre: 1.75, bombarda: 1.25 };
 /* Il gigante copre le tre righe dietro di lui: se lì c'è qualcuno diventa semitrasparente */
 const hides = (u: Unit) =>
   u.cre === 'gigante' &&
@@ -218,7 +219,7 @@ function trackMove(u: Unit): void {
     380
   );
 }
-export function animateClash(att: Unit, def: Unit, far: boolean): void {
+export function animateClash(att: Unit, def: Unit | Hex, far: boolean): void {
   const a = hexCenter(att.q, att.r),
     d = hexCenter(def.q, def.r),
     dx = d.x - a.x,
@@ -235,6 +236,7 @@ export function animateClash(att: Unit, def: Unit, far: boolean): void {
     (far ? [0, -0.05, 0] : [0, -0.15, 0.5, 0]).map(k => ({ transform: shift(dx * k, dy * k) })),
     360
   );
+  if (!('id' in def)) return; // un esagono vuoto
   startAnim(
     def,
     [0, 0, 0.16, -0.08, 0].map(k => ({ transform: shift(dx * k, dy * k) })),
@@ -288,6 +290,7 @@ function boardCtx(): BoardContext {
   if (!act) return ctx;
   ctx.reach = reachable(act);
   for (const e of [...targetsOf(act), ...G.quakeBlows(act).map(b => b.foe)]) ctx.atk.add(key(e.q, e.r));
+  for (const a of G.aimsOf(act)) ctx.pick.add(key(a.q, a.r));
   return ctx;
 }
 /* Cupole, fuochi e voragini che restano sulla plancia */

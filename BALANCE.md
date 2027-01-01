@@ -10,21 +10,22 @@ This holds for the AI, not for people: the AI makes little use of defences, so t
 
 ## Creatures
 
-Measured on 2 January 2027, with the new scale of health. "In a squad" is the creature on half of a shield parted in two; "all alike" is the creature on the plain shield.
+Measured on 2 January 2027, with the new scale of health and the Bombard, 300 games per entry. "In a squad" is the creature on half of a shield parted in two; "all alike" is the creature on the plain shield.
 
 | Creature | In a squad | All alike |
 |---|---:|---:|
-| Lion | 57.3 | 54.8 |
-| Boar | 56.3 | 58.5 |
-| Horse | 57 | 53.8 |
-| Giant | 55.8 | 56.3 |
-| Eagle | 29 | 16 |
-| Griffin | 47 | 48.8 |
-| Angel | 51.3 | 43.8 |
-| Wyvern | 44.3 | 25.9 |
-| Archer | 49 | 49 |
-| Centaur | 56.8 | 49.5 |
-| Fusilier | 40.3 | 18.8 |
+| Lion | 52.3 | 49.7 |
+| Boar | 56.3 | 55.3 |
+| Horse | 54.7 | 56.3 |
+| Giant | 56.7 | 57 |
+| Eagle | 34.3 | 18.3 |
+| Griffin | 46.7 | 50.7 |
+| Angel | 51 | 42.7 |
+| Wyvern | 45.3 | 29.2 |
+| Archer | 52 | 48.7 |
+| Centaur | 51.3 | 54 |
+| Fusilier | 41 | 18.3 |
+| Bombard | 54.7 | 49 |
 
 Forms, colours, chiefs and spells below were measured **before** the new scale and have to be measured again.
 
@@ -83,25 +84,25 @@ Measured on 31 December 2026, 300 games each, with spells that no longer take th
 
 ## How games go
 
-From the run on the creatures (4400 games, 2 January 2027):
+From the run on the creatures (3600 games, 2 January 2027):
 
 | | |
 |---|---:|
-| Average rounds | 4.7 |
-| Attacks per game | 19 |
-| Spells per game | 8.4 |
-| Ended by bringing down the tower | 27.4% |
-| Ended by eliminating the units | 72.1% |
-| Ended when the rounds ran out | 0.5% |
-| Won by whoever moves first | 62% |
+| Average rounds | 4.9 |
+| Attacks per game | 17.9 |
+| Spells per game | 8.6 |
+| Ended by bringing down the tower | 23.9% |
+| Ended by eliminating the units | 74.9% |
+| Ended when the rounds ran out | 1.2% |
+| Won by whoever moves first | 63.9% |
 
 ## What is still off target
 
-- **Eagle** (29, 16 all alike): it is meant to be the most fragile, and the computer plays hit and run badly. Eight eagles sent straight at the tower bring it down within round 2 in about one game out of ten (200 games with a prototype), so the dive does not decide games by itself.
-- **All alike**: Fusilier (18.8), Wyvern (25.9) and Angel (43.8) need other creatures around them. It is the price of a support job.
-- **Whoever moves first** wins 62%: too much.
+- **Eagle** (34.3, 18.3 all alike): it is meant to be the most fragile, and the computer plays hit and run badly. Eight eagles sent straight at the tower bring it down within round 2 in about one game out of ten (200 games with a prototype), so the dive does not decide games by itself.
+- **All alike**: Fusilier (18.3), Wyvern (29.2) and Angel (42.7) need other creatures around them. It is the price of a support job.
+- **Whoever moves first** wins 63.9%: too much.
 - **Chiefs**: the Moon is the weakest on average (34); Cannon (39.8) and Bees (40.3) are borderline.
 - **Colours, creature by creature** (60 games each, so only a hint, measured before spells were separated from the units): the Eagle gains from every colour (60 to 83) and the Archer from Or (85); the Lion (17 to 45) and the Griffin (23 to 50) lose with almost all of them. Blows go in tens, so a quarter of the health is worth a whole blow to some and nothing to others.
 - **Towers**: with 120 health, those that decide the game go from 30.2% to 11.8% with the sparks and the spells separated from the units (1200 games between random shields). Lowering the health brings them back: 16.4% at 100, **20.9% at 90, the value in use** (2000 games), 24.4% at 80, 38.5% at 60 (1000 games each). The goal is a third. Whoever moves first wins 58.2%.
 - **Defensive spells** at strength 3 are low (Dome 25.3, Dew 33.3): in part because the AI uses them badly.
-- The **tower** decides 27.4% of the games, under the third we want.
+- The **tower** decides 23.9% of the games, under the third we want.

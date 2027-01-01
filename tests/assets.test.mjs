@@ -20,13 +20,13 @@ const sources = () =>
       .map(f => 'src/' + f)
   ].map(read);
 
-test('126 token in entrambe le risoluzioni', () => {
+test('133 token in entrambe le risoluzioni', () => {
   const names = JSON.parse(read('assets/sodacan/manifest.json'))
     .creatures.flatMap(c =>
       ['nat', 'oro', 'argento', 'rosso', 'azzurro', 'nero', 'verde'].map(k => `${c.key}-${k}.png`)
     )
     .sort();
-  assert.equal(names.length, 126);
+  assert.equal(names.length, 133);
   for (const dir of ['tokens', 'tokens-hd'])
     assert.deepEqual(
       readdirSync(at('assets/' + dir))
@@ -134,6 +134,7 @@ test('ricoloro: il bordo e le sfumature originali non restano nelle creature con
       'angelo',
       'aquila',
       'arciere',
+      'bombarda',
       'cavaliere',
       'cavallo',
       'centauro',

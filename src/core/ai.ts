@@ -30,7 +30,8 @@ import { wallAt } from './map.ts';
 import { quakeBlows } from './quake.ts';
 import { softened } from './sparks.ts';
 import { FUOCO, SPELLS } from './spells.ts';
-import type { Hex, KnownSpell, Outcome, Pair, Plan, Side, SpellTarget, Step, Unit } from './types.ts';
+import { aimsOf, scatter } from './scatter.ts';
+import type { Flung, Hex, KnownSpell, Outcome, Pair, Plan, Side, SpellTarget, Step, Unit } from './types.ts';
 
 /* I pesi in questo file sono nella scala di salute e danni: 10 punti = un colpo leggero. */
 interface SpellChoice {
@@ -57,13 +58,28 @@ function stepsTo(goals: Hex[], fly = false) {
 }
 function danger(u: Unit, q: number, r: number): number {
   const foes = alive(sideOf(u.side)).filter(e => !e.reload && !e.stunned),
-    hit = foes.filter(e => hexDist(q, r, e.q, e.r) <= e.vel + (C(e).range || 1)); // chi è in un tempio, per l'IA, rischia un po' meno
+    hit = foes.filter(e => {
+      const d = hexDist(q, r, e.q, e.r);
+      return d <= e.vel + (C(e).range || 1) && d + e.vel >= (C(e).minima || 1);
+    }); // chi è in un tempio, per l'IA, rischia un po' meno
   const wet =
     hit.some(e => capoOf(e.side).spinta || (C(e).spinge && !C(u).fermo)) &&
     neighbors(q, r).some(([a, b]) =>
       !inBoard(a, b) ? S.map.edge === 'vuoto' : !C(u).fly && wallAt(S.map, a, b) === 'acqua'
     );
   return hit.reduce((n, e) => n + e.danno * (e.done ? 0.5 : 1), 0) + (wet ? 30 : 0);
+}
+/** What a bombard gains by throwing these back: friends hurt by it count against. */
+function flingGain(u: Unit, flung: Flung[]): number {
+  const sign = (e: Unit) => (e.side === u.side ? -1.2 : 1);
+  return flung.reduce(
+    (n, { foe, o }) =>
+      n +
+      sign(foe) * (o.lost + (o.kill ? worth(foe) : 0)) +
+      (o.land && !o.kill && foe.side !== u.side ? 2 : 0) +
+      (o.crash ? sign(o.crash) * hitGain(o.crash, URTO, 1) : 0),
+    0
+  );
 }
 function rate(u: Unit, e: Unit, o: Outcome, w: number): number {
   let s =
@@ -74,6 +90,7 @@ function rate(u: Unit, e: Unit, o: Outcome, w: number): number {
     (o.stun ? e.danno * (e.done ? 0.8 : 1.2) : 0);
   if (o.crash) s += (o.crash.side === u.side ? -1.2 : 1) * hitGain(o.crash, URTO, 1);
   for (const v of o.near) s += hitGain(v, o.blast, 1);
+  s += flingGain(u, o.flung);
   if (o.mute) s += 5 * Math.min(2, alive(u.side).filter(a => !a.done).length - 1) * Math.min(1, closeHit(e) / 20);
   if (o.land && !o.kill) {
     const t = towerOf(u.side);
@@ -264,6 +281,8 @@ export function plan(side: Side): Plan | null {
           covered = o.ret < u.hp ? cover : 0;
         keep({ u, dest: i, target: e, score: rate(u, e, o, FOCUS[side]) + pinned + covered - risk * 5 });
       }
+      for (const aim of aimsOf(u))
+        keep({ u, dest: i, target: null, aim, score: flingGain(u, scatter(u, aim)) - risk * 5 });
       const st = siteAt(i.q, i.r),
         gain = st ? (st.cura ? Math.min(st.cura, u.maxHp - u.hp) * 0.6 : C(u).range ? 6 : 0) : 0;
       keep({
