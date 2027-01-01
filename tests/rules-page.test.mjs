@@ -53,11 +53,11 @@ test('in due: scelta della pedina, anteprima della spinta e colpo', async () => 
   await p.settle();
   assert.match(
     await p.eval(() => document.getElementById('hintbar').textContent),
-    /perde 20 di salute, urta la roccia, risponde: −20/
+    /perde 30 di salute, urta la roccia, risponde: −30/
   );
   await shot(p, 'spinta');
   await p.click(hex(4, 3));
-  assert.equal((await unit(p, 9)).hp, 20);
+  assert.equal((await unit(p, 9)).hp, 30);
   assert.deepEqual(await unit(p, 1), { q: 3, r: 3, hp: 40, done: true });
   assert.match(await p.eval(() => document.querySelector('.turno').textContent), /2/);
   await new Promise(r => setTimeout(r, 400));
@@ -104,7 +104,7 @@ test("gigante: l'anteprima dello spostamento mostra il terremoto", async () => {
   await new Promise(r => setTimeout(r, 620));
   await shot(p, 'terremoto');
   const foe = await unit(p, 9);
-  assert.deepEqual([foe.q, foe.hp], [5, 20]);
+  assert.deepEqual([foe.q, foe.hp], [5, 40]);
   assert.equal((await unit(p, 1)).done, true, 'il terremoto chiude la mossa');
   assert.deepEqual(p.errors, []);
   await p.close();
@@ -118,12 +118,12 @@ test('gigante fermo accanto a un nemico: un clic sul nemico lo scuote; col dito 
       hex(q, r)
     );
   await touch(4, 4);
-  assert.equal((await unit(p, 9)).hp, 40, 'il primo tocco fa solo vedere');
+  assert.equal((await unit(p, 9)).hp, 60, 'il primo tocco fa solo vedere');
   assert.match(await p.eval(() => document.getElementById('hintbar').textContent), /−20.*Tocca di nuovo/);
   await new Promise(r => setTimeout(r, 700));
   await touch(4, 4);
   const foe = await unit(p, 9);
-  assert.deepEqual([foe.q, foe.hp], [5, 20]);
+  assert.deepEqual([foe.q, foe.hp], [5, 40]);
   assert.deepEqual(p.errors, []);
   await p.close();
 });
@@ -148,7 +148,7 @@ test('quando una pedina non ha più azioni, la mossa si chiude subito', async ()
   await new Promise(r => setTimeout(r, 450));
   await tap(p, 2, 4);
   await p.click(hex(6, 4)); // quattro passi, nessun bersaglio, nessuna magia da lanciare
-  assert.deepEqual(await unit(p, 1), { q: 6, r: 4, hp: 40, done: true });
+  assert.deepEqual(await unit(p, 1), { q: 6, r: 4, hp: 60, done: true });
   assert.equal(await p.eval(() => window.blasonomachia.rules.activeUnit()), null);
   await p.waitFor(() => document.querySelector('.turno')?.textContent === 'Squadra 2');
   assert.deepEqual(p.errors, []);

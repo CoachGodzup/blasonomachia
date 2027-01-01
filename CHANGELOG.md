@@ -6,6 +6,11 @@ What went into each version, newest first. Up to 0.10.0 the game was in Italian 
 
 ### Changed
 
+- **Creatures**: one scale of health, from the giant (80) to the eagle (20). Whoever walks is sturdier, whoever flies or shoots is more fragile. Health, damage and steps change for almost everyone.
+- **Lion**: roars after a blow too, if it has moved; 30 damage, without Assault.
+- **Horse**: the Charge also gives +10 damage.
+- **Angel**: instead of healing, it shields the friends next to it: 10 damage less from the next blow. A golden shield on the board shows who is covered.
+- **Eagle**: 20 damage, and the Dive: +10 to towers.
 - **Giant**: the Earthquake also pushes the enemies next to it 1 hex away, with the usual collisions and falls (not towers, nor other giants), and it ends the move, like a blow.
 - **Giant**: before it moves, the board shows the hexes that will shake, who is pushed and where; then the ground shakes when it lands. The computer's giant announces its earthquake too. Next to an enemy, a click on that enemy is enough to shake it without moving. On a touch screen the first touch shows, the second one does it.
 

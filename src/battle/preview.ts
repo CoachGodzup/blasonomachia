@@ -61,9 +61,13 @@ function hitSvg(att: Unit, def: Unit, o: Outcome, list: Losses): string {
     if (o.land && !o.drown && !o.fall)
       out += `<g transform="translate(${e.x.toFixed(1)} ${e.y.toFixed(1)})" opacity=".55">${tokenUse(def)}</g>`;
     out += `<path d="M${d.x.toFixed(1)} ${d.y.toFixed(1)} L${e.x.toFixed(1)} ${e.y.toFixed(1)}" stroke="#2a2118" stroke-width="13" stroke-linecap="round"/><path d="M${d.x.toFixed(1)} ${d.y.toFixed(1)} L${e.x.toFixed(1)} ${e.y.toFixed(1)}" stroke="#ffd23e" stroke-width="7" marker-end="url(#punta)"/>`;
-    if (o.crash) lose(list, o.crash, G.softened(o.crash, G.URTO));
   }
-  for (const e of o.near) lose(list, e, G.softened(e, o.blast));
+  // urto e scoppio possono cadere sulla stessa pedina: scudo e scintilla d'oro ne parano uno solo
+  const around: Losses = new Map(),
+    add = (u: Unit, n: number) => around.set(u, (around.get(u) || 0) + n);
+  if (o.crash) add(o.crash, G.URTO);
+  for (const e of o.near) add(e, o.blast);
+  for (const [u, n] of around) lose(list, u, G.softened(u, n));
   lose(list, def, o.kill ? def.hp : o.lost);
   if (o.ret) lose(list, att, o.ret);
   return out;
@@ -193,7 +197,7 @@ function hintMatters(): boolean {
   if (ui.spell || ui.note || ui.confirm) return true;
   if (mine() && siteNote()) return true; // tempio o torre di guardia: che cosa danno
   if (ui.show?.step) return true; // il gigante del computer sta per scuotere la terra
-  const { o } = ui.show || aim();
+  const { act: striker, foe, o } = ui.show || aim();
   if (!o && !(mine() && activeUnit())) return false; // di chi è il turno lo dicono già i cerchi e lo stemma acceso
   if (duo || S.round === 1) return true;
   if (o)
@@ -207,7 +211,8 @@ function hintMatters(): boolean {
       o.mute ||
       o.heal ||
       o.burn ||
-      o.root
+      o.root ||
+      (striker && foe && G.roarAfter(striker, foe, o).length)
     );
   const act = activeUnit();
   if (!act || !mine()) return false;
@@ -265,6 +270,8 @@ function hintText(): string {
     if (o.root) bits.push(T.battle.roots);
     if (o.stun) bits.push(T.battle.petrifies);
     if (o.mute) bits.push(T.battle.silences);
+    const pinned = G.roarAfter(a.act, foe, o);
+    if (pinned.length) bits.push(plural(T.battle.roar, pinned.length, { who: only(pinned) }));
     if (o.ret) bits.push(fill(T.battle.answers, { damage: o.ret }));
     if (o.heal) bits.push(fill(T.battle.recovers, { amount: o.heal }));
     return `${ui.show ? `${fill(T.battle.attacker, { unit: nameOf(a.act) })} ` : ''}${nameOf(foe)}: ${bits.join(', ')}${ui.confirm ? T.battle.tapAgain : ''}`;
@@ -346,6 +353,7 @@ function unitInfo(u: Unit): Info {
     title: nameOf(u),
     lines: [
       state && `<b>${state}.</b>`,
+      u.aegis ? `<b>${fill(T.battle.shielded, { n: u.aegis })}.</b>` : '',
       fill(T.battle.maxHealth, { n: u.maxHp }),
       ...abilities(T.creatures[u.cre].ability),
       CREATURES[u.cre].fly ? T.battle.flies : '',

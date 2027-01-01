@@ -7,30 +7,30 @@ export const MINIMO = 10;
 export const CREATURES: Record<CreatureId, CreatureSpec> = {
   leone: {
     ruolo: 'terra',
-    cuori: 40,
-    danno: 20,
+    cuori: 60,
+    danno: 30,
     vel: 4,
-    assalto: 10,
     ruggito: true
   },
   cinghiale: {
     ruolo: 'terra',
-    cuori: 60,
-    danno: 10,
-    vel: 5,
+    cuori: 70,
+    danno: 20,
+    vel: 4,
     spinge: 1
   },
   cavallo: {
     ruolo: 'terra',
     cuori: 50,
     danno: 20,
-    vel: 4,
+    vel: 5,
+    assalto: 10,
     spinge: 1,
     rincorsa: true
   },
   gigante: {
     ruolo: 'terra',
-    cuori: 60,
+    cuori: 80,
     danno: 20,
     vel: 2,
     spinge: 1,
@@ -40,15 +40,16 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
   aquila: {
     ruolo: 'volo',
     cuori: 20,
-    danno: 10,
+    danno: 20,
     vel: 6,
     fly: true,
     fugge: 3,
-    distrae: true
+    distrae: true,
+    picchiata: 10
   },
   grifone: {
     ruolo: 'volo',
-    cuori: 40,
+    cuori: 50,
     danno: 20,
     vel: 5,
     fly: true,
@@ -56,17 +57,17 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
   },
   angelo: {
     ruolo: 'volo',
-    cuori: 70,
-    danno: 10,
+    cuori: 60,
+    danno: 20,
     vel: 4,
     fly: true,
-    cura: 10
+    protegge: 10
   },
   viverna: {
     ruolo: 'volo',
     cuori: 40,
-    danno: 10,
-    vel: 6,
+    danno: 20,
+    vel: 5,
     range: 2,
     fly: true,
     pietrifica: true
@@ -81,8 +82,8 @@ export const CREATURES: Record<CreatureId, CreatureSpec> = {
   },
   centauro: {
     ruolo: 'tiro',
-    cuori: 60,
-    danno: 10,
+    cuori: 50,
+    danno: 20,
     vicino: 10,
     vel: 5,
     range: 3

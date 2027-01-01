@@ -9,10 +9,10 @@ export const sparkOf = (u: Unit): SparkEffect => (u.spark ? SPARKS[u.spark] : SP
 export const spend = (u: Unit): void => {
   u.spark = null;
 };
-/** Damage left once the spark of the struck unit has taken its part. Certain death (`Infinity`) is all the health it has:
-    the spark of Or holds that back too. */
+/** Damage left once the spark of the struck unit and the angel's shield have taken their part. Certain death (`Infinity`)
+    is all the health it has: the spark of Or holds that back too, the shield does not. */
 export const softened = (u: Unit, damage: number): number =>
-  Math.max(0, (damage === Infinity ? u.hp : damage) - (sparkOf(u).para || 0));
+  Math.max(0, (damage === Infinity ? u.hp : damage - (u.aegis || 0)) - (sparkOf(u).para || 0));
 
 const burnUnder = (att: Unit, def: Unit): void => {
   S.zones.push({ kind: 'rogo', side: att.side, cells: [[def.q, def.r]], until: S.round + sparkOf(att).brucia! });

@@ -51,7 +51,7 @@ export interface CreatureSpec {
   rincorsa?: boolean;
   /** Extra damage after two steps. */
   assalto?: number;
-  /** After moving without striking, the adjacent enemies cannot move at their next move. */
+  /** Where it ends a move in which it has walked, the adjacent enemies cannot move at their next move. */
   ruggito?: boolean;
   /** Cannot be moved by anyone. */
   fermo?: boolean;
@@ -61,7 +61,10 @@ export interface CreatureSpec {
   /** Steps always left to run away after hitting. */
   fugge?: number;
   distrae?: boolean;
-  cura?: number;
+  /** Extra damage to the towers. */
+  picchiata?: number;
+  /** At the end of its move, damage taken away from the next blow on each friend next to it. */
+  protegge?: number;
   pietrifica?: boolean;
   ricarica?: boolean;
 }
@@ -206,6 +209,8 @@ export interface Unit extends Hex {
   rootedRound?: number;
   /** Just pushed: the page makes it slide instead of hop, after this many ms. */
   slid?: number;
+  /** Damage the angel's shield takes away from the next blow. */
+  aegis?: number;
 }
 
 export interface Zone {

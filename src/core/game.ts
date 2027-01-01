@@ -20,6 +20,7 @@ import {
 import { SITE, makeMap, wallAt } from './map.ts';
 import { hashSeed } from './random.ts';
 import { FUOCO, MANA_MAX, SPELLS } from './spells.ts';
+import { shieldFriends } from './aegis.ts';
 import { blankOutcome, fate } from './outcome.ts';
 import { fellTree, quakeBlows, stomp } from './quake.ts';
 import { kindle, softened, sparkOf, spend } from './sparks.ts';
@@ -265,7 +266,10 @@ export function hurt(u: Unit, n: number, wait = 0): void {
     return;
   }
   const loss = Math.min(softened(u, n), u.hp);
-  if (n > 0 && sparkOf(u).para) spend(u);
+  if (n > 0) {
+    if (sparkOf(u).para) spend(u);
+    u.aegis = 0;
+  }
   u.hp -= loss;
   on.float(u, `-${loss}`, 'dmg', wait);
   on.fx(u, u.hp ? 'colpo' : 'ko', wait);
@@ -378,7 +382,10 @@ export function outcome(att: Unit, def: Unit): Outcome {
   const post = (far && siteAt(att.q, att.r)?.mira) || 0;
   const spark = sparkOf(att);
   const dmg =
-    (far ? att.danno + post : closeHit(att) + att.lama + (A.assalto && ran ? A.assalto : 0)) + (spark.danno || 0);
+    (far
+      ? att.danno + post
+      : closeHit(att) + att.lama + (A.assalto && ran ? A.assalto : 0) + ((def.tower && A.picchiata) || 0)) +
+    (spark.danno || 0);
   const o = blankOutcome(dmg, far);
   o.spark = !!spark.danno;
   if (warded(def)) {
@@ -444,11 +451,14 @@ export function root(e: Unit): void {
   e.rootedRound = S.round + (e.done ? 1 : 0);
   then(e.side, fill(T.log.rooted, { who: label(e) }));
 }
-/* Chi viene intimorito dal ruggito, se la pedina chiude qui la mossa: deve essersi mossa e non aver colpito */
+/* Chi viene intimorito dal ruggito, se la pedina chiude qui la mossa: deve essersi mossa */
 export const roarTargets = (u: Unit) =>
-  C(u).ruggito && u.moved && !u.attacked
+  C(u).ruggito && u.moved
     ? S.units.filter(e => e.side !== u.side && e.hp > 0 && !e.tower && !e.novice && hexDist(u.q, u.r, e.q, e.r) === 1)
     : [];
+/** Whoever the roar will pin if the unit ends its move after the blow `o` on `def`. */
+export const roarAfter = (att: Unit, def: Unit, o: Outcome): Unit[] =>
+  o.ret >= att.hp ? [] : roarTargets(att).filter(e => !warded(e) && !(e === def && (o.kill || o.land)));
 /* Finché non ha colpito, una pedina può tornare da dov'era partita; dopo il terremoto no */
 export const canUndo = (u: Unit) => !u.attacked && !!u.moved && !!u.from;
 export function undo(u: Unit): boolean {
@@ -662,13 +672,7 @@ export function endMove(u: Unit): void {
     on.fx(u, 'ruggito');
     cowed.forEach(root);
   }
-  const { cura } = C(u);
-  if (cura && u.hp > 0) {
-    const a = alive(u.side)
-      .filter(o => o !== u && o.hp < o.maxHp && hexDist(o.q, o.r, u.q, u.r) === 1)
-      .sort((x, y) => y.maxHp - y.hp - (x.maxHp - x.hp) || x.id - y.id)[0];
-    if (a) heal(a, cura, label(u));
-  }
+  shieldFriends(u);
   if (u.hp > 0 && !u.tower && burning(u)) {
     on.log(u.side, fill(T.log.burns, { who: label(u) }));
     hurt(u, FUOCO, 100);

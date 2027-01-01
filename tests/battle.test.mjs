@@ -635,7 +635,7 @@ test('aquila: dopo il colpo può ancora allontanarsi, poi la mossa passa', async
   await p.put(foe, 4, 4);
   await p.tap(3, 4);
   await p.hover(hex(4, 4));
-  assert.match(await p.text('#hintbar'), /^Squadra 1Gigante.*perde 10 di salute, non risponde più/);
+  assert.match(await p.text('#hintbar'), /^Squadra 1Gigante.*perde 20 di salute, non risponde più/);
   await p.click(hex(4, 4));
   assert.equal(await p.eval(() => window.blasonomachia.rules.activeUnit()?.id), 1, "tocca ancora all'aquila");
   await p.hover(hex(0, 0));
@@ -657,13 +657,55 @@ test('prima di colpire: la barra di chi perde salute lampeggia, con il danno acc
       card: document.querySelector('#cardB .stats em').textContent
     }));
   await p.hover(hex(4, 4));
-  assert.deepEqual(await preview(), { texts: ['60', '−20', '40', '−10'], blinking: 2, fatal: 0, card: '→40' });
+  assert.deepEqual(await preview(), { texts: ['70', '−30', '60', '−20'], blinking: 2, fatal: 0, card: '→40' });
   await p.eval(id => (window.blasonomachia.rules.unitById(id).hp = 10), foe);
   await p.hover(hex(0, 0));
   await p.hover(hex(4, 4));
   assert.deepEqual(await preview(), { texts: ['☠', '−10'], blinking: 1, fatal: 1, card: '→0' });
   await p.hover(hex(0, 0));
   assert.equal(await p.eval(() => document.querySelectorAll('.prevlayer .change').length), 0);
+  await done(p);
+});
+
+test("lo scudo dell'angelo si vede sulla plancia e para un danno solo, anche tra urto e scoppio", async () => {
+  const p = await battle({
+    stemma: { ...shield(['cinghiale', 'cinghiale']), capo: 'cannone' },
+    stemma2: shield(['angelo', 'leone'])
+  });
+  const [angel, , , , target, covered] = await p.eval(() => window.blasonomachia.rules.alive('B').map(u => u.id));
+  await p.put(1, 2, 4);
+  await p.put(target, 3, 4);
+  await p.put(covered, 4, 4);
+  await p.put(angel, 5, 4);
+  await p.eval(id => {
+    const G = window.blasonomachia.rules;
+    G.shieldFriends(G.unitById(id));
+  }, angel);
+  await p.tap(2, 4);
+  assert.equal(await p.eval(() => document.querySelectorAll('.aegis').length), 1);
+  await p.hover(hex(3, 4));
+  const losses = await p.eval(() =>
+    [...document.querySelectorAll('.prevlayer text')].map(t => t.textContent).filter(t => t.startsWith('−'))
+  );
+  assert.ok(losses.includes('−10'), `urto e scoppio fanno 20, lo scudo ne toglie 10: ${losses}`);
+  const was = await p.unit(covered);
+  await p.click(hex(3, 4));
+  assert.equal((await p.unit(covered)).hp, was.hp - 10);
+  assert.equal(await p.eval(() => document.querySelectorAll('.aegis').length), 0);
+  await done(p);
+});
+
+test('leone: dopo essersi mosso, il suggerimento dice chi resterà immobile dopo il colpo', async () => {
+  const p = await battle({ stemma: shield(['leone']), stemma2: shield(['cinghiale']) });
+  const foe = await p.eval(() => window.blasonomachia.rules.alive('B')[0].id);
+  await p.put(1, 2, 4);
+  await p.put(foe, 4, 4);
+  await p.tap(2, 4);
+  await p.click(hex(3, 4));
+  await p.hover(hex(4, 4));
+  assert.match(await p.text('#hintbar'), /ruggito: Cinghiale.* resta immobile/);
+  await p.click(hex(4, 4));
+  assert.equal(await p.eval(id => window.blasonomachia.rules.unitById(id).rooted, foe), true);
   await done(p);
 });
 
@@ -701,7 +743,7 @@ test('la «i» apre un dettaglio alla volta, e non lancia la magia', async () =>
   const open = () => p.eval(() => [...document.querySelectorAll('.details')].map(d => d.textContent));
   assert.deepEqual(await open(), []);
   await p.click('#cardA [data-info]');
-  assert.match((await open()).join('|'), /^Salute massima 40.*Assalto: .*Ruggito: [^|]*$/);
+  assert.match((await open()).join('|'), /^Salute massima 60.*Ruggito: [^|]*$/);
   await p.click('[data-info="rosso"]');
   assert.match((await open()).join('|'), /^10 danni su 1 esagono[^|]*$/);
   assert.equal(await p.eval(() => document.querySelector('.spell.armed')), null);

@@ -1,4 +1,5 @@
 /* The whole rules engine, with no graphics: the page, the tests and the balance tool all use this. */
+export * from './aegis.ts';
 export * from './ai.ts';
 export * from './chiefs.ts';
 export * from './company.ts';

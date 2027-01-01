@@ -76,18 +76,19 @@ Every unit always strikes at full strength, even when wounded. Health and damage
 
 | Creature | Role | Health | Damage | Steps | Range | Ability |
 |---|---|---:|---:|---:|---:|---|
-| **Lion** (*leone*) | Ground | 40 | 20 | 4 | – | Assault: +10 damage if it takes at least 2 steps first. Roar: if it moves and does not attack, the adjacent enemies cannot move at their next move (the tower is not affected). |
-| **Boar** (*cinghiale*) | Ground | 60 | 10 | 5 | – | Push: moves whoever it hits by 1. |
-| **Horse** (*cavallo*) | Ground | 50 | 20 | 4 | – | Charge: if it takes at least 2 steps first, it pushes by 1. |
-| **Giant** (*gigante*) | Ground | 60 | 20 | 2 | – | Never strikes and never answers; only the Ram chief can move it. Earthquake: where its move ends it hits all the enemies next to it, pushes them by 1 and uproots the trees there. |
-| **Eagle** (*aquila*) | Flying | 20 | 10 | 6 | – | Hit and run: whoever is hit answers nobody for the rest of the round; after the blow it has at least 3 steps to get away. |
-| **Griffin** (*grifone*) | Flying | 40 | 20 | 5 | – | Claws: pushes whoever it hits by 1. |
-| **Angel** (*angelo*) | Flying | 70 | 10 | 4 | – | Blessing: at the end of its move it gives back 10 health to the most wounded neighbour. |
-| **Wyvern** (*viverna*) | Flying | 40 | 10 | 6 | 2 | Stone gaze: whoever is hit turns to stone, does not answer and loses the next move, never two in a row. |
+| **Lion** (*leone*) | Ground | 60 | 30 | 4 | – | Roar: if it has moved, the enemies next to it at the end of its move cannot move at their next move, even after a blow (the tower is not affected). |
+| **Boar** (*cinghiale*) | Ground | 70 | 20 | 4 | – | Push: moves whoever it hits by 1. |
+| **Horse** (*cavallo*) | Ground | 50 | 20 | 5 | – | Charge: if it takes at least 2 steps first, +10 damage and it pushes by 1. |
+| **Giant** (*gigante*) | Ground | 80 | 20 | 2 | – | Never strikes and never answers; only the Ram chief can move it. Earthquake: where its move ends it hits all the enemies next to it, pushes them by 1 and uproots the trees there. |
+| **Eagle** (*aquila*) | Flying | 20 | 20 | 6 | – | Hit and run: whoever is hit answers nobody for the rest of the round; after the blow it has at least 3 steps to get away. Dive: +10 damage to towers. |
+| **Griffin** (*grifone*) | Flying | 50 | 20 | 5 | – | Claws: pushes whoever it hits by 1. |
+| **Angel** (*angelo*) | Flying | 60 | 20 | 4 | – | Shield: at the end of its move every friend next to it is shielded, and takes 10 damage less from the next blow. Never itself; two shields do not add up; the Abyss at strength 3 goes through. |
+| **Wyvern** (*viverna*) | Flying | 40 | 20 | 5 | 2 | Stone gaze: whoever is hit turns to stone, does not answer and loses the next move, never two in a row. |
 | **Archer** (*arciere*) | Shooter | 30 | 30 | 2 | 4 | Shoots without an answer. Up close it deals 10 damage. |
-| **Centaur** (*centauro*) | Shooter | 60 | 10 | 5 | 3 | Shoots without an answer, and runs. |
+| **Centaur** (*centauro*) | Shooter | 50 | 20 | 5 | 3 | Shoots without an answer, and runs. |
 | **Fusilier** (*fuciliere*) | Shooter | 40 | 40 | 2 | 3 | After every attack it skips a round to reload. Up close it deals 10 damage. |
 
+- **Health follows one scale**, from the giant (80) to the eagle (20): whoever has to walk up to the enemy is sturdier, whoever flies or shoots pays for it in health.
 - Every creature has a different job, chosen by the author of the game: the numbers can be adjusted, the job cannot. There are no bonuses between roles.
 - **Drawings outside the game**: footman and knight are ready to become alternative looks for boar and horse. Wolf, serpent and tree are set aside. Shields saved with the earlier creatures still open.
 

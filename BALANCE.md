@@ -10,21 +10,23 @@ This holds for the AI, not for people: the AI makes little use of defences, so t
 
 ## Creatures
 
-"In a squad" is the creature on half of a shield parted in two; "three alike" is the creature on the plain shield.
+Measured on 2 January 2027, with the new scale of health. "In a squad" is the creature on half of a shield parted in two; "all alike" is the creature on the plain shield.
 
-| Creature | In a squad | Three alike |
+| Creature | In a squad | All alike |
 |---|---:|---:|
-| Lion | 48.3 | 43.5 |
-| Boar | 56.8 | 50.8 |
-| Horse | 45.8 | 39.3 |
-| Giant | 62.1 | 75.3 |
-| Eagle | 54.3 | 64.8 |
-| Griffin | 33.8 | 28 |
-| Angel | 50 | 35.3 |
-| Wyvern | 50.4 | 38 |
-| Archer | 37.8 | 39.8 |
-| Centaur | 54.8 | 42 |
-| Fusilier | 32.4 | 28.5 |
+| Lion | 57.3 | 54.8 |
+| Boar | 56.3 | 58.5 |
+| Horse | 57 | 53.8 |
+| Giant | 55.8 | 56.3 |
+| Eagle | 29 | 16 |
+| Griffin | 47 | 48.8 |
+| Angel | 51.3 | 43.8 |
+| Wyvern | 44.3 | 25.9 |
+| Archer | 49 | 49 |
+| Centaur | 56.8 | 49.5 |
+| Fusilier | 40.3 | 18.8 |
+
+Forms, colours, chiefs and spells below were measured **before** the new scale and have to be measured again.
 
 ## Forms
 
@@ -81,24 +83,25 @@ Measured on 31 December 2026, 300 games each, with spells that no longer take th
 
 ## How games go
 
-From the run on the creatures (4400 games):
+From the run on the creatures (4400 games, 2 January 2027):
 
 | | |
 |---|---:|
-| Average rounds | 5.7 |
-| Attacks per game | 27.6 |
-| Spells per game | 5.1 |
-| Ended by bringing down the tower | 32.2% |
-| Ended by eliminating the units | 66.3% |
-| Ended when the rounds ran out | 1.5% |
-| Won by whoever moves first | 56.7% |
+| Average rounds | 4.7 |
+| Attacks per game | 19 |
+| Spells per game | 8.4 |
+| Ended by bringing down the tower | 27.4% |
+| Ended by eliminating the units | 72.1% |
+| Ended when the rounds ran out | 0.5% |
+| Won by whoever moves first | 62% |
 
 ## What is still off target
 
-- **Giant** still very strong (62.1 in a squad, 75.3 with three, 85 with three and the eagle chief; measured on 28 December 2026, with 40 health and no more exceptions for colours and Abyss). Three giants against a whole shield of one colour: 76 against the Living Wood, 80 against the Abyss, from 72 to 85 against the others. Played by the computer, those two spells are not enough to stop them. This is fine: some combinations are meant to be stronger than others. With the push of the Earthquake (1 January 2027, 60 health, 400 games each) the giant goes from 62.3 to **69** in a squad and from 66.5 to **74.5** with three; at 50 health it would be 58.5 and 59.8.
-- **Griffin** (33.8), **Fusilier** (32.4) and **Archer** (37.8) are weak. On the plain shield the Eagle rises to 64.8.
+- **Eagle** (29, 16 all alike): it is meant to be the most fragile, and the computer plays hit and run badly. Eight eagles sent straight at the tower bring it down within round 2 in about one game out of ten (200 games with a prototype), so the dive does not decide games by itself.
+- **All alike**: Fusilier (18.8), Wyvern (25.9) and Angel (43.8) need other creatures around them. It is the price of a support job.
+- **Whoever moves first** wins 62%: too much.
 - **Chiefs**: the Moon is the weakest on average (34); Cannon (39.8) and Bees (40.3) are borderline.
 - **Colours, creature by creature** (60 games each, so only a hint, measured before spells were separated from the units): the Eagle gains from every colour (60 to 83) and the Archer from Or (85); the Lion (17 to 45) and the Griffin (23 to 50) lose with almost all of them. Blows go in tens, so a quarter of the health is worth a whole blow to some and nothing to others.
 - **Towers**: with 120 health, those that decide the game go from 30.2% to 11.8% with the sparks and the spells separated from the units (1200 games between random shields). Lowering the health brings them back: 16.4% at 100, **20.9% at 90, the value in use** (2000 games), 24.4% at 80, 38.5% at 60 (1000 games each). The goal is a third. Whoever moves first wins 58.2%.
 - **Defensive spells** at strength 3 are low (Dome 25.3, Dew 33.3): in part because the AI uses them badly.
-- The **tower** decides 32.2% of the games, just under the third we want; games that run out of rounds are 1.5%, above 1%.
+- The **tower** decides 27.4% of the games, under the third we want.

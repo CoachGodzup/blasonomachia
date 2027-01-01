@@ -1,5 +1,5 @@
 /* ---------- La plancia: esagoni, pedine, barre, animazioni e strati SVG ---------- */
-import { T } from '../i18n/index.ts';
+import { T, fill } from '../i18n/index.ts';
 import * as G from '../core/rules.ts';
 import {
   COLS,
@@ -26,6 +26,7 @@ import type { CreatureId, Point, Side, SpellSpec, Unit } from '../core/types.ts'
 import { tokenHdUrl, tokenUrl, vfxUrl, type Drawing } from '../shared/assets.ts';
 import { $, paint } from '../shared/dom.ts';
 import { drawingOf } from '../shared/heraldry.ts';
+import { iconPaths } from '../shared/icons.ts';
 import { armsSvg } from './arms.ts';
 import { fitBoard } from './camera.ts';
 import { calm, fxSvg } from './effects.ts';
@@ -171,7 +172,10 @@ const BADGE: Partial<Record<UnitStatus, Badge>> = {
   reload: [T.battle.reload.mark, '#e3d3b4', T.battle.reload.title],
   trapped: [T.battle.trapped.mark, '#c9a86a', T.battle.trapped.title]
 };
-/* Barra sotto la pedina, disco per la torre, e il segno di chi perde la mossa */
+/* Lo scudo dell'angelo, finché non para un colpo */
+const aegisSvg = (x: number, n: number) =>
+  `<g class="aegis" transform="translate(${x} -24)"><title>${fill(T.battle.shielded, { n })}</title><circle r="10" fill="#ffe08a" stroke="#2a2118" stroke-width="1.800"/><g transform="scale(.24)" fill="#2a2118">${iconPaths('scudo')}</g></g>`;
+/* Barra sotto la pedina, disco per la torre, il segno di chi perde la mossa e quello di chi è protetto */
 function unitUiSvg(u: Unit): string {
   const disc = (x: number, y: number, r: number, fill: string, ink: string, text: string | number, title: string) =>
     `<g transform="translate(${x} ${y})"><title>${title}</title><circle r="${r}" fill="${fill}" stroke="#2a2118" stroke-width="1.800"/><text y="${r * 0.38}" text-anchor="middle" font-size="${r * 1.15}" font-weight="700" fill="${ink}">${text}</text></g>`;
@@ -179,7 +183,7 @@ function unitUiSvg(u: Unit): string {
   const x = u.side === 'A' ? 26 : -26,
     status = unitStatus(u),
     st = status && BADGE[status];
-  return `<g class="unit" ${at(u)}><g data-u="${u.id}">${row}${st ? disc(x, -24, 10, st[1], '#2a2118', st[0], st[2]) : ''}</g></g>`;
+  return `<g class="unit" ${at(u)}><g data-u="${u.id}">${row}${st ? disc(x, -24, 10, st[1], '#2a2118', st[0], st[2]) : ''}${u.aegis ? aegisSvg(-x, u.aegis) : ''}</g></g>`;
 }
 
 const anims = new Map<number, { frames: Keyframe[]; dur: number; t0: number }>(),

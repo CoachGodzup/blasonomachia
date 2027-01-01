@@ -2,7 +2,7 @@
   "creatures": {
     "leone": {
       "name": "Lion",
-      "ability": "Assault: +10 damage after walking at least 2 steps. Roar: if it moves and does not attack, the enemies next to it cannot move on their turn."
+      "ability": "Roar: if it has moved, the enemies next to it cannot move on their turn, even after a blow."
     },
     "cinghiale": {
       "name": "Boar",
@@ -10,7 +10,7 @@
     },
     "cavallo": {
       "name": "Horse",
-      "ability": "Charge: pushes by 1 after walking at least 2 steps."
+      "ability": "Charge: +10 damage and pushes by 1 after walking at least 2 steps."
     },
     "gigante": {
       "name": "Giant",
@@ -18,7 +18,7 @@
     },
     "aquila": {
       "name": "Eagle",
-      "ability": "Hit and run: the enemy hit cannot strike back for the round, and the eagle can flee 3 steps."
+      "ability": "Hit and run: the enemy hit cannot strike back for the round, and the eagle can flee 3 steps. Dive: +10 damage to towers."
     },
     "grifone": {
       "name": "Griffin",
@@ -26,7 +26,7 @@
     },
     "angelo": {
       "name": "Angel",
-      "ability": "Blessing: after moving, gives 10 health back to the most wounded neighbour."
+      "ability": "Shield: after its move, every friend next to it takes 10 damage less from the next blow."
     },
     "viverna": {
       "name": "Wyvern",
@@ -270,7 +270,8 @@
     "lastRoundEven": "After {rounds} rounds the two houses are even.",
     "bothFell": "The two houses fell together.",
     "unitsGone": "The units of team {team} have been eliminated.",
-    "towerFell": "The tower of team {team} has fallen."
+    "towerFell": "The tower of team {team} has fallen.",
+    "shields": "{who} <b>shields</b> the friends next to it."
   },
   "editor": {
     "title": "Blasonomachia: your shield",
@@ -465,7 +466,12 @@
     "rooted": "Cannot move: may only attack",
     "maxHealth": "Maximum health {n}.",
     "strengthOf": "Strength of {spell}",
-    "manaCost": "{n} mana"
+    "manaCost": "{n} mana",
+    "shielded": "Shielded: {n} damage less from the next blow",
+    "roar": {
+      "one": "roar: {who} cannot move",
+      "other": "roar: {n} enemies cannot move"
+    }
   },
   "page": {
     "menuTitle": "Blasonomachia: your coat of arms is your army",
