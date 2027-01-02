@@ -114,6 +114,10 @@ In `assets/insegne/`, extracted with `tools/build-insegne.py` and converted to P
 
 The Maltese cross and the silver moon of the moon chief (`luna.png`) are drawn for the game; the idea of the three discs comes from the [Berlier de Vauplane arms](https://commons.wikimedia.org/wiki/File:Blason_famille_fr_Berlier_de_Vauplane.svg) by Jpgibert (CC BY 4.0); the eagle is the one in the bestiary.
 
+## Bombard's shot — Wikimedia Commons
+
+`assets/effetti/granata.svg` from [Meuble héraldique Grenade enflammée.svg](https://commons.wikimedia.org/wiki/File:Meuble_h%C3%A9raldique_Grenade_enflamm%C3%A9e.svg) by **Heralder** and **Jean-Paul Gibert** (Jpgibert), licence [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Changes: original outlines, recoloured in Sodacan style, with orange and red inside the flame, shadow and light on the ball. Modified version under the same licence.
+
 ## Frames, buttons and icons — Kenney
 
 From five packs by **Kenney** ([kenney.nl](https://kenney.nl)), all **CC0 1.0**, downloaded from OpenGameArt. The files are in `assets/kenney/ui/` with the original licences; `tools/build-ui.py` rebuilds them.

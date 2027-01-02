@@ -79,6 +79,25 @@ test('chi è spinto in acqua ci arriva e poi svanisce, non sparisce prima dello 
   await p.close();
 });
 
+test('chi prende la bomba in pieno perde salute ma resta fermo', async () => {
+  const p = await readyToShoot();
+  await p.settle(); // il leone finisce di arrivare dove l'abbiamo messo
+  const moved = await p.eval(async () => {
+    const G = window.blasonomachia.rules,
+      foe = G.alive('B')[0];
+    document.querySelector('.hex[data-q="5"][data-r="4"]').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const t0 = performance.now(),
+      shifts = new Set();
+    while (performance.now() - t0 < 1000) {
+      shifts.add(getComputedStyle(document.querySelector(`.artlayer [data-u="${foe.id}"]`)).transform);
+      await new Promise(r => requestAnimationFrame(r));
+    }
+    return { shifts: [...shifts], lost: foe.maxHp - foe.hp };
+  });
+  assert.deepEqual(moved, { shifts: ['none'], lost: 20 });
+  await p.close();
+});
+
 test('la bombarda scelta segna gli esagoni che raggiunge, e solo quelli', async () => {
   const p = await readyToShoot();
   const wrong = await p.eval(() => {

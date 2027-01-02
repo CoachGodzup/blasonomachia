@@ -629,6 +629,18 @@ svg.can-move .hex:hover .lit {
     animation-timing-function: ease-in;
   }
 }
+/* La fiamma resta dietro alla palla, che sale e poi scende */
+.roll {
+  animation: roll linear both;
+}
+@keyframes roll {
+  from {
+    transform: rotate(calc(var(--way) * -140deg));
+  }
+  to {
+    transform: rotate(calc(var(--way) * -40deg));
+  }
+}
 .fx image {
   transform-box: fill-box;
   transform-origin: center;

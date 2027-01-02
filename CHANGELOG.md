@@ -10,7 +10,7 @@ What went into each version, newest first. Up to 0.10.0 the game was in Italian 
 
 ### Changed
 
-- **Shots**: the bombard lobs a ball that bursts where it lands, the fusilier fires a bullet with flash and smoke. Whoever is pushed slides away after the burst, unhurt or not, and whoever falls is seen falling.
+- **Shots**: the bombard lobs a flaming grenade that bursts where it lands, the fusilier fires a bullet with flash and smoke. Whoever is pushed slides away after the burst, unhurt or not, and whoever falls is seen falling.
 - **Board**: an orange outline shows where the chosen bombard can shoot, brighter where the shot does something.
 - **Effects**: spells and blows play their animations in full again; on the published site most of them were cut short.
 - **Colours**: a spent spark comes back to whoever starts the round next to its own tower.

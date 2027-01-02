@@ -117,6 +117,15 @@ test('schermata finale: ogni disegno è usato, pulito e citato nei crediti; un t
   );
 });
 
+test('ogni disegno degli effetti è usato e ha la sua voce nei crediti', () => {
+  const page = read('src/battle/effects.ts'),
+    credits = read('CREDITS.md');
+  for (const file of readdirSync(at('assets/effetti'))) {
+    assert.ok(page.includes(`effectUrl('${file.replace('.svg', '')}')`), file);
+    assert.ok(credits.includes(`assets/effetti/${file}`), file);
+  }
+});
+
 test('ogni pacchetto Kenney ha licenza e voce nei crediti', () => {
   const credits = read('CREDITS.md');
   for (const d of readdirSync(at('assets/kenney'), { withFileTypes: true }).filter(d => d.isDirectory())) {

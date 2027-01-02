@@ -260,7 +260,8 @@ export function animateClash(att: Unit, def: Unit | Hex, far: boolean): void {
     360,
     'ease-out'
   );
-  if (!('id' in def)) return; // un esagono vuoto
+  // un esagono vuoto non si muove; a chi prende in pieno la bomba bastano lo scoppio e il numero
+  if (!('id' in def) || CREATURES[att.cre].sparpaglia) return;
   startAnim(
     def,
     [0, 0, 0.16, -0.08, 0].map((k, i) => ({

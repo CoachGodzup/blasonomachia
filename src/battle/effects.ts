@@ -1,7 +1,7 @@
 /* Layered effects (Kenney Particle Pack, already tinted by tools/build-fx.py). */
 import { FL } from '../core/hex.ts';
 import type { CreatureId, FxKind } from '../core/types.ts';
-import { vfxUrl } from '../shared/assets.ts';
+import { effectUrl, vfxUrl } from '../shared/assets.ts';
 
 /** With reduced motion only the first layer is drawn. */
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -120,8 +120,8 @@ const BALL: Record<ShotKind, string> = {
     '<circle r="6" fill="#2d2d2d" stroke="#f6ecd4" stroke-width="2"/><path d="M-10 0 H-30" stroke="#f6ecd4" stroke-width="3" opacity=".7"/>',
   piombo:
     '<path d="M0 -4 L-64 0 L0 4 Z" fill="#ffd98a" opacity=".85"/><circle r="5.5" fill="#3a3a40" stroke="#fff4d0" stroke-width="2"/>',
-  bomba:
-    '<circle r="13" fill="#26262b" stroke="#f6ecd4" stroke-width="2.5"/><circle cx="-4" cy="-5" r="3.5" fill="#8b8b96"/><path d="M7 -11 q5 -8 11 -6" fill="none" stroke="#c9a86a" stroke-width="3"/><circle cx="18" cy="-17" r="5" fill="#ffb02e" stroke="#fff4d0" stroke-width="2"/>'
+  // l'origine è il centro della palla: la fiamma le gira attorno
+  bomba: `<image href="${effectUrl('granata')}" x="-19" y="-66" width="39" height="86"/>`
 };
 const layersSvg = (layers: Layer[], delay: number): string =>
   layers
@@ -143,7 +143,7 @@ function shotSvg({ shot, x, y, dx, dy, t0, flight }: Shot, t: number): string {
     // il fumo esce dalla parte in cui si spara: le immagini vanno solo a destra o a sinistra
     muzzle = `<g class="fx" ${place(x, y - 16)}><g transform="scale(${dx < 0 ? -1 : 1} 1)">${layersSvg(MUZZLE[shot] ?? [], delay)}</g></g>`,
     ball = lob
-      ? `<ellipse cy="26" rx="13" ry="6" fill="#000" opacity=".35"/><g class="lob" style="${time}">${BALL[shot]}</g>`
+      ? `<ellipse cy="26" rx="13" ry="6" fill="#000" opacity=".35"/><g class="lob" style="${time}"><g class="roll" style="--way:${dx < 0 ? -1 : 1};${time}">${BALL[shot]}</g></g>`
       : `<g transform="rotate(${angle.toFixed(1)})">${BALL[shot]}</g>`;
   return `${muzzle}<g ${place(x, y - 16)}><g class="shot" data-shot="${shot}" style="--dx:${dx.toFixed(1)}px;--dy:${dy.toFixed(1)}px;${time}">${ball}</g></g>${lands}`;
 }
