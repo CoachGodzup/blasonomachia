@@ -23,7 +23,7 @@ import {
   warded
 } from './game.ts';
 import { DIRS, fromCube, hexDist, inBoard, key, neighbors, toCube } from './hex.ts';
-import { doomed } from './ground.ts';
+import { doomed, slides } from './ground.ts';
 import { blowTo } from './blow.ts';
 import { quake, stompTargets } from './quake.ts';
 import { rampartsOf } from './ramparts.ts';
@@ -68,7 +68,9 @@ function fatal(u: Unit, q: number, r: number, dir: Cube): boolean {
 function danger(u: Unit, q: number, r: number): number {
   const foes = alive(sideOf(u.side)).filter(e => !e.reload && !e.stunned),
     hit = foes.filter(e => hexDist(q, r, e.q, e.r) <= e.vel + (C(e).range || 1)); // chi è in un tempio, per l'IA, rischia un po' meno
-  const wet = hit.some(e => capoOf(e.side).spinta || (C(e).spinge && !C(u).fermo)) && DIRS.some(d => fatal(u, q, r, d));
+  const wet =
+    hit.some(e => capoOf(e.side).spinta || ((C(e).spinge || slides(u, { q, r })) && !C(u).fermo)) &&
+    DIRS.some(d => fatal(u, q, r, d));
   return hit.reduce((n, e) => n + e.danno * (e.done ? 0.5 : 1), 0) + (wet ? 30 : 0);
 }
 function rate(u: Unit, e: Unit, o: Outcome, w: number): number {

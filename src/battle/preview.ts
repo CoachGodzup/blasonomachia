@@ -6,6 +6,7 @@ import {
   SPELLS,
   activeUnit,
   hexCenter,
+  key,
   magie,
   outcome,
   reachable,
@@ -87,7 +88,7 @@ function aim(): Aim {
   if (foe && targetsOf(act).includes(foe)) return { act, foe, o: outcome(act, foe) };
   const rampart = G.rampartAt(...ui.hover);
   if (rampart && G.rampartsOf(act).includes(rampart)) return { act, rampart };
-  const step = G.stepTo(act, ...ui.hover);
+  const step = reachable(act).get(key(...ui.hover));
   return step && step.d ? { act, step } : none;
 }
 function spellPreview(losses: Losses): string {
@@ -138,8 +139,6 @@ function spellPreview(losses: Losses): string {
       : '';
   return '';
 }
-/** Arrow on the ice: from where one sets foot on it to where the slide ends. */
-const slideSvg = ({ q, r, over }: Step) => arrowSvg(hexCenter(...over![0]), hexCenter(q, r));
 function rampartLossSvg(wall: MapCell, damage: number): string {
   const hp = wall.hp!,
     loss = Math.min(hp, damage),
@@ -176,7 +175,6 @@ function renderPreview(): Losses {
       if (struck) lose(losses, struck, G.sparkOf(act).danno || 0);
     }
   }
-  if (a.step?.over) html = slideSvg(a.step) + html;
   if (a.act && a.rampart) html = rampartLossSvg(a.rampart, G.blowTo(a.act, a.rampart));
   if (ui.spell) {
     losses = new Map();

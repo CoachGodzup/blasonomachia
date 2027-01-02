@@ -394,7 +394,7 @@ export function outcome(att: Unit, def: Unit): Outcome {
   // il capo di spinta smuove anche i giganti, mai le torri
   if (hp > 0 && !def.tower && (!C(def).fermo || (Kc.spinta && !far))) {
     const own = far ? 0 : (A.spinge && (!A.rincorsa || ran) ? A.spinge : 0) + (Kc.spinta || 0),
-      push = own + (spark.spinta || 0);
+      push = own + (spark.spinta || 0) || (slides(def, def) ? 1 : 0); // sul ghiaccio ogni colpo smuove
     if (push) {
       Object.assign(o, shove(def, lastStep(att, def), push));
       o.spark ||= !!spark.spinta;

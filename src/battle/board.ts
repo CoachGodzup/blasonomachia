@@ -22,7 +22,7 @@ import {
   unitStatus,
   type UnitStatus
 } from '../core/rules.ts';
-import type { CreatureId, Hex, MapCell, Pair, Point, Side, SpellSpec, Unit } from '../core/types.ts';
+import type { CreatureId, Hex, MapCell, Point, Side, SpellSpec, Unit } from '../core/types.ts';
 import { tokenHdUrl, tokenUrl, vfxUrl, type Drawing } from '../shared/assets.ts';
 import { $, paint } from '../shared/dom.ts';
 import { drawingOf } from '../shared/heraldry.ts';
@@ -201,15 +201,10 @@ const shift = (x: number, y: number) => `translate(${x.toFixed(1)}px,${y.toFixed
 function startAnim(u: Unit, frames: Keyframe[], dur: number): void {
   if (!calm.matches) anims.set(u.id, { frames, dur, t0: now() });
 }
-/* Where each unit has just set foot on the ice, until its slide is drawn */
-const slideStarts = new Map<number, Hex>();
-export const slideFrom = (u: Unit, [q, r]: Pair) => slideStarts.set(u.id, { q, r });
 function trackMove(u: Unit): void {
   const c = hexCenter(u.q, u.r),
     p = lastPos.get(u.id);
   lastPos.set(u.id, c);
-  const start = slideStarts.get(u.id);
-  slideStarts.delete(u.id);
   if (!p || (p.x === c.x && p.y === c.y)) return;
   const dx = p.x - c.x,
     dy = p.y - c.y,
@@ -219,21 +214,6 @@ function trackMove(u: Unit): void {
     const from = { transform: shift(dx, dy) };
     return startAnim(u, [from, { ...from, offset: 0.35 }, { transform: 'none' }], 650);
   } // prima il colpo, poi la scivolata
-  if (start) {
-    // a hop onto the ice, then flat and ever slower to the end of the slide
-    const ice = hexCenter(start.q, start.r),
-      on = { x: ice.x - c.x, y: ice.y - c.y };
-    return startAnim(
-      u,
-      [
-        { transform: shift(dx, dy) },
-        { transform: shift((dx + on.x) / 2, (dy + on.y) / 2 - hop), offset: 0.15 },
-        { transform: shift(on.x, on.y), offset: 0.3, easing: 'cubic-bezier(.1,.7,.3,1)' },
-        { transform: 'none' }
-      ],
-      1100
-    );
-  }
   startAnim(
     u,
     [0, 0.25, 0.5, 0.75, 1].map(t => ({ transform: shift(dx * (1 - t), dy * (1 - t) - hop * 4 * t * (1 - t)) })),

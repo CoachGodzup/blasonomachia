@@ -126,13 +126,13 @@ Seven more maps are **drawn by hand** (`src/core/themes.ts`): the obstacles are 
 | Lake Isthmus (*Istmo dei Laghi*) | two lakes, with the watchtowers on the shore | one shoots better there, and a push ends in the water | you fall |
 | Mill Brook (*Ruscello del Mulino*) | a brook with a bridge and two fords | few places to cross | you fall |
 | Mouth of the Volcano (*Bocca del Vulcano*) | a lake of lava in the middle, with cracked hexes around it | the lava grows | wall |
-| Crevasse Pass (*Passo dei Crepacci*) | a sheet of ice between two rows of crevasses | the ice slides | you fall |
+| Crevasse Pass (*Passo dei Crepacci*) | patches of ice next to the crevasses | the ice slides | you fall |
 | Grand Canal (*Canal Grande*) | water everywhere, houses and five bridges | the bridges are the only way across | you fall |
 
 - **Consistency**: the path always joins the two towers and goes round the lake on both sides; rocks do not touch each other. Every free hex can be reached on foot, except the island of the lake.
 - **Special hexes**, a pair of each, at the same places on every map but the Ruined Rampart, which has only the temples: the **temple**, behind each side, gives back 20 health to whoever is on it at the start of the round; from the **watchtower**, on the middle column, shooters deal +10 damage.
 - **Walls that fall**: every stretch has 30 health and can be attacked like an enemy, from afar too; it does not answer and the spark is not spent. A collision takes 10 from it, the Earthquake shakes those next to the giant, spells do not touch it. Where it falls one can walk and shoot through. The Ruined Rampart has no watchtowers: the wall is in their place.
-- **Ice**: whoever sets foot on it, walking or pushed, slides on in the same direction to the first hex that is not ice, unless something is in the way. For whoever walks the whole slide is one step, and it stops on the brink of a crevasse; whoever is pushed falls in. Flyers do not slide. A crevasse is a chasm that never closes.
+- **Ice**: whoever is attacked on it slides away from the blow, whatever the attacker, to the first hex that is not ice, unless something is in the way: a crash or a crevasse, as for any push. The same goes for whoever is pushed onto it from outside. Walking on it is like walking on the ground. Flyers do not slide, nor do the units that nobody can push. A crevasse is a chasm that never closes.
 - **Cracks**: at the start of round 4 they turn to lava, and whoever walks and stands there is out of the game. The log says so the round before.
 - **Firs of the drawn maps**: the Pyre and the Earthquake bring them down, like the trees of Living Wood. Those of the other maps stay up.
 - The type of terrain is only for looks, but for ice and cracks. The seed `classico` is always the Rocky Pass with the same rocks.

@@ -79,7 +79,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     details: ['sassi', '', '', '', ''],
     waves: [],
     edge: 'vuoto',
-    rows: ['.....#...', '..Tx....', '...xVx...', '..****..', '..*****..']
+    rows: ['.....#...', '..Tx.*..', '...xVx...', '..**.*..', '..*...*..']
   },
   venezia: {
     base: 'pietra',

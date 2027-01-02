@@ -189,7 +189,7 @@
   "ground": {
     "ice": {
       "name": "Ghiaccio",
-      "text": "chi ci cammina scivola dritto finché qualcosa lo ferma, chi vola no"
+      "text": "chi viene colpito qui scivola finché qualcosa lo ferma, chi vola no"
     },
     "cracks": {
       "name": "Crepe",

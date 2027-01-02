@@ -29,41 +29,44 @@ test('the two halves of a drawn map have the same obstacles, trees included', ()
 });
 
 test('on the ice a push of one step goes on to the first hex that is not ice', () => {
-  const { e, at } = duelOn('crepacci', 'leone', [0, 0], 'leone', [1, 4]);
-  for (const q of [2, 3, 4, 5, 6]) assert.equal(at(q, 4).ice, true);
-  assert.deepEqual(g.shove(e, EAST, 1).land, { q: 7, r: 4 });
-  const eagle = duelOn('crepacci', 'leone', [0, 0], 'aquila', [1, 4]).e;
-  assert.deepEqual(g.shove(eagle, EAST, 1).land, { q: 2, r: 4 }, 'flyers do not slide');
+  const { e, at } = duelOn('crepacci', 'leone', [0, 0], 'leone', [1, 3]);
+  for (const q of [2, 3]) assert.equal(at(q, 3).ice, true);
+  assert.deepEqual(g.shove(e, EAST, 1).land, { q: 4, r: 3 });
+  const eagle = duelOn('crepacci', 'leone', [0, 0], 'aquila', [1, 3]).e;
+  assert.deepEqual(g.shove(eagle, EAST, 1).land, { q: 2, r: 3 }, 'flyers do not slide');
 });
 
 test('sliding on the ice ends against a unit, or in a crevasse that never closes', () => {
-  const { S, u, e, at } = duelOn('crepacci', 'leone', [5, 4], 'leone', [1, 4]);
+  const { S, u, e, at } = duelOn('crepacci', 'leone', [4, 3], 'leone', [1, 3]);
   const o = g.shove(e, EAST, 1);
   assert.equal(o.crash, u);
-  assert.deepEqual(o.land, { q: 4, r: 4 });
-  Object.assign(e, { q: 4, r: 4 });
-  const pit = g.shove(e, { x: 0, y: 1, z: -1 }, 1); // across (3,3), into the crevasse
+  assert.deepEqual(o.land, { q: 3, r: 3 });
+  Object.assign(e, { q: 2, r: 4 });
+  const pit = g.shove(e, { x: 1, y: 0, z: -1 }, 1); // across (2,3), into the crevasse
   assert.deepEqual([pit.drown, pit.pit, pit.land], [true, true, { q: 3, r: 2 }]);
   g.startRound(5);
   assert.equal(at(3, 2).wall, 'voragine');
   assert.equal(S.over, null);
 });
 
-test('whoever walks onto the ice slides across it in one step, and stops before units and crevasses', () => {
-  const { u, e } = duelOn('crepacci', 'leone', [1, 4], 'leone', [8, 8]),
-    steps = x => g.reachable(x);
-  u.vel = 1;
-  assert.equal(steps(u).get('7,4').d, 1);
-  assert.equal(steps(u).has('3,4'), false, 'nobody stops halfway');
-  Object.assign(e, { q: 5, r: 4 });
-  assert.equal(steps(u).get('4,4').d, 1);
-  const over = [
-    [2, 4],
-    [3, 4]
-  ];
-  assert.deepEqual(g.stepTo(u, 3, 4), { q: 4, r: 4, d: 1, over }, 'pointing at the ice means sliding over it');
-  const eagle = duelOn('crepacci', 'aquila', [1, 4], 'leone', [8, 8]).u;
-  assert.equal(steps(eagle).get('3,4').d, 2, 'flyers do not slide');
+test('on the ice any blow sends a ground unit sliding, even from those who never push', () => {
+  const { u, e } = duelOn('crepacci', 'leone', [1, 3], 'cavallo', [2, 3]);
+  assert.deepEqual(g.outcome(u, e).land, { q: 4, r: 3 });
+  const bird = duelOn('crepacci', 'leone', [1, 3], 'aquila', [2, 3]);
+  assert.equal(g.outcome(bird.u, bird.e).land, null, 'flyers do not slide');
+  const giant = duelOn('crepacci', 'leone', [1, 3], 'gigante', [2, 3]);
+  assert.equal(g.outcome(giant.u, giant.e).land, null, 'nor does the giant');
+  Object.assign(u, { q: 0, r: 2 });
+  Object.assign(e, { q: 1, r: 2 });
+  assert.equal(g.outcome(u, e).land, null, 'off the ice nothing changes');
+});
+
+test('walking on the ice is like walking on the ground', () => {
+  const { u } = duelOn('crepacci', 'leone', [1, 4], 'leone', [8, 8]);
+  assert.deepEqual(
+    [2, 3, 4, 5].map(q => g.reachable(u).get(`${q},4`)?.d),
+    [1, 2, 3, 4]
+  );
 });
 
 test('the cracks turn to lava at their round: who stands there is out, flyers are not', () => {
