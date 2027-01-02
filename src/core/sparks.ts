@@ -9,6 +9,11 @@ export const sparkOf = (u: Unit): SparkEffect => (u.spark ? SPARKS[u.spark] : SP
 export const spend = (u: Unit): void => {
   u.spark = null;
 };
+/** The tower gives a spent spark back to whoever starts the round next to it. */
+export function rekindle(u: Unit): void {
+  u.spark = u.tid;
+  on.log(u.side, fill(T.log.rekindled, { who: label(u) }));
+}
 /** Damage left once the spark of the struck unit and the angel's shield have taken their part. Certain death (`Infinity`)
     is all the health it has: the spark of Or holds that back too, the shield does not. */
 export const softened = (u: Unit, damage: number): number =>

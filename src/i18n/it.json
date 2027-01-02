@@ -97,12 +97,12 @@
     "other": "{n} esagoni"
   },
   "sparks": {
-    "rosso": "una volta, incendia per {value} round l'esagono del nemico colpito, −{price}% salute",
-    "nero": "una volta, +{value} danni, −{price}% salute",
-    "azzurro": "una volta, spinge di {value} il nemico colpito, anche da lontano, −{price}% salute",
-    "verde": "una volta, +{value} danni e il nemico colpito non può muoversi, −{price}% salute",
-    "oro": "una volta, subisce {value} danni in meno e sopravvive all'Abisso, −{price}% salute",
-    "argento": "una volta ferita, recupera {value} di salute, −{price}% salute"
+    "rosso": "al primo colpo, incendia per {value} round l'esagono del nemico colpito, −{price}% salute. Si ricarica accanto alla tua torre",
+    "nero": "al primo colpo, +{value} danni, −{price}% salute. Si ricarica accanto alla tua torre",
+    "azzurro": "al primo colpo, spinge di {value} il nemico colpito, anche da lontano, −{price}% salute. Si ricarica accanto alla tua torre",
+    "verde": "al primo colpo, +{value} danni e il nemico colpito non può muoversi, −{price}% salute. Si ricarica accanto alla tua torre",
+    "oro": "al primo danno, subisce {value} danni in meno e sopravvive all'Abisso, −{price}% salute. Si ricarica accanto alla tua torre",
+    "argento": "quando è ferita, recupera {value} di salute, −{price}% salute. Si ricarica accanto alla tua torre"
   },
   "spells": {
     "oro": {
@@ -283,7 +283,8 @@
     "scatters": {
       "one": "Lo scoppio spinge via {who}.",
       "other": "Lo scoppio spinge via {n} pedine."
-    }
+    },
+    "rekindled": "La torre riaccende la scintilla di {who}."
   },
   "editor": {
     "title": "Blasonomachia: il tuo scudo",
@@ -312,7 +313,7 @@
       },
       {
         "title": "Il colore della figura",
-        "text": "Ogni figura colorata porta una scintilla: una piccola versione della magia del suo colore, che scatta da sola una volta a partita. In cambio ha un po' meno salute. Al naturale non cambia nulla."
+        "text": "Ogni figura colorata porta una scintilla: una piccola versione della magia del suo colore, che scatta da sola e poi torna a chi inizia il round accanto alla propria torre. In cambio ha un po' meno salute. Al naturale non cambia nulla."
       },
       {
         "title": "Lo sfondo è la magia",
@@ -461,7 +462,7 @@
     },
     "flies": "<b>Volo</b>: passa sopra rocce, acqua, lava e pedine.",
     "colour": "<b>Colore</b>: {text}.",
-    "sparkSpent": "La scintilla è già stata usata.",
+    "sparkSpent": "Scintilla spenta: torna a inizio round accanto alla tua torre.",
     "strength": "Forza",
     "why": {
       "over": "La partita è finita",

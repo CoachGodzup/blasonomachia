@@ -11,7 +11,7 @@ The game speaks English, its main language, and Italian. Here creatures, chiefs,
 | On the shield | In battle |
 |---|---|
 | **Figure** | its units, with their abilities: two for each quarter of the shield |
-| **Colour of the figure** | a spark, used once a game, for a quarter of the health |
+| **Colour of the figure** | a spark, a small spell that comes back next to the tower, for a quarter of the health |
 | **Background** | the spell |
 | **Division** | how the team is made up |
 
@@ -32,7 +32,7 @@ Before adding a rule: can you read it on the shield? If not, it does not go in.
 
 ### The colour of the figure
 
-A coloured figure carries a **spark**: a small version of the spell of its colour. It goes off by itself, once a game, the first time it can do something. Every colour costs the same, a quarter of the health; natural gives nothing and costs nothing.
+A coloured figure carries a **spark**: a small version of the spell of its colour. It goes off by itself the first time it can do something, and then it is spent. Whoever starts a round next to its own tower gets it back. Every colour costs the same, a quarter of the health; natural gives nothing and costs nothing.
 
 | Colour | Spark | Goes off |
 |---|---|---|
@@ -41,7 +41,7 @@ A coloured figure carries a **spark**: a small version of the spell of its colou
 | Sable | +10 damage | at the first attack |
 | Azure | pushes by 1, from afar too | at the first attack on someone who can be moved |
 | Or | 10 damage less; the Abyss at strength 3 leaves 10 health instead of killing | at the first damage received, spells included |
-| Argent | 20 health back | at the start of a round, once wounded |
+| Argent | 20 health back | at the start of a round, if wounded; next to the tower, every other round |
 
 An attack on someone under a dome does not spend the spark. The Giant spends it with the Earthquake, on the healthiest of the units that survive it; azure adds its hex to the push.
 
@@ -101,7 +101,7 @@ Every unit always strikes at full strength, even when wounded. Health and damage
 - **Answer**: whoever is attacked up close, survives and is still adjacent answers, once per round.
 - **Pushes and collisions**: the push goes in the direction of the blow. Against a rock, a wall or another unit it is a collision: 10 damage (to the unit that is bumped into as well). In water or lava, in a chasm or off the edge of a map without a wall, the unit is out of the game. Flyers do not drown: they stop on the shore.
 - **Shooting**: no answer; rocks stop it, water does not.
-- **Tower**: one per team, in the middle of the short side, with the shield of the house. 90 health, immobile, does not answer. At the start of the round it deals 10 damage to the closest enemy within 3 hexes and gives back 10 health to adjacent friends. In the first round both towers are safe: nothing damages them.
+- **Tower**: one per team, in the middle of the short side, with the shield of the house. 90 health, immobile, does not answer. At the start of the round it deals 10 damage to the closest enemy within 3 hexes and gives back 10 health, and a spent spark, to adjacent friends. In the first round both towers are safe: nothing damages them.
 - **Recruits**: every three rounds a unit comes out of each tower, taken in turn from the fields of the shield. It acts at once and is safe from attacks until the next round. If the hexes around the tower are taken, it does not come out.
 - **End**: whoever brings down the tower or eliminates all the units wins. After 20 rounds the tower in better shape wins; if they are even, whoever has more health on the field.
 

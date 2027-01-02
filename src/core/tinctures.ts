@@ -3,7 +3,7 @@ import { T, fill } from '../i18n/index.ts';
 import type { ChiefSpec, SparkEffect, Tincture } from './types.ts';
 
 export const TINTS: Tincture[] = ['oro', 'argento', 'rosso', 'azzurro', 'nero', 'verde'];
-/** Every spark works once a game, by itself, the first time it can do something. */
+/** Every spark works by itself the first time it can do something, then is spent until the tower gives it back. */
 export const SPARKS: Record<Tincture, SparkEffect> = {
   rosso: { brucia: 2 },
   nero: { danno: 10 },

@@ -27,7 +27,7 @@ Measured on 2 January 2027, with the new scale of health and the Bombard, 300 ga
 | Fusilier | 41 | 18.3 |
 | Bombard | 54.7 | 49 |
 
-Forms, colours, chiefs and spells below were measured **before** the new scale and have to be measured again.
+Forms, chiefs and spells below were measured **before** the new scale and have to be measured again.
 
 ## Forms
 
@@ -39,17 +39,17 @@ Forms, colours, chiefs and spells below were measured **before** the new scale a
 
 ## Colours of the figure
 
-Each colour against the same shield in natural colours. Measured on 31 December 2026, with the sparks: 400 games per colour. "Before" is the fixed bonus and penalty of 0.10.0, with 400 games.
+Each colour against the same shield in natural colours. "Fixed" is the fixed bonus and penalty of 0.10.0; "once a game" the sparks of 0.10.1, both measured in December 2026 with 400 games. "Recharged" are the sparks that come back next to the tower, with the new creatures: 900 games per colour, 300 for each form, 2 January 2027. Without the recharge the same creatures give 1 or 2 points less.
 
-| Colour | Before | Sparks |
-|---|---:|---:|
-| Gules | 61.9 | 46.5 |
-| Vert | 67.8 | 52.4 |
-| Sable | 82 | 49.5 |
-| Or | 76.4 | 58.3 |
-| Azure | 61.8 | 53.3 |
-| Argent | 67.3 | 47.3 |
-| Natural | 50 | 50 |
+| Colour | Fixed | Once a game | Recharged |
+|---|---:|---:|---:|
+| Gules | 61.9 | 46.5 | 43.6 |
+| Vert | 67.8 | 52.4 | 47.7 |
+| Sable | 82 | 49.5 | 44.2 |
+| Or | 76.4 | 58.3 | 61.8 |
+| Azure | 61.8 | 53.3 | 49.8 |
+| Argent | 67.3 | 47.3 | 46.1 |
+| Natural | 50 | 50 | 50 |
 
 The price moves everything: at 20% of the health the colours were all between 66 and 69, measured before spells were separated from the units.
 
@@ -100,6 +100,7 @@ From the run on the creatures (3600 games, 2 January 2027):
 
 - **Eagle** (34.3, 18.3 all alike): it is meant to be the most fragile, and the computer plays hit and run badly. Eight eagles sent straight at the tower bring it down within round 2 in about one game out of ten (200 games with a prototype), so the dive does not decide games by itself.
 - **All alike**: Fusilier (18.3), Wyvern (29.2) and Angel (42.7) need other creatures around them. It is the price of a support job.
+- **Or** (61.8) is a little too strong, **Gules** (43.6) and **Sable** (44.2) a little weak. The computer does not go back to the tower on purpose to recharge: a person will get more out of it.
 - **Whoever moves first** wins 63.9%: too much.
 - **Chiefs**: the Moon is the weakest on average (34); Cannon (39.8) and Bees (40.3) are borderline.
 - **Colours, creature by creature** (60 games each, so only a hint, measured before spells were separated from the units): the Eagle gains from every colour (60 to 83) and the Archer from Or (85); the Lion (17 to 45) and the Griffin (23 to 50) lose with almost all of them. Blows go in tens, so a quarter of the health is worth a whole blow to some and nothing to others.

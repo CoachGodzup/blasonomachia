@@ -10,6 +10,7 @@ What went into each version, newest first. Up to 0.10.0 the game was in Italian 
 
 ### Changed
 
+- **Colours**: a spent spark comes back to whoever starts the round next to its own tower.
 - **Creatures**: one scale of health, from the giant (80) to the eagle (20). Whoever walks is sturdier, whoever flies or shoots is more fragile. Health, damage and steps change for almost everyone.
 - **Lion**: roars after a blow too, if it has moved; 30 damage, without Assault.
 - **Horse**: the Charge also gives +10 damage.

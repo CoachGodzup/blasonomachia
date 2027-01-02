@@ -117,7 +117,7 @@ test('la scheda scudo mostra i valori della pedina, i capi e le magie', async ()
     ['45', '30', '4'],
     "leone d'oro: un quarto di salute in meno"
   );
-  assert.match(s.text, /oro, una volta, subisce 10 danni in meno e sopravvive all'Abisso, −25% salute/);
+  assert.match(s.text, /oro, al primo danno, subisce 10 danni in meno e sopravvive all'Abisso, −25% salute/);
   assert.doesNotMatch(s.text, /Pedine|Raggio|Cinghiale e gigante incassano/);
   assert.match(await p.eval(() => document.querySelector('.spell').textContent), /Rogo/);
   await p.click(opt('t:nat'));
@@ -135,7 +135,7 @@ test('la scheda scudo mostra i valori della pedina, i capi e le magie', async ()
     ['45', '30', '4'],
     'leone rosso'
   );
-  assert.match(s.text, /rosso, una volta, incendia per 2 round l'esagono del nemico colpito, −25% salute/);
+  assert.match(s.text, /rosso, al primo colpo, incendia per 2 round l'esagono del nemico colpito, −25% salute/);
   await p.click(opt('c:arciere'));
   assert.deepEqual(
     (await sheet()).stats.map(x => x.match(/\d+$/)[0]),

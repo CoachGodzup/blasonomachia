@@ -93,12 +93,12 @@
     "other": "{n} hexes"
   },
   "sparks": {
-    "rosso": "once, sets fire for {value} rounds to the hex of the enemy it hits, −{price}% health",
-    "nero": "once, +{value} damage, −{price}% health",
-    "azzurro": "once, pushes the enemy it hits by {value}, from afar too, −{price}% health",
-    "verde": "once, +{value} damage and the enemy it hits cannot move, −{price}% health",
-    "oro": "once, takes {value} less damage and survives the Abyss, −{price}% health",
-    "argento": "once wounded, recovers {value} health, −{price}% health"
+    "rosso": "first blow: sets fire for {value} rounds to the hex of the enemy it hits, −{price}% health. It recharges next to your tower",
+    "nero": "first blow: +{value} damage, −{price}% health. It recharges next to your tower",
+    "azzurro": "first blow: pushes the enemy it hits by {value}, from afar too, −{price}% health. It recharges next to your tower",
+    "verde": "first blow: +{value} damage and the enemy it hits cannot move, −{price}% health. It recharges next to your tower",
+    "oro": "first damage: takes {value} less damage and survives the Abyss, −{price}% health. It recharges next to your tower",
+    "argento": "when wounded, recovers {value} health, −{price}% health. It recharges next to your tower"
   },
   "spells": {
     "oro": {
@@ -279,7 +279,8 @@
     "scatters": {
       "one": "The blast pushes {who} away.",
       "other": "The blast pushes {n} units away."
-    }
+    },
+    "rekindled": "The tower gives {who} its spark back."
   },
   "editor": {
     "title": "Blasonomachia: your shield",
@@ -308,7 +309,7 @@
       },
       {
         "title": "The colour of the figure",
-        "text": "Every coloured figure carries a spark: a small version of the spell of its colour, which goes off by itself once a game. In exchange it has a little less health. Natural changes nothing."
+        "text": "Every coloured figure carries a spark: a small version of the spell of its colour, which goes off by itself, then comes back to whoever starts the round next to its own tower. In exchange it has a little less health. Natural changes nothing."
       },
       {
         "title": "The background is the spell",
@@ -457,7 +458,7 @@
     },
     "flies": "<b>Flight</b>: passes over rocks, water, lava and units.",
     "colour": "<b>Colour</b>: {text}.",
-    "sparkSpent": "Its spark is already spent.",
+    "sparkSpent": "Its spark is spent: it comes back at the start of a round next to your tower.",
     "strength": "Strength",
     "why": {
       "over": "The game is over",

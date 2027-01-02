@@ -90,7 +90,7 @@ export interface ChiefSpec {
   mana?: number;
 }
 
-/** What a spark does, once a game. */
+/** What a spark does when it goes off. */
 export interface SparkEffect {
   /** Rounds the hex under the struck enemy burns. */
   brucia?: number;

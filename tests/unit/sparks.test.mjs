@@ -1,4 +1,4 @@
-/* The sparks of the colours: once a game, only when they can do something. */
+/* The sparks of the colours: they go off when they can do something, and come back next to the tower. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as g from '../../src/core/rules.ts';
@@ -164,4 +164,30 @@ test('a unit shut in by its own trees before moving is let go, and does not lose
   for (const [q, r] of shut) S.map.cells.get(g.key(q, r)).wall = 'roccia';
   assert.ok(g.cast('A', 'verde', { q: free[0], r: free[1] }, 1));
   assert.deepEqual([S.active, S.turn, u.done, g.canAct(mate)], [null, 'A', false, true]);
+});
+
+test('a spent spark comes back to whoever starts the round next to its own tower, and to nobody else', () => {
+  for (const [at, spark] of [
+    [[1, 4], 'nero'],
+    [[3, 4], null]
+  ]) {
+    const { u } = duel('centauro', 'leone', { at, foeAt: [6, 0] });
+    u.tid = 'nero';
+    g.startRound(2);
+    assert.equal(u.spark, spark, String(at));
+  }
+  const { u } = duel('centauro', 'leone', { at: [1, 4], foeAt: [6, 0] });
+  g.startRound(2);
+  assert.equal(u.spark, null, 'natural figures have none');
+});
+
+test('argent next to the tower heals every other round, not at each one', () => {
+  const { u } = duel('centauro', 'leone', { at: [1, 4], foeAt: [6, 0], spark: 'argento' });
+  Object.assign(u, { tid: 'argento', hp: 10, maxHp: 200 });
+  const gains = [2, 3, 4].map(round => {
+    const was = u.hp;
+    g.startRound(round);
+    return u.hp - was;
+  });
+  assert.deepEqual(gains, [30, 10, 30], 'the tower gives 10, the spark 20');
 });

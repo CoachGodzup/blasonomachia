@@ -24,7 +24,7 @@ import { shieldFriends } from './aegis.ts';
 import { blankOutcome, fate } from './outcome.ts';
 import { fellTree, quakeBlows, stomp } from './quake.ts';
 import { aimsOf, fling, scatter } from './scatter.ts';
-import { kindle, softened, sparkOf, spend } from './sparks.ts';
+import { kindle, rekindle, softened, sparkOf, spend } from './sparks.ts';
 import { healthOf, stepsOf } from './tinctures.ts';
 import type {
   Cube,
@@ -203,6 +203,7 @@ export function startRound(n: number): void {
       hurt(u, FUOCO, 100);
     }
   if (checkOver()) return;
+  const spent = S.units.filter(u => u.tid && !u.spark); // l'argento che scatta adesso si riaccende solo al prossimo round
   for (const u of S.units) {
     const s = !u.tower && u.hp > 0 && siteAt(u.q, u.r);
     if (s && s.cura) heal(u, s.cura, T.log.healers.temple);
@@ -214,7 +215,11 @@ export function startRound(n: number): void {
   }
   for (const side of ['A', 'B'] as const) {
     const t = towerOf(side);
-    for (const u of alive(side)) if (hexDist(u.q, u.r, t.q, t.r) === 1) heal(u, CURA_TORRE, T.log.healers.tower);
+    for (const u of alive(side))
+      if (hexDist(u.q, u.r, t.q, t.r) === 1) {
+        heal(u, CURA_TORRE, T.log.healers.tower);
+        if (spent.includes(u)) rekindle(u);
+      }
     const { cura = 0, ogni = RECRUIT_EVERY } = capoOf(side);
     if (cura) for (const u of alive(side)) heal(u, cura, T.log.healers.hospitaller);
     if (n % ogni === 0) recruit(side, n / ogni - 1);
