@@ -496,17 +496,20 @@ export function settle(def: Unit, o: Shove, wait = 230): void {
   }
 }
 
+/** How long a shot is in the air, in ms: the bombard lobs its ball, the others shoot straight. */
+export const flightOf = (u: Unit) => (C(u).sparpaglia ? 560 : 260);
 export function attack(att: Unit, def: Unit): Outcome {
-  const o = outcome(att, def);
+  const o = outcome(att, def),
+    flight = flightOf(att);
   att.attacked = true;
   on.clash(att, def, o.far);
   on.log(att.side, fill(o.far ? T.log.shoots : T.log.attacks, { who: label(att), target: label(def) }));
-  hurt(def, o.dmg, o.far ? 260 : 120);
-  settle(def, o);
+  hurt(def, o.dmg, o.far ? flight : 120);
+  settle(def, o, flight - 30);
   const { fugge } = C(att);
   if (o.near.length) {
     then(att.side, T.log.burst);
-    for (const e of o.near) if (e.hp > 0) hurt(e, o.blast, 320);
+    for (const e of o.near) if (e.hp > 0) hurt(e, o.blast, flight + 60);
   }
   fling(att, o.flung);
   if (o.mute) def.answered = true;

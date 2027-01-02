@@ -52,6 +52,8 @@ export interface BoardContext {
   primary: Set<string>;
   splash: Set<string>;
   pick: Set<string>;
+  /** Where a bombard reaches. */
+  cover: Set<string>;
   spellKind: 'difesa' | 'offensiva' | null;
 }
 

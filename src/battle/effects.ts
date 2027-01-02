@@ -1,6 +1,6 @@
 /* Layered effects (Kenney Particle Pack, already tinted by tools/build-fx.py). */
 import { FL } from '../core/hex.ts';
-import type { FxKind } from '../core/types.ts';
+import type { CreatureId, FxKind } from '../core/types.ts';
 import { vfxUrl } from '../shared/assets.ts';
 
 /** With reduced motion only the first layer is drawn. */
@@ -14,15 +14,19 @@ export interface Effect {
   y: number;
   t0: number;
 }
+type ShotKind = 'freccia' | 'palla' | 'piombo' | 'bomba';
 export interface Shot {
-  kind: 'freccia';
-  ball: boolean;
+  shot: ShotKind;
   x: number;
   y: number;
   dx: number;
   dy: number;
   t0: number;
+  /** Time in the air, in ms. */
+  flight: number;
 }
+const SHOTS: Partial<Record<CreatureId, ShotKind>> = { torre: 'palla', fuciliere: 'piombo', bombarda: 'bomba' };
+export const shotOf = (cre: CreatureId): ShotKind => SHOTS[cre] ?? 'freccia';
 
 export const VFX: Record<FxKind, Layer[]> = {
   rosso: [
@@ -87,20 +91,64 @@ export const VFX: Record<FxKind, Layer[]> = {
 };
 export const FX_MS = 1300;
 
+/** The smoke and the flash at the mouth of the gun, and what happens where the ball lands. */
+const MUZZLE: Partial<Record<ShotKind, Layer[]>> = {
+  piombo: [
+    ['colpo-lampo', 54, 'burst', 0, 30, 0],
+    ['ko-fumo', 50, 'rise', 0.05, 34, -2]
+  ],
+  bomba: [
+    ['colpo-lampo', 84, 'burst', 0, 34, -8],
+    ['ko-fumo', 84, 'rise', 0.04, 34, -10],
+    ['ko-fumo', 64, 'burst', 0.1, 46, -12]
+  ]
+};
+const LANDING: Partial<Record<ShotKind, Layer[]>> = {
+  piombo: [['colpo-lampo', 64, 'burst', 0]],
+  bomba: [
+    ['fuoco-scoppio', 190, 'burst', 0],
+    ['scudo-cupola', 290, 'ring', 0, 0, 14, 1],
+    ['ko-fumo', 130, 'burst', 0.08, -34, 4],
+    ['ko-fumo', 130, 'burst', 0.08, 34, 4],
+    ['ko-fumo', 100, 'rise', 0.16, 0, -12]
+  ]
+};
+const BALL: Record<ShotKind, string> = {
+  freccia:
+    '<path d="M-22 0 H14" stroke="#5a3a12" stroke-width="4"/><path d="M12 -7 L26 0 L12 7 Z" fill="#dfe6ea" stroke="#2a2118" stroke-width="2"/><path d="M-22 0 l-7 -6 M-22 0 l-7 6 M-16 0 l-7 -6 M-16 0 l-7 6" stroke="#f6ecd4" stroke-width="2.5"/>',
+  palla:
+    '<circle r="6" fill="#2d2d2d" stroke="#f6ecd4" stroke-width="2"/><path d="M-10 0 H-30" stroke="#f6ecd4" stroke-width="3" opacity=".7"/>',
+  piombo:
+    '<path d="M0 -4 L-64 0 L0 4 Z" fill="#ffd98a" opacity=".85"/><circle r="5.5" fill="#3a3a40" stroke="#fff4d0" stroke-width="2"/>',
+  bomba:
+    '<circle r="13" fill="#26262b" stroke="#f6ecd4" stroke-width="2.5"/><circle cx="-4" cy="-5" r="3.5" fill="#8b8b96"/><path d="M7 -11 q5 -8 11 -6" fill="none" stroke="#c9a86a" stroke-width="3"/><circle cx="18" cy="-17" r="5" fill="#ffb02e" stroke="#fff4d0" stroke-width="2"/>'
+};
+const layersSvg = (layers: Layer[], delay: number): string =>
+  layers
+    .map(
+      ([name, s, anim, wait, dx = 0, dy = 0, ground]) =>
+        `<g transform="translate(${dx} ${dy})${ground ? ` scale(1 ${FL})` : ''}"><image class="v-${anim}" href="${vfxUrl(name)}" x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" style="animation-delay:${(wait + delay).toFixed(2)}s"/></g>`
+    )
+    .join('');
+const place = (x: number, y: number) => `transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"`;
+function shotSvg({ shot, x, y, dx, dy, t0, flight }: Shot, t: number): string {
+  const delay = (t0 - t) / 1000,
+    lag = calm.matches ? 0 : flight / 1000, // senza la palla in volo, lo scoppio è subito
+    landing = LANDING[shot] ?? [],
+    lands = `<g class="fx" ${place(x + dx, y + dy - 12)}>${layersSvg(calm.matches ? landing.slice(0, 1) : landing, delay + lag)}</g>`;
+  if (calm.matches) return lands;
+  const lob = shot === 'bomba',
+    time = `animation-duration:${flight}ms;animation-delay:${delay.toFixed(2)}s`,
+    angle = (Math.atan2(dy, dx) * 180) / Math.PI,
+    // il fumo esce dalla parte in cui si spara: le immagini vanno solo a destra o a sinistra
+    muzzle = `<g class="fx" ${place(x, y - 16)}><g transform="scale(${dx < 0 ? -1 : 1} 1)">${layersSvg(MUZZLE[shot] ?? [], delay)}</g></g>`,
+    ball = lob
+      ? `<ellipse cy="26" rx="13" ry="6" fill="#000" opacity=".35"/><g class="lob" style="${time}">${BALL[shot]}</g>`
+      : `<g transform="rotate(${angle.toFixed(1)})">${BALL[shot]}</g>`;
+  return `${muzzle}<g ${place(x, y - 16)}><g class="shot" data-shot="${shot}" style="--dx:${dx.toFixed(1)}px;--dy:${dy.toFixed(1)}px;${time}">${ball}</g></g>${lands}`;
+}
 export function fxSvg(f: Effect | Shot, t: number): string {
-  if (f.kind === 'freccia')
-    return calm.matches
-      ? ''
-      : `<g transform="translate(${f.x.toFixed(1)} ${(f.y - 16).toFixed(1)})"><g class="shot" style="--dx:${f.dx.toFixed(1)}px;--dy:${f.dy.toFixed(1)}px;animation-delay:${((f.t0 - t) / 1000).toFixed(2)}s"><g transform="rotate(${((Math.atan2(f.dy, f.dx) * 180) / Math.PI).toFixed(1)})">${f.ball ? '<circle r="6" fill="#2d2d2d" stroke="#f6ecd4" stroke-width="2"/><path d="M-10 0 H-30" stroke="#f6ecd4" stroke-width="3" opacity=".7"/></g></g></g>' : `<path d="M-22 0 H14" stroke="#5a3a12" stroke-width="4"/><path d="M12 -7 L26 0 L12 7 Z" fill="#dfe6ea" stroke="#2a2118" stroke-width="2"/><path d="M-22 0 l-7 -6 M-22 0 l-7 6 M-16 0 l-7 -6 M-16 0 l-7 6" stroke="#f6ecd4" stroke-width="2.5"/></g></g></g>`}`;
+  if ('shot' in f) return shotSvg(f, t);
   const layers = calm.matches ? VFX[f.kind].slice(0, 1) : VFX[f.kind]; // con meno movimento: un solo alone
-  return (
-    `<g class="fx" data-fx="${f.kind}" transform="translate(${f.x.toFixed(1)} ${(f.y - 12).toFixed(1)})">` +
-    layers
-      .map(
-        ([name, s, anim, wait, dx = 0, dy = 0, ground]) =>
-          `<g transform="translate(${dx} ${dy})${ground ? ` scale(1 ${FL})` : ''}"><image class="v-${anim}" href="${vfxUrl(name)}" x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" style="animation-delay:${(wait + (f.t0 - t) / 1000).toFixed(2)}s"/></g>`
-      )
-      .join('') +
-    '</g>'
-  );
+  return `<g class="fx" data-fx="${f.kind}" ${place(f.x, f.y - 12)}>${layersSvg(layers, (f.t0 - t) / 1000)}</g>`;
 }

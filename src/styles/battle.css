@@ -585,7 +585,8 @@ svg.can-move .hex:hover .lit {
   filter: grayscale(1) brightness(0.8) contrast(0.85);
 }
 .scia {
-  animation: scia 1.6s ease-in both;
+  opacity: 0; /* la freccia compare quando parte la spinta */
+  animation: scia 1.6s ease-in forwards;
 }
 @keyframes scia {
   0%,
@@ -604,17 +605,37 @@ svg.can-move .hex:hover .lit {
   pointer-events: none;
 }
 .shot {
-  animation: shot 0.3s linear both;
+  animation: shot linear both;
 }
 @keyframes shot {
+  99% {
+    opacity: 1;
+  }
   to {
+    opacity: 0;
     transform: translate(var(--dx), var(--dy));
+  }
+}
+/* La palla della bombarda sale e ricade, la sua ombra resta a terra */
+.lob {
+  animation: lob both;
+}
+@keyframes lob {
+  0% {
+    animation-timing-function: ease-out;
+  }
+  50% {
+    transform: translateY(-110px);
+    animation-timing-function: ease-in;
   }
 }
 .fx image {
   transform-box: fill-box;
   transform-origin: center;
-  animation: 0.85s ease-out both;
+  /* per esteso: il minificatore riduce a `none` la forma breve senza nome */
+  animation-duration: 0.85s;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
 }
 .fx .v-burst {
   animation-name: v-burst;

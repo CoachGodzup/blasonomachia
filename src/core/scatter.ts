@@ -5,6 +5,7 @@ import {
   S,
   alive,
   checkOver,
+  flightOf,
   inReach,
   inSight,
   label,
@@ -41,21 +42,22 @@ export function scatter(att: Unit, at: Hex, before: (e: Unit) => number = () => 
 export function fling(att: Unit, flung: Flung[]): void {
   const standing = flung.filter(({ foe }) => foe.hp > 0);
   if (standing.length) then(att.side, plural(T.log.scatters, standing.length, { who: label(standing[0].foe) }));
-  for (const { foe, o } of standing) settle(foe, o, 330);
+  for (const { foe, o } of standing) settle(foe, o, flightOf(att) + 40);
 }
 
+/** Every hex a bombard reaches from where it stands, whether or not the shot would do anything there. */
+export const coverOf = (u: Unit): Hex[] =>
+  u.attacked || !C(u).sparpaglia
+    ? []
+    : [...S.map.cells.values()].filter(
+        c => inReach(u, hexDist(u.q, u.r, c.q, c.r)) && inSight(u.q, u.r, c.q, c.r) && unitAt(c.q, c.r)?.side !== u.side
+      );
 /** The empty hexes a bombard can aim at: only where the shot would throw somebody back, and where it cannot walk. */
 export function aimsOf(u: Unit): Hex[] {
-  if (u.attacked || !C(u).sparpaglia) return [];
+  const cover = coverOf(u);
+  if (!cover.length) return [];
   const steps = reachable(u);
-  return [...S.map.cells.values()].filter(
-    c =>
-      inReach(u, hexDist(u.q, u.r, c.q, c.r)) &&
-      !steps.has(key(c.q, c.r)) &&
-      !unitAt(c.q, c.r) &&
-      inSight(u.q, u.r, c.q, c.r) &&
-      scatter(u, c).length > 0
-  );
+  return cover.filter(c => !steps.has(key(c.q, c.r)) && !unitAt(c.q, c.r) && scatter(u, c).length > 0);
 }
 /** A shot at an empty hex. At an enemy it is an attack like the others. */
 export function shootAt(att: Unit, at: Hex): Flung[] {

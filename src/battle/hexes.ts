@@ -36,11 +36,16 @@ export function edgePath(q: number, r: number, test: (q: number, r: number) => b
     dirs = r & 1 ? EDGE_NB_ODD : EDGE_NB_EVEN;
   return dirs.map(([dq, dr], i) => (test(q + dq, r + dr) ? `M${pts([v[i]])}L${pts([v[(i + 1) % 6]])}` : '')).join('');
 }
-/* Bordo spesso e tratteggiato attorno all'area di movimento (unione degli esagoni raggiungibili). */
-export function reachBorderSvg(reach: Map<string, Step>): string {
-  const dest = [...reach].filter(([, v]) => v.d > 0).map(([k]) => k),
-    set = new Set(dest);
-  const d = dest.map(k => edgePath(...(k.split(',').map(Number) as Pair), (q, r) => !set.has(key(q, r)))).join('');
+/** A thick outline around an area of hexes, given by key. */
+function areaBorderSvg(area: Set<string>, colour: string, dash = ''): string {
+  const d = [...area]
+    .map(k => edgePath(...(k.split(',').map(Number) as Pair), (q, r) => !area.has(key(q, r))))
+    .join('');
   if (!d) return '';
-  return `<g pointer-events="none" fill="none" stroke-linecap="round"><path d="${d}" stroke="rgba(8,14,22,.6)" stroke-width="7.5"/><path d="${d}" stroke="#d3eaff" stroke-width="4.2" stroke-dasharray="11 7"/></g>`;
+  return `<g pointer-events="none" fill="none" stroke-linecap="round"><path d="${d}" stroke="rgba(8,14,22,.6)" stroke-width="7.5"/><path d="${d}" stroke="${colour}" stroke-width="4.2"${dash && ` stroke-dasharray="${dash}"`}/></g>`;
 }
+/* Area di movimento: bordo azzurro tratteggiato */
+export const reachBorderSvg = (reach: Map<string, Step>): string =>
+  areaBorderSvg(new Set([...reach].filter(([, v]) => v.d > 0).map(([k]) => k)), '#d3eaff', '11 7');
+/* Zona di tiro della bombarda: bordo arancione continuo */
+export const coverBorderSvg = (cover: Set<string>): string => areaBorderSvg(cover, '#ff9d2e');

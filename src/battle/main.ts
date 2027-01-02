@@ -46,7 +46,16 @@ import {
   type SavedShield
 } from '../shared/storage.ts';
 import { achievementSvg, armsSvg, defeatSvg, drawSvg } from './arms.ts';
-import { animateClash, backdrop, buildBoard, portrait, renderBoard, resetMotion } from './board.ts';
+import {
+  animateClash,
+  backdrop,
+  buildBoard,
+  fadeAway,
+  motionLeft,
+  portrait,
+  renderBoard,
+  resetMotion
+} from './board.ts';
 import { cameraBusy, fitBoard, initZoom, lookAt, lookAway, zoomBy } from './camera.ts';
 import { FX_MS, VFX, calm, type Effect } from './effects.ts';
 import { quakeFrom, renderPanels } from './preview.ts';
@@ -153,7 +162,10 @@ on.float = (u, text, kind, wait = 0) => {
     floats.splice(floats.indexOf(f), 1);
   }, 1350 + delay);
 };
-on.fx = pushFx;
+on.fx = (at, kind, wait = 0, quiet) => {
+  pushFx(at, kind, wait, quiet);
+  if ('id' in at && (at as Unit).hp <= 0) fadeAway(at as Unit, wait);
+};
 on.banner = (text, bg) => {
   const b = $('banner');
   b.innerHTML = `<b style="--c:${LOOKS[bg].hex === '#1B1B1F' ? '#6a4fa0' : LOOKS[bg].hex}">${esc(text)}!</b>`;
@@ -167,6 +179,7 @@ on.banner = (text, bg) => {
 on.clash = (a, d, far) => {
   animateClash(a, d, far);
   sound('colpo');
+  if (CREATURES[a.cre].sparpaglia) sound('rosso', G.flightOf(a));
 };
 on.step = u => sound(CREATURES[u.cre].fly ? 'volo' : 'passo');
 
@@ -306,23 +319,24 @@ function toggleInfo(key: Side | Tincture | null): void {
 
 /* Colpo vero: se qualcuno si sposta, la sua freccia resta un momento sulla plancia */
 function hit(act: Unit, def: Unit): void {
-  leaveTrails(() => {
+  leaveTrails(act, () => {
     const o = G.attack(act, def);
     return [{ foe: def, o }, ...o.flung];
   });
 }
 /** Does the blow, and leaves on the board the arrows of whoever it moves. */
-function leaveTrails(blow: () => { foe: Unit; o: Shove }[]): void {
+function leaveTrails(att: Unit, blow: () => { foe: Unit; o: Shove }[]): void {
   const at = new Map(S.units.map(u => [u, hexCenter(u.q, u.r)])),
+    delay = calm.matches ? 0 : G.flightOf(att),
     pushed = blow();
   ui.show = null;
   for (const { foe, o } of pushed) {
     if (!o.land) continue;
-    const t: Trail = { from: at.get(foe)!, to: hexCenter(o.land.q, o.land.r), t0: now() };
+    const t: Trail = { from: at.get(foe)!, to: hexCenter(o.land.q, o.land.r), t0: now() + delay };
     trails.push(t);
     setTimeout(() => {
       trails.splice(trails.indexOf(t), 1);
-    }, 1700);
+    }, 1700 + delay);
   }
 }
 
@@ -364,7 +378,7 @@ function shakeFrom(act: Unit, step: Step): void {
 /** The bombard shoots at an empty hex: like a blow, it ends the move. */
 function shell(act: Unit, at: Hex): void {
   lookAway(600);
-  leaveTrails(() => G.shootAt(act, at));
+  leaveTrails(act, () => G.shootAt(act, at));
   if (S.over) return render();
   endMove(act);
 }
@@ -438,6 +452,11 @@ function back(): void {
 
 /* ---------- Computer ---------- */
 function aiTurn() {
+  const left = motionLeft(); // chi è stato spinto finisce di scivolare
+  if (left) {
+    aiTimer = window.setTimeout(aiTurn, left);
+    return;
+  }
   const game = S,
     p = G.plan('B'),
     later = (f: () => void, ms: number) => {
@@ -472,7 +491,7 @@ function aiTurn() {
         ui.show = { act: p.u, aim };
         renderPanels(); // fa vedere dove cade il colpo e chi spinge via
         return later(() => {
-          leaveTrails(() => G.shootAt(p.u, aim));
+          leaveTrails(p.u, () => G.shootAt(p.u, aim));
           render();
           later(() => endMove(p.u), 60);
         }, 700);

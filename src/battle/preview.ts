@@ -94,7 +94,7 @@ function fromThere<T>(act: Unit, step: Step, fn: () => T): T {
 }
 /** The earthquake the giant would make by ending its move on `step`. */
 export const quakeFrom = (act: Unit, step: Step): G.QuakeBlow[] => fromThere(act, step, () => G.quakeBlows(act));
-const quakeArea = (step: Step): string =>
+const ringSvg = (step: Hex): string =>
   G.neighbors(step.q, step.r)
     .filter(([q, r]) => G.inBoard(q, r))
     .map(
@@ -171,11 +171,12 @@ function renderPreview(): Losses {
   const a = ui.show || aim();
   let html = '';
   let losses: Losses = new Map();
-  if (a.act && a.foe && a.o) html = hitSvg(a.act, a.foe, a.o, losses);
+  if (a.act && a.foe && a.o)
+    html = (CREATURES[a.act.cre].sparpaglia ? ringSvg(a.foe) : '') + hitSvg(a.act, a.foe, a.o, losses);
   else if (a.act && a.aim) {
     const flung = G.scatter(a.act, a.aim);
     loseAround({ crash: null, near: [], blast: 0, flung }, losses);
-    html = flungSvg(a.aim, flung);
+    html = ringSvg(a.aim) + flungSvg(a.aim, flung);
   } else if (a.act && a.step) {
     const { act, step } = a;
     html = fromThere(act, step, () =>
@@ -191,7 +192,7 @@ function renderPreview(): Losses {
     );
     if (G.quake(act))
       html +=
-        quakeArea(step) +
+        ringSvg(step) +
         fromThere(act, step, () =>
           G.quakeBlows(act)
             .map(({ foe, o }) => hitSvg(act, foe, o, losses))
