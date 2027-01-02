@@ -37,25 +37,23 @@ function duel(a, at, b, foeAt) {
 test('una pedina ferita colpisce forte come prima', () => {
   const { u, e } = duel('leone', [3, 4], 'cinghiale', [4, 4]);
   u.hp = 10;
-  assert.equal(g.outcome(u, e).dmg, 20);
-  u.moved = 2;
-  assert.equal(g.outcome(u, e).dmg, 30);
+  assert.equal(g.outcome(u, e).dmg, u.danno);
 });
 
 test('spinta: sposta, toglie la risposta, e contro una roccia o una pedina costa 10 di salute', () => {
   let d = duel('cinghiale', [2, 4], 'leone', [3, 4]);
   g.attack(d.u, d.e);
-  assert.deepEqual([d.e.q, d.e.r, d.e.hp, d.u.hp], [4, 4, 30, 60]);
+  assert.deepEqual([d.e.q, d.e.r, d.e.hp, d.u.hp], [4, 4, 40, 70]);
   d = duel('cinghiale', [3, 3], 'leone', [4, 3]);
   g.attack(d.u, d.e); // dietro c'è la roccia (5,3)
-  assert.deepEqual([d.e.q, d.e.hp, d.u.hp], [4, 20, 40], 'resta lì, quindi risponde');
+  assert.deepEqual([d.e.q, d.e.hp, d.u.hp], [4, 30, 40], 'resta lì, quindi risponde');
   d = duel('cinghiale', [2, 4], 'leone', [3, 4]);
   Object.assign(d.e2, { q: 4, r: 4 });
   g.attack(d.u, d.e);
-  assert.deepEqual([d.e.q, d.e.hp, d.e2.hp], [3, 20, 30]);
+  assert.deepEqual([d.e.q, d.e.hp, d.e2.hp], [3, 30, 50]);
   d = duel('cinghiale', [2, 4], 'gigante', [3, 4]);
   g.attack(d.u, d.e);
-  assert.deepEqual([d.e.q, d.u.hp], [3, 60], 'il gigante non si sposta e non risponde');
+  assert.deepEqual([d.e.q, d.u.hp], [3, 70], 'il gigante non si sposta e non risponde');
   d = duel('cavallo', [2, 4], 'leone', [3, 4]);
   assert.equal(g.outcome(d.u, d.e).land, null);
   d.u.moved = 2;
@@ -94,7 +92,7 @@ test('bordo: nel vuoto si cade, contro il muro si perde 10', () => {
     d.S.map.edge = edge;
     const o = g.attack(d.u, d.e);
     assert.equal(o.fall, fall);
-    assert.equal(d.e.hp, fall ? 0 : 20, edge);
+    assert.equal(d.e.hp, fall ? 0 : 30, edge);
   }
 });
 
@@ -128,11 +126,11 @@ test('tempio: chi ci sta a inizio round recupera 20; torre di guardia: +10 danni
   assert.equal(g.outcome(a, b).dmg, g.outcome({ ...a, q: 3, r: 5 }, b).dmg, 'da vicino la torre di guardia non conta');
 });
 
-test('aquila: contro le torri fa il suo danno, senza bonus', () => {
+test('aquila: in picchiata fa 10 danni in più alle torri', () => {
   const { u } = duel('aquila', [1, 4], 'leone', [8, 8]),
     tower = g.towerOf('B');
   Object.assign(u, { q: tower.q - 1, r: tower.r });
-  assert.equal(g.outcome(u, tower).dmg, u.danno);
+  assert.equal(g.outcome(u, tower).dmg, u.danno + 10);
 });
 
 test('gli oggetti in più della plancia (tools/build-scenery-campioni.py) ci sono tutti', () => {
@@ -149,7 +147,7 @@ test('acqua: chi cammina è eliminato, chi vola si ferma sulla riva', () => {
     d.S.map.cells.get('4,4').wall = 'acqua';
     const o = g.attack(d.u, d.e);
     assert.equal(o.drown, dead);
-    assert.equal(d.e.hp, dead ? 0 : 30);
+    assert.equal(d.e.hp, dead ? 0 : 30); // il grifone ne ha 50
     assert.equal(d.e.q, dead ? 4 : 3);
   }
 });
@@ -162,7 +160,7 @@ test('grifone: spinge di 1 come gli altri, senza scegliere dove, e vola di 5 esa
   g.attack(x.u, x.e);
   assert.deepEqual([x.e.q, x.e.r], [4, 4]);
   assert.equal(g.CREATURES.grifone.vel, 5);
-  assert.equal(Math.max(...[...g.reachable(x.u).values()].map(v => v.d)), 5, 'uno più del cavallo');
+  assert.equal(Math.max(...[...g.reachable(x.u).values()].map(v => v.d)), 5, 'come il cavallo');
 });
 
 test("capo d'aquila: più passi a tutti, giganti compresi, mai alla torre", () => {
@@ -204,12 +202,12 @@ test('capo di spinta: contro il muro costa 20, contro una pedina 10, e la torre 
   d.S.map.edge = 'muro';
   g.COMP.A.capo = 'spinta';
   let o = g.attack(d.u, d.e);
-  assert.deepEqual([o.edge, o.bump, d.e.hp], [true, 20, 0]);
+  assert.deepEqual([o.edge, o.bump, d.e.hp], [true, 20, 10]);
   d = duel('leone', [2, 4], 'leone', [3, 4]);
   g.COMP.A.capo = 'spinta';
   Object.assign(d.e2, { q: 4, r: 4 });
   o = g.attack(d.u, d.e);
-  assert.deepEqual([o.bump, d.e.hp], [10, 10]);
+  assert.deepEqual([o.bump, d.e.hp], [10, 20]);
   const tower = g.towerOf('B');
   Object.assign(d.u, { q: tower.q - 1, r: tower.r, attacked: false });
   assert.equal(g.outcome(d.u, tower).land, null);
@@ -221,7 +219,7 @@ test('gigante: non attacca e non risponde; il terremoto segue colore e capo', ()
   const hit = duel('leone', [2, 4], 'gigante', [3, 4]);
   assert.equal(g.outcome(hit.u, hit.e).ret, 0);
   const x = duel('gigante', [2, 4], 'leone', [4, 4]);
-  Object.assign(x.u, { danno: 30, lama: 10 });
+  Object.assign(x.u, { danno: 50, lama: 10 });
   g.move(x.u, 3, 4, 1);
   assert.equal(x.e.hp, 0);
 });
@@ -229,13 +227,13 @@ test('gigante: non attacca e non risponde; il terremoto segue colore e capo', ()
 test('gigante: terremoto quando si muove, una volta per turno, e non si torna indietro', () => {
   const { u, e } = duel('gigante', [2, 4], 'leone', [4, 4]);
   g.move(u, 3, 4, 1);
-  assert.equal(e.hp, 20, "il leone accanto alla casella d'arrivo perde 20");
+  assert.equal(e.hp, 40, "il leone accanto alla casella d'arrivo perde 20");
   assert.equal(u.stomped, true);
   assert.ok(!g.undo(u), 'dopo il terremoto non si torna indietro');
   const still = duel('gigante', [3, 4], 'leone', [4, 4]);
   assert.equal(g.canAct(still.u), true);
   g.endMove(still.u);
-  assert.equal(still.e.hp, 20, 'anche restando fermo scuote, quando chiude la mossa');
+  assert.equal(still.e.hp, 40, 'anche restando fermo scuote, quando chiude la mossa');
   const tower = duel('gigante', [6, 4], 'leone', [8, 8]),
     T = g.towerOf('B');
   T.novice = false; // dal secondo round
@@ -253,10 +251,10 @@ test('colori della figura: tutti costano un quarto della salute, e nient’altro
     return g.alive('A')[0];
   };
   const stat = u => [u.hp, u.danno, u.vicino, u.vel, u.lama, u.spark];
-  assert.deepEqual(stat(one('leone', null)), [40, 20, 20, 4, 0, null], 'al naturale');
+  assert.deepEqual(stat(one('leone', null)), [60, 30, 30, 4, 0, null], 'al naturale');
   for (const tint of g.TINTS) {
-    assert.deepEqual(stat(one('leone', tint)), [30, 20, 20, 4, 0, tint]);
-    assert.deepEqual(stat(one('gigante', tint)), [45, 20, 20, 2, 0, tint]);
+    assert.deepEqual(stat(one('leone', tint)), [45, 30, 30, 4, 0, tint]);
+    assert.deepEqual(stat(one('gigante', tint)), [60, 20, 20, 2, 0, tint]);
   }
 });
 
@@ -285,7 +283,7 @@ test('aquila: nessuna risposta, distrae per tutto il round e ha sempre 3 passi p
   assert.equal(g.outcome(friend, e).ret, 0);
   g.startRound(2);
   e.hp = 50;
-  assert.equal(g.outcome(friend, e).ret, 20);
+  assert.equal(g.outcome(friend, e).ret, 30);
 });
 
 test('viverna: pietrifica fino a 2 esagoni, e chi è di pietra non risponde', () => {
@@ -297,7 +295,7 @@ test('viverna: pietrifica fino a 2 esagoni, e chi è di pietra non risponde', ()
   e.q = 4;
   g.attack(u, e);
   assert.ok(g.isStone(e));
-  assert.deepEqual([e.hp, u.hp], [30, 40]);
+  assert.deepEqual([e.hp, u.hp], [40, 40]);
   Object.assign(friend, { q: 3, r: 4 });
   assert.equal(g.outcome(friend, e).ret, 0);
 });
@@ -781,7 +779,7 @@ test('torri: al primo round niente le danneggia, dal secondo sì', () => {
   assert.ok(g.targetsOf(d.u).includes(T));
 });
 
-test('leone: se si muove e non attacca, il ruggito immobilizza i nemici accanto', () => {
+test('leone: se si muove, il ruggito immobilizza i nemici accanto', () => {
   const d = duel('leone', [2, 4], 'leone', [4, 4]);
   g.move(d.u, 3, 4, 1);
   g.endMove(d.u);
@@ -793,7 +791,7 @@ test('leone: se si muove e non attacca, il ruggito immobilizza i nemici accanto'
   const hit = duel('leone', [2, 4], 'cinghiale', [4, 4]);
   g.move(hit.u, 3, 4, 1);
   g.attack(hit.u, hit.e);
-  assert.deepEqual(g.roarTargets(hit.u), [], 'chi attacca non ruggisce');
+  assert.deepEqual(g.roarTargets(hit.u), [hit.e], 'ruggisce anche chi ha colpito');
 });
 
 test('lande rosse: la lava ferma come l’acqua, e chi ci viene spinto è fuori gioco', () => {

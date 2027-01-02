@@ -25,7 +25,7 @@ import {
   unitAt,
   unitById
 } from '../core/rules.ts';
-import type { Field, FxKind, Hex, Pair, Side, SpellSpec, Tincture, Unit } from '../core/types.ts';
+import type { Field, FxKind, Hex, Pair, Shove, Side, SpellSpec, Step, Tincture, Unit } from '../core/types.ts';
 import { vfxUrl } from '../shared/assets.ts';
 import * as audio from '../shared/audio.ts';
 import { play as sound } from '../shared/audio.ts';
@@ -46,10 +46,19 @@ import {
   type SavedShield
 } from '../shared/storage.ts';
 import { achievementSvg, armsSvg, defeatSvg, drawSvg } from './arms.ts';
-import { animateClash, backdrop, buildBoard, portrait, renderBoard, resetMotion } from './board.ts';
+import {
+  animateClash,
+  backdrop,
+  buildBoard,
+  fadeAway,
+  motionLeft,
+  portrait,
+  renderBoard,
+  resetMotion
+} from './board.ts';
 import { cameraBusy, fitBoard, initZoom, lookAt, lookAway, zoomBy } from './camera.ts';
 import { FX_MS, VFX, calm, type Effect } from './effects.ts';
-import { renderPanels } from './preview.ts';
+import { quakeFrom, renderPanels } from './preview.ts';
 import { dirOf, keepSpellFocus, pips, renderSpells, spellTargetAt, spellWhy } from './spells.ts';
 import {
   S,
@@ -82,12 +91,23 @@ let currentSeed = 'classico';
 let log: LogLine[] = [];
 let bannerTimer = 0;
 
+function shakeBoard(): void {
+  if (calm.matches) return;
+  const board = $('board');
+  board.classList.remove('shake');
+  void board.getBoundingClientRect();
+  board.classList.add('shake');
+}
 function pushFx(u: Hex, kind: FxKind, wait = 0, quiet = false): void {
   const c = hexCenter(u.q, u.r),
     fx: Effect = { x: c.x, y: c.y, kind, t0: now() + wait };
   S.fx.push(fx);
-  if (kind !== 'colpo' && !quiet) sound(kind, wait);
+  if (kind !== 'colpo' && !quiet) sound(kind === 'terremoto' ? 'colpo' : kind, wait);
   const game = S;
+  if (kind === 'terremoto')
+    setTimeout(() => {
+      if (game === S) shakeBoard();
+    }, wait);
   setTimeout(() => {
     game.fx = game.fx.filter(f => f !== fx);
     if (game === S && !S.over) render();
@@ -133,33 +153,33 @@ on.log = (side, html, cls = '') => {
   log.push({ side, html, cls });
   if (log.length > 120) log.shift();
 };
-on.float = (u, text, kind) => {
-  const f: Floater = { ...hexCenter(u.q, u.r), text, kind, t0: now() + (kind === 'dmg' ? 150 : 0) };
+on.float = (u, text, kind, wait = 0) => {
+  const delay = kind === 'dmg' ? Math.max(150, wait) : 0,
+    f: Floater = { ...hexCenter(u.q, u.r), text, kind, t0: now() + delay };
   f.y -= 22 * floats.filter(o => o.x === f.x && Math.abs(o.t0 - f.t0) < 300).length;
   floats.push(f);
   setTimeout(() => {
     floats.splice(floats.indexOf(f), 1);
-  }, 1500);
+  }, 1350 + delay);
 };
-on.fx = pushFx;
+on.fx = (at, kind, wait = 0, quiet) => {
+  pushFx(at, kind, wait, quiet);
+  if ('id' in at && (at as Unit).hp <= 0) fadeAway(at as Unit, wait);
+};
 on.banner = (text, bg) => {
-  const b = $('banner'),
-    board = $('board');
+  const b = $('banner');
   b.innerHTML = `<b style="--c:${LOOKS[bg].hex === '#1B1B1F' ? '#6a4fa0' : LOOKS[bg].hex}">${esc(text)}!</b>`;
-  board.classList.remove('shake');
-  if (!calm.matches) {
-    void board.getBoundingClientRect();
-    board.classList.add('shake');
-  }
+  shakeBoard();
   clearTimeout(bannerTimer);
   bannerTimer = window.setTimeout(() => {
     b.innerHTML = '';
-    board.classList.remove('shake');
+    $('board').classList.remove('shake');
   }, 1700);
 };
 on.clash = (a, d, far) => {
   animateClash(a, d, far);
   sound('colpo');
+  if (CREATURES[a.cre].sparpaglia) sound('rosso', G.flightOf(a));
 };
 on.step = u => sound(CREATURES[u.cre].fly ? 'volo' : 'passo');
 
@@ -297,17 +317,27 @@ function toggleInfo(key: Side | Tincture | null): void {
   render();
 }
 
-/* Colpo vero: se il nemico si sposta, la freccia resta un momento sulla plancia */
+/* Colpo vero: se qualcuno si sposta, la sua freccia resta un momento sulla plancia */
 function hit(act: Unit, def: Unit): void {
-  const from = hexCenter(def.q, def.r),
-    o = G.attack(act, def);
+  leaveTrails(act, () => {
+    const o = G.attack(act, def);
+    return [{ foe: def, o }, ...o.flung];
+  });
+}
+/** Does the blow, and leaves on the board the arrows of whoever it moves. */
+function leaveTrails(att: Unit, blow: () => { foe: Unit; o: Shove }[]): void {
+  const at = new Map(S.units.map(u => [u, hexCenter(u.q, u.r)])),
+    delay = calm.matches ? 0 : G.flightOf(att),
+    pushed = blow();
   ui.show = null;
-  if (!o.land) return;
-  const t: Trail = { from, to: hexCenter(o.land.q, o.land.r), t0: now() };
-  trails.push(t);
-  setTimeout(() => {
-    trails.splice(trails.indexOf(t), 1);
-  }, 1700);
+  for (const { foe, o } of pushed) {
+    if (!o.land) continue;
+    const t: Trail = { from: at.get(foe)!, to: hexCenter(o.land.q, o.land.r), t0: now() + delay };
+    trails.push(t);
+    setTimeout(() => {
+      trails.splice(trails.indexOf(t), 1);
+    }, 1700 + delay);
+  }
 }
 
 /* ---------- Comandi ---------- */
@@ -323,12 +353,40 @@ function pick(u: Unit | null): void {
   G.select(u);
   render();
 }
-/** Moves the board closer to a blow, keeping in view the attacker and the hex the target would land on. */
+/** Moves the board closer to a blow, keeping in view the attacker and the hexes where the pushed would land. */
 function lookAtBlow(act: Unit, tgt: Unit): void {
-  const { land } = outcome(act, tgt);
+  const { land, flung } = outcome(act, tgt);
   lookAt(
     hexCenter(tgt.q, tgt.r),
-    [act, land].flatMap(at => (at ? [hexCenter(at.q, at.r)] : []))
+    [act, land, ...flung.map(f => f.o.land)].flatMap(at => (at ? [hexCenter(at.q, at.r)] : []))
+  );
+}
+/** Moves the board closer to an earthquake, with everyone it strikes in view. */
+function lookAtQuake(step: Step, blows: G.QuakeBlow[]): void {
+  lookAt(
+    hexCenter(step.q, step.r),
+    blows.flatMap(({ foe, o }) => [foe, o.land].flatMap(at => (at ? [hexCenter(at.q, at.r)] : [])))
+  );
+}
+/** The giant walks to `step`, or stays where it is, and shakes the ground: like a blow, it ends the move. */
+function shakeFrom(act: Unit, step: Step): void {
+  lookAway(600);
+  if (step.d) G.move(act, step.q, step.r, step.d);
+  if (S.over) return render();
+  endMove(act);
+}
+/** The bombard shoots at an empty hex: like a blow, it ends the move. */
+function shell(act: Unit, at: Hex): void {
+  lookAway(600);
+  leaveTrails(act, () => G.shootAt(act, at));
+  if (S.over) return render();
+  endMove(act);
+}
+/** Moves the board closer to a shot at an empty hex, with whoever it throws back in view. */
+function lookAtShell(act: Unit, at: Hex): void {
+  lookAt(
+    hexCenter(at.q, at.r),
+    G.scatter(act, at).flatMap(({ foe, o }) => [foe, o.land].flatMap(h => (h ? [hexCenter(h.q, h.r)] : [])))
   );
 }
 function boardClick(q: number, r: number, touch = false): void {
@@ -338,27 +396,40 @@ function boardClick(q: number, r: number, touch = false): void {
   if (ui.spell) return spellClick(q, r);
   const act = activeUnit(),
     tgt = unitAt(q, r);
+  // col dito non si passa sopra: il primo tocco fa vedere che cosa succede, il secondo colpisce
+  const untold = touch && asked !== key(q, r),
+    ask = (look: () => void) => {
+      ui.confirm = key(q, r);
+      ui.hover = [q, r];
+      look();
+      renderPanels();
+    };
   if (tgt && tgt.side === S.turn) return pick(tgt);
   if (!act) return;
   if (tgt) {
-    if (!targetsOf(act).includes(tgt)) return renderPanels();
-    // col dito non si passa sopra: il primo tocco fa vedere che cosa succede, il secondo colpisce
-    if (touch && asked !== key(q, r)) {
-      ui.confirm = key(q, r);
-      ui.hover = [q, r];
-      lookAtBlow(act, tgt);
-      return renderPanels();
-    }
+    const blows = G.quakeBlows(act),
+      shaken = blows.some(b => b.foe === tgt),
+      here = { q: act.q, r: act.r, d: 0 };
+    if (!shaken && !targetsOf(act).includes(tgt)) return renderPanels();
+    if (untold) return ask(() => (shaken ? lookAtQuake(here, blows) : lookAtBlow(act, tgt)));
+    if (shaken) return shakeFrom(act, here);
     lookAway(600);
     return strike(act, tgt);
   }
   const step = reachable(act).get(key(q, r));
   if (step && step.d) {
+    const blows = quakeFrom(act, step);
+    if (blows.length) return untold ? ask(() => lookAtQuake(step, blows)) : shakeFrom(act, step);
     G.move(act, q, r, step.d);
     if (S.over) return render();
     if (isSpent(act)) return endMove(act); // senza altre azioni la mossa si chiude subito
     render();
-  } else renderPanels();
+    return;
+  }
+  const at = G.aimsOf(act).find(a => a.q === q && a.r === r);
+  if (!at) return renderPanels();
+  if (untold) return ask(() => lookAtShell(act, at));
+  shell(act, at);
 }
 const pass = () => {
   const u = activeUnit();
@@ -381,6 +452,11 @@ function back(): void {
 
 /* ---------- Computer ---------- */
 function aiTurn() {
+  const left = motionLeft(); // chi è stato spinto finisce di scivolare
+  if (left) {
+    aiTimer = window.setTimeout(aiTurn, left);
+    return;
+  }
   const game = S,
     p = G.plan('B'),
     later = (f: () => void, ms: number) => {
@@ -397,27 +473,46 @@ function aiTurn() {
     }, 200);
   G.select(p.u);
   render();
-  later(() => {
-    if (p.dest.d) {
-      G.move(p.u, p.dest.q, p.dest.r, p.dest.d);
-      render();
-      if (S.over) return;
-    }
-    const target = p.target && p.target.hp > 0 ? p.target : p.target && targetsOf(p.u)[0];
-    if (!target) return later(() => endMove(p.u), 150);
-    ui.show = { act: p.u, foe: target, o: outcome(p.u, target) };
-    renderPanels(); // fa vedere chi colpisce e dove lo manda
-    later(() => {
-      hit(p.u, target);
-      render();
-      const to = G.retreat(p.u);
-      if (to) {
-        G.move(p.u, to.q, to.r, to.d);
+  const quakes = quakeFrom(p.u, p.dest).length > 0;
+  if (quakes) {
+    ui.show = { act: p.u, step: p.dest };
+    renderPanels(); // fa vedere dove arriva il gigante e chi scuote
+  }
+  later(
+    () => {
+      ui.show = null;
+      if (p.dest.d) {
+        G.move(p.u, p.dest.q, p.dest.r, p.dest.d);
         render();
+        if (S.over) return;
       }
-      later(() => endMove(p.u), to ? 300 : 60);
-    }, 700);
-  }, 200);
+      const { aim } = p;
+      if (aim) {
+        ui.show = { act: p.u, aim };
+        renderPanels(); // fa vedere dove cade il colpo e chi spinge via
+        return later(() => {
+          leaveTrails(p.u, () => G.shootAt(p.u, aim));
+          render();
+          later(() => endMove(p.u), 60);
+        }, 700);
+      }
+      const target = p.target && p.target.hp > 0 ? p.target : p.target && targetsOf(p.u)[0];
+      if (!target) return later(() => endMove(p.u), quakes && p.dest.d ? 800 : 150);
+      ui.show = { act: p.u, foe: target, o: outcome(p.u, target) };
+      renderPanels(); // fa vedere chi colpisce e dove lo manda
+      later(() => {
+        hit(p.u, target);
+        render();
+        const to = G.retreat(p.u);
+        if (to) {
+          G.move(p.u, to.q, to.r, to.d);
+          render();
+        }
+        later(() => endMove(p.u), to ? 300 : 60);
+      }, 700);
+    },
+    quakes ? 900 : 200
+  );
 }
 
 /* ---------- Avvio ---------- */

@@ -11,7 +11,7 @@ The game speaks English, its main language, and Italian. Here creatures, chiefs,
 | On the shield | In battle |
 |---|---|
 | **Figure** | its units, with their abilities: two for each quarter of the shield |
-| **Colour of the figure** | a spark, used once a game, for a quarter of the health |
+| **Colour of the figure** | a spark, a small spell that comes back next to the tower, for a quarter of the health |
 | **Background** | the spell |
 | **Division** | how the team is made up |
 
@@ -32,7 +32,7 @@ Before adding a rule: can you read it on the shield? If not, it does not go in.
 
 ### The colour of the figure
 
-A coloured figure carries a **spark**: a small version of the spell of its colour. It goes off by itself, once a game, the first time it can do something. Every colour costs the same, a quarter of the health; natural gives nothing and costs nothing.
+A coloured figure carries a **spark**: a small version of the spell of its colour. It goes off by itself the first time it can do something, and then it is spent. Whoever starts a round next to its own tower gets it back. Every colour costs the same, a quarter of the health; natural gives nothing and costs nothing.
 
 | Colour | Spark | Goes off |
 |---|---|---|
@@ -41,9 +41,9 @@ A coloured figure carries a **spark**: a small version of the spell of its colou
 | Sable | +10 damage | at the first attack |
 | Azure | pushes by 1, from afar too | at the first attack on someone who can be moved |
 | Or | 10 damage less; the Abyss at strength 3 leaves 10 health instead of killing | at the first damage received, spells included |
-| Argent | 20 health back | at the start of a round, once wounded |
+| Argent | 20 health back | at the start of a round, if wounded; next to the tower, every other round |
 
-An attack on someone under a dome does not spend the spark. The Giant spends it with the Earthquake, on the healthiest of the units it shakes.
+An attack on someone under a dome does not spend the spark. The Giant spends it with the Earthquake, on the healthiest of the units that survive it; azure adds its hex to the push.
 
 The bonus does not depend on the enemy: colours are never compared with each other, neither for attacks nor for spells.
 
@@ -58,7 +58,7 @@ The band at the top of the shield, optional and only one per house. It always co
 | Hospitaller (*ospedaliere*) | at the start of the round every wounded unit recovers 20 health |
 | Cannon (*cannone*) | whoever attacks also deals 10 damage to the enemies next to the target |
 | Bees (*api*) | a recruit every 2 rounds instead of 3, with 10 more health |
-| Bow (*arco*) | +10 damage to archers, centaurs and fusiliers |
+| Bow (*arco*) | +10 damage to archers, centaurs, fusiliers and bombards |
 | Fleur-de-lis (*giglio*) | +1 mana per round |
 | Ram (*spinta*) | whoever strikes up close pushes 1 hex further, giants included (never the tower); a collision with the edge wall costs 20 |
 | Moon (*luna*) | whoever attacks recovers half of the damage dealt, after the answer if there is one |
@@ -76,18 +76,20 @@ Every unit always strikes at full strength, even when wounded. Health and damage
 
 | Creature | Role | Health | Damage | Steps | Range | Ability |
 |---|---|---:|---:|---:|---:|---|
-| **Lion** (*leone*) | Ground | 40 | 20 | 4 | – | Assault: +10 damage if it takes at least 2 steps first. Roar: if it moves and does not attack, the adjacent enemies cannot move at their next move (the tower is not affected). |
-| **Boar** (*cinghiale*) | Ground | 60 | 10 | 5 | – | Push: moves whoever it hits by 1. |
-| **Horse** (*cavallo*) | Ground | 50 | 20 | 4 | – | Charge: if it takes at least 2 steps first, it pushes by 1. |
-| **Giant** (*gigante*) | Ground | 60 | 20 | 2 | – | Never strikes and never answers; only the Ram chief can move it. Earthquake: at every move it hits all the enemies next to it and uproots the trees there. |
-| **Eagle** (*aquila*) | Flying | 20 | 10 | 6 | – | Hit and run: whoever is hit answers nobody for the rest of the round; after the blow it has at least 3 steps to get away. |
-| **Griffin** (*grifone*) | Flying | 40 | 20 | 5 | – | Claws: pushes whoever it hits by 1. |
-| **Angel** (*angelo*) | Flying | 70 | 10 | 4 | – | Blessing: at the end of its move it gives back 10 health to the most wounded neighbour. |
-| **Wyvern** (*viverna*) | Flying | 40 | 10 | 6 | 2 | Stone gaze: whoever is hit turns to stone, does not answer and loses the next move, never two in a row. |
+| **Lion** (*leone*) | Ground | 60 | 30 | 4 | – | Roar: if it has moved, the enemies next to it at the end of its move cannot move at their next move, even after a blow (the tower is not affected). |
+| **Boar** (*cinghiale*) | Ground | 70 | 20 | 4 | – | Push: moves whoever it hits by 1. |
+| **Horse** (*cavallo*) | Ground | 50 | 20 | 5 | – | Charge: if it takes at least 2 steps first, +10 damage and it pushes by 1. |
+| **Giant** (*gigante*) | Ground | 80 | 20 | 2 | – | Never strikes and never answers; only the Ram chief can move it. Earthquake: where its move ends it hits all the enemies next to it, pushes them by 1 and uproots the trees there. |
+| **Eagle** (*aquila*) | Flying | 20 | 20 | 6 | – | Hit and run: whoever is hit answers nobody for the rest of the round; after the blow it has at least 3 steps to get away. Dive: +10 damage to towers. |
+| **Griffin** (*grifone*) | Flying | 50 | 20 | 5 | – | Claws: pushes whoever it hits by 1. |
+| **Angel** (*angelo*) | Flying | 60 | 20 | 4 | – | Shield: at the end of its move every friend next to it is shielded, and takes 10 damage less from the next blow. Never itself; two shields do not add up; the Abyss at strength 3 goes through. |
+| **Wyvern** (*viverna*) | Flying | 40 | 20 | 5 | 2 | Stone gaze: whoever is hit turns to stone, does not answer and loses the next move, never two in a row. |
 | **Archer** (*arciere*) | Shooter | 30 | 30 | 2 | 4 | Shoots without an answer. Up close it deals 10 damage. |
-| **Centaur** (*centauro*) | Shooter | 60 | 10 | 5 | 3 | Shoots without an answer, and runs. |
+| **Centaur** (*centauro*) | Shooter | 50 | 20 | 5 | 3 | Shoots without an answer, and runs. |
 | **Fusilier** (*fuciliere*) | Shooter | 40 | 40 | 2 | 3 | After every attack it skips a round to reload. Up close it deals 10 damage. |
+| **Bombard** (*bombarda*) | Shooter | 30 | 20 | 1 | 3-5 | Blast: it aims at any hex in range without a friend on it, if the shot hurts or moves somebody. The enemy there takes the damage; everybody next to that hex, friends included, is pushed 1 hex away, unhurt unless they collide or fall (not towers nor giants). Closer than 3 hexes it neither shoots nor answers. |
 
+- **Health follows one scale**, from the giant (80) to the eagle (20): whoever has to walk up to the enemy is sturdier, whoever flies or shoots pays for it in health.
 - Every creature has a different job, chosen by the author of the game: the numbers can be adjusted, the job cannot. There are no bonuses between roles.
 - **Drawings outside the game**: footman and knight are ready to become alternative looks for boar and horse. Wolf, serpent and tree are set aside. Shields saved with the earlier creatures still open.
 
@@ -95,11 +97,11 @@ Every unit always strikes at full strength, even when wounded. Health and damage
 
 - **Board** 9×9 (odd rows have one hex less). The map comes from the seed, see below.
 - **Turns**: the teams alternate, moving **one unit at a time**, chosen by whoever has the turn. The round ends when all have moved. The seed decides who starts, and it is the same in every round.
-- **Move**: the unit moves and then attacks, or ends with **End move** (*Fine mossa*). On the ground nobody can be crossed; flyers pass over units, rocks and water. Until it has struck, a unit can go back (not after an earthquake). The Giant's Earthquake goes off where it arrives, or where it stands if it ends its move without having moved. Its damage follows the Sword chief; the Cannon, Moon and Ram chiefs do not apply to it.
+- **Move**: the unit moves and then attacks, or ends with **End move** (*Fine mossa*). On the ground nobody can be crossed; flyers pass over units, rocks and water. Until it has struck, a unit can go back (not after an earthquake). The Giant's Earthquake goes off where it arrives next to an enemy, and ends the move, or where it stands if it ends its move without having moved. It pushes the enemies 1 hex away from the giant, never towers or other giants; felling trees alone does not end the move. Its damage follows the Sword chief; the Cannon, Moon and Ram chiefs do not apply to it.
 - **Answer**: whoever is attacked up close, survives and is still adjacent answers, once per round.
 - **Pushes and collisions**: the push goes in the direction of the blow. Against a rock, a wall or another unit it is a collision: 10 damage (to the unit that is bumped into as well). In water or lava, in a chasm or off the edge of a map without a wall, the unit is out of the game. Flyers do not drown: they stop on the shore.
 - **Shooting**: no answer; rocks stop it, water does not.
-- **Tower**: one per team, in the middle of the short side, with the shield of the house. 90 health, immobile, does not answer. At the start of the round it deals 10 damage to the closest enemy within 3 hexes and gives back 10 health to adjacent friends. In the first round both towers are safe: nothing damages them.
+- **Tower**: one per team, in the middle of the short side, with the shield of the house. 90 health, immobile, does not answer. At the start of the round it deals 10 damage to the closest enemy within 3 hexes and gives back 10 health, and a spent spark, to adjacent friends. In the first round both towers are safe: nothing damages them.
 - **Recruits**: every three rounds a unit comes out of each tower, taken in turn from the fields of the shield. It acts at once and is safe from attacks until the next round. If the hexes around the tower are taken, it does not come out.
 - **End**: whoever brings down the tower or eliminates all the units wins. After 20 rounds the tower in better shape wins; if they are even, whoever has more health on the field.
 
@@ -174,6 +176,7 @@ The bestiary assets are **Sodacan-style** SVGs from Wikimedia Commons, chosen fr
 | Archer | [Meuble héraldique Archer.svg](https://commons.wikimedia.org/wiki/File:Meuble_héraldique_Archer.svg), the figure in the [arms of Morsleben](https://commons.wikimedia.org/wiki/File:Wappen_Morsleben.png) | not stated on Commons | CC0 1.0 |
 | Tower | [Palacio torreado01.svg](https://commons.wikimedia.org/wiki/File:Palacio_torreado01.svg) | Xavigivax | CC BY-SA 4.0 |
 | Fusilier | [Coat of arms of Hetmanate.svg](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Hetmanate.svg) | Wowthatsmeow (with elements by Sodacan, MihalyVG, Felipe Fidelis Tobias) | CC BY-SA 4.0 |
+| Bombard | [Meuble héraldique Canon.svg](https://commons.wikimedia.org/wiki/File:Meuble_h%C3%A9raldique_Canon.svg) | Etxeko | CC BY-SA 4.0 |
 | Footman | [Coat of Arms of Posen.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Posen.svg) | Glasshouse (with elements by Sodacan and Heralder) | CC BY-SA 3.0 |
 | Knight | [Emblem of the Royal Cavalry Armory of Seville.svg](https://commons.wikimedia.org/wiki/File:Emblem_of_the_Royal_Cavalry_Armory_of_Seville.svg) | Heralder (horse and rider by Sodacan) | CC BY-SA 4.0 |
 | Giant | [Coat of Arms of Posen.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Posen.svg) and [Wildman Supporter (Heraldry).svg](https://commons.wikimedia.org/wiki/File:Wildman_Supporter_(Heraldry).svg) (club) | Glasshouse; club by Sodacan | CC BY-SA 3.0 |
@@ -184,7 +187,7 @@ The bestiary assets are **Sodacan-style** SVGs from Wikimedia Commons, chosen fr
 
 **Effects and sounds**: sprites from the [Kenney Particle Pack](https://kenney.nl/assets/particle-pack) (CC0) in `assets/kenney/vfx/` (spell animations and icons); sounds in `assets/audio/`. They are rebuilt with `tools/build-fx.py`; sources in `CREDITS.md`.
 
-**Palette and recolouring**: every tincture uses 3 *Inside* shades (light, medium, dark) + 1 *Outline* colour for the outer edges ([Sodacan color palette.svg](https://commons.wikimedia.org/wiki/File:Sodacan_color_palette.svg)); details and the *natural* version use the [uncommon palette](https://commons.wikimedia.org/wiki/File:Sodacan_uncommon_color_palette.svg): lion with Sodacan's original colours (tawny body and brown mane; in the tinctures the mane follows the body, one tone darker), eagle Brunatre with Buff beak and legs and Gules tongue, griffin with a Tenne body and the colours of the American eagle (Argent head, Brunatre wings, Or beak and legs, Sable claws, Gules tongue, natural eyes), boar Brunatre with Sable bristles and hooves, wolf Brunatre, wyvern Orange (a fantastic creature, for contrast) with Buff horns and belly plates, Sable spines and claws, Gules tongue and Argent teeth, serpent Celestial Azure, centaur with Sable hooves, horse with Argent/Sable eyes and Sable hooves; easter egg giantess with Tenne leaves and a covering of leaves on the breast. The tool `tools/sodacan.py` and the agent `.opencode/agents/sodacan.md` do the recolouring; `tools/build-bestiary-tokens.py` generates the **126 PNG tokens at 96×96** (`assets/tokens/`, `assets/tokens.json`) and the 512×512 copies (`assets/tokens-hd/`).
+**Palette and recolouring**: every tincture uses 3 *Inside* shades (light, medium, dark) + 1 *Outline* colour for the outer edges ([Sodacan color palette.svg](https://commons.wikimedia.org/wiki/File:Sodacan_color_palette.svg)); details and the *natural* version use the [uncommon palette](https://commons.wikimedia.org/wiki/File:Sodacan_uncommon_color_palette.svg): lion with Sodacan's original colours (tawny body and brown mane; in the tinctures the mane follows the body, one tone darker), eagle Brunatre with Buff beak and legs and Gules tongue, griffin with a Tenne body and the colours of the American eagle (Argent head, Brunatre wings, Or beak and legs, Sable claws, Gules tongue, natural eyes), boar Brunatre with Sable bristles and hooves, wolf Brunatre, wyvern Orange (a fantastic creature, for contrast) with Buff horns and belly plates, Sable spines and claws, Gules tongue and Argent teeth, serpent Celestial Azure, centaur with Sable hooves, horse with Argent/Sable eyes and Sable hooves; easter egg giantess with Tenne leaves and a covering of leaves on the breast. The tool `tools/sodacan.py` and the agent `.opencode/agents/sodacan.md` do the recolouring; `tools/build-bestiary-tokens.py` generates the **133 PNG tokens at 96×96** (`assets/tokens/`, `assets/tokens.json`) and the 512×512 copies (`assets/tokens-hd/`).
 
 **Bear and mounted knight** (not used yet): if they are needed, start from [Coat of arms of Princess Marie of Denmark.svg](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Princess_Marie_of_Denmark.svg) by Sodacan, CC BY-SA 3.0. Once used, it must be added to `CREDITS.md` too.
 

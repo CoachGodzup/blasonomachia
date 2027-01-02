@@ -4,6 +4,28 @@ What went into each version, newest first. Up to 0.10.0 the game was in Italian 
 
 ## Unreleased
 
+### Added
+
+- **Bombard**: a new shooter, fragile and slow (1 step). It aims at any hex from 3 to 5 away, empty ones too: it hurts the enemy there and pushes away everybody around, friends included. Seeds of random shields now give different shields.
+
+### Changed
+
+- **Shots**: the bombard lobs a flaming grenade that bursts where it lands, the fusilier fires a bullet with flash and smoke. Whoever is pushed slides away after the burst, unhurt or not, and whoever falls is seen falling.
+- **Board**: an orange outline shows where the chosen bombard can shoot, brighter where the shot does something.
+- **Effects**: spells and blows play their animations in full again; on the published site most of them were cut short.
+- **Colours**: a spent spark comes back to whoever starts the round next to its own tower.
+- **Creatures**: one scale of health, from the giant (80) to the eagle (20). Whoever walks is sturdier, whoever flies or shoots is more fragile. Health, damage and steps change for almost everyone.
+- **Lion**: roars after a blow too, if it has moved; 30 damage, without Assault.
+- **Horse**: the Charge also gives +10 damage.
+- **Angel**: instead of healing, it shields the friends next to it: 10 damage less from the next blow. A golden shield on the board shows who is covered.
+- **Eagle**: 20 damage, and the Dive: +10 to towers.
+- **Giant**: the Earthquake also pushes the enemies next to it 1 hex away, with the usual collisions and falls (not towers, nor other giants), and it ends the move, like a blow.
+- **Giant**: before it moves, the board shows the hexes that will shake, who is pushed and where; then the ground shakes when it lands. The computer's giant announces its earthquake too. Next to an enemy, a click on that enemy is enough to shake it without moving. On a touch screen the first touch shows, the second one does it.
+
+### Fixed
+
+- **Giant**: after a first step with an earthquake, a second step promised another one that never came. Felling a tree alone no longer uses up the earthquake.
+
 ## 0.10.1 — 2026-12-31
 
 ### Added

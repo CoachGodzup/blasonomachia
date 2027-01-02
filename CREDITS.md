@@ -24,6 +24,7 @@ The creatures in `scudo.html` (editor) and `battle.html` (battle) come from **So
 | **Archer** | [Meuble héraldique Archer.svg](https://commons.wikimedia.org/wiki/File:Meuble_héraldique_Archer.svg), same figure as [Wappen Morsleben.png](https://commons.wikimedia.org/wiki/File:Wappen_Morsleben.png) (Erika Fiedler, public domain) | not stated on Commons | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Outlines unchanged; three shades per part and a Sodacan-style edge added. Robe, hat and hose take the tincture (natural: Purpure robe and Eisenfarbe hose). |
 | **Tower** | [Palacio torreado01.svg](https://commons.wikimedia.org/wiki/File:Palacio_torreado01.svg) | Xavigivax | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Sodacanised (shades per face, shadows, lights, dark openings) and recoloured for every tincture (natural: Eisenfarbe); canvas made square; golden openings on the sable castle. |
 | **Fusilier** | [Coat of arms of Hetmanate.svg](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Hetmanate.svg) | Wowthatsmeow (with elements by Sodacan, MihalyVG, Felipe Fidelis Tobias) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Only the Cossack with the musket extracted. Robe, sash and breeches take the tincture (natural: Purpure and Eisenfarbe); skin, fur hat and weapons unchanged. |
+| **Bombard** | [Meuble héraldique Canon.svg](https://commons.wikimedia.org/wiki/File:Meuble_h%C3%A9raldique_Canon.svg) | Etxeko | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | The original is line art: redrawn in Sodacan style on the original outlines, with three flat shades, shadows and lights in place of the hatching on the barrel. Barrel and wheel take the tincture (natural: Eisenfarbe and Tenne); the Brunatre carriage and the black nails are fixed. |
 | **Footman** | [Coat of Arms of Posen.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Posen.svg) | Glasshouse (with elements by Sodacan and Heralder) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Only the man-at-arms extracted, without the banner. Armour and plumes take the tincture (natural: Eisenfarbe and Purpure); Or trim unchanged. |
 | **Knight** | [Emblem of the Royal Cavalry Armory of Seville.svg](https://commons.wikimedia.org/wiki/File:Emblem_of_the_Royal_Cavalry_Armory_of_Seville.svg) | Heralder (horse and rider by Sodacan) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Only the mounted knight extracted. Cloak, device, caparison and plumes take the tincture (natural: Brunatre and Purpure); armour unchanged. |
 | **Giant** | [Coat of Arms of Posen.svg](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Posen.svg) (body) and [Wildman Supporter (Heraldry).svg](https://commons.wikimedia.org/wiki/File:Wildman_Supporter_(Heraldry).svg) (club) | Glasshouse (with elements by Sodacan and Heralder); club by Sodacan | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Wild man with a club: body from Posen with the original pose of the arms, club added from the Wildman Supporter. Crown and girdle of leaves take the tincture (natural: Tenne); skin, beard and club keep their original colour in all tinctures. |
@@ -43,7 +44,7 @@ The creatures in `scudo.html` (editor) and `battle.html` (battle) come from **So
 ## Recolouring agent and tools
 
 - `tools/sodacan.py`: commands `palette`, `list`, `recolor` (`--tincture`, `--source`, `--outline`, `--uncommon`, `--flatten`), `creature` (explicit roles from the manifest, with fixed tinctures per part), `render`.
-- `tools/build-bestiary-tokens.py`: generates the 126 tokens (17 creatures + giantess × 7 variants).
+- `tools/build-bestiary-tokens.py`: generates the 133 tokens (18 creatures + giantess × 7 variants).
 - `assets/kenney/`: sprites of the spell effects (Kenney Particle Pack, CC0), data in `assets/kenney/sprites.json`.
 - `.opencode/agents/sodacan.md`: recolouring agent (main palette, and uncommon palette for details/natural, attribution rules).
 
@@ -112,6 +113,13 @@ In `assets/insegne/`, extracted with `tools/build-insegne.py` and converted to P
 | `ariete.png` | [Shield of the Royal Veterinary College, University of London](https://commons.wikimedia.org/wiki/File:Shield_of_the_Royal_Veterinary_College,_University_of_London.svg) | ET72 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | Only the ram's head extracted; fleece recoloured gold, horns and eyes in natural colours |
 
 The Maltese cross and the silver moon of the moon chief (`luna.png`) are drawn for the game; the idea of the three discs comes from the [Berlier de Vauplane arms](https://commons.wikimedia.org/wiki/File:Blason_famille_fr_Berlier_de_Vauplane.svg) by Jpgibert (CC BY 4.0); the eagle is the one in the bestiary.
+
+## Bombard's shot — Wikimedia Commons
+
+`assets/effetti/granata.svg`, licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), joins two works:
+
+- the ball of [Meuble héraldique Grenade enflammée.svg](https://commons.wikimedia.org/wiki/File:Meuble_h%C3%A9raldique_Grenade_enflamm%C3%A9e.svg) by **Heralder** and **Jean-Paul Gibert** (Jpgibert), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): original outline, new shadow and light;
+- the flame of [Heraldic Flame.svg](https://commons.wikimedia.org/wiki/File:Heraldic_Flame.svg) by **PapaRappa97**, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): original outline, repeated smaller in orange and gold inside the red one.
 
 ## Frames, buttons and icons — Kenney
 

@@ -23,6 +23,11 @@ const VFX = import.meta.glob<string>('../../assets/kenney/vfx/*.png', {
   query: '?url',
   import: 'default'
 });
+const EFFECTS = import.meta.glob<string>('../../assets/effetti/*.svg', {
+  eager: true,
+  query: '?url',
+  import: 'default'
+});
 const AUDIO = import.meta.glob<string>('../../assets/audio/*.{mp3,ogg}', {
   eager: true,
   query: '?url',
@@ -48,4 +53,5 @@ export const tokenSvgUrl = (drawing: Drawing, tint: TokenTint | null): string =>
   find(TOKENS_SVG, `tokens-svg/${drawing}-${tint || 'nat'}.svg`);
 export const badgeUrl = (name: string): string => find(BADGES, `insegne/${name}.png`);
 export const vfxUrl = (name: string): string => find(VFX, `kenney/vfx/${name}.png`);
+export const effectUrl = (name: string): string => find(EFFECTS, `effetti/${name}.svg`);
 export const audioUrl = (file: string): string => find(AUDIO, `audio/${file}`);

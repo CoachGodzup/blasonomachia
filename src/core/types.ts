@@ -14,7 +14,8 @@ export type BeastId =
   | 'viverna'
   | 'arciere'
   | 'centauro'
-  | 'fuciliere';
+  | 'fuciliere'
+  | 'bombarda';
 export type CreatureId = BeastId | 'torre';
 export type ChiefId = 'spada' | 'aquila' | 'croce' | 'cannone' | 'api' | 'arco' | 'spinta' | 'luna' | 'giglio';
 
@@ -46,23 +47,30 @@ export interface CreatureSpec {
   /** Damage of a shooter against an adjacent enemy. */
   vicino?: number;
   range?: number;
+  /** Closest distance it can shoot at: nearer than this it neither strikes nor answers. */
+  minima?: number;
   /** Hexes the target is pushed by; with `rincorsa` only after two steps. */
   spinge?: number;
   rincorsa?: boolean;
   /** Extra damage after two steps. */
   assalto?: number;
-  /** After moving without striking, the adjacent enemies cannot move at their next move. */
+  /** Where it ends a move in which it has walked, the adjacent enemies cannot move at their next move. */
   ruggito?: boolean;
   /** Cannot be moved by anyone. */
   fermo?: boolean;
-  /** Never strikes: at every move its damage lands on every enemy next to it. */
+  /** Never strikes: where its move ends, its damage and its push land on every enemy next to it. */
   terremoto?: boolean;
   fly?: boolean;
   /** Steps always left to run away after hitting. */
   fugge?: number;
   distrae?: boolean;
-  cura?: number;
+  /** Extra damage to the towers. */
+  picchiata?: number;
+  /** At the end of its move, damage taken away from the next blow on each friend next to it. */
+  protegge?: number;
   pietrifica?: boolean;
+  /** Aims at any hex, and throws back by this many hexes whoever is around it, friends too, without hurting them. */
+  sparpaglia?: number;
   ricarica?: boolean;
 }
 
@@ -82,7 +90,7 @@ export interface ChiefSpec {
   mana?: number;
 }
 
-/** What a spark does, once a game. */
+/** What a spark does when it goes off. */
 export interface SparkEffect {
   /** Rounds the hex under the struck enemy burns. */
   brucia?: number;
@@ -204,8 +212,10 @@ export interface Unit extends Hex {
   novice?: boolean;
   rooted?: boolean;
   rootedRound?: number;
-  /** Just pushed: the page makes it slide instead of hop. */
-  slid?: boolean;
+  /** Just pushed: the page makes it slide instead of hop, after this many ms. */
+  slid?: number;
+  /** Damage the angel's shield takes away from the next blow. */
+  aegis?: number;
 }
 
 export interface Zone {
@@ -244,6 +254,12 @@ export interface Shove {
   /** Damage of the collision. */
   bump: number;
 }
+/** Somebody thrown back by a blow on someone else. */
+export interface Flung {
+  foe: Unit;
+  /** `lost` is what the throw alone takes away. */
+  o: Shove & { lost: number; kill: boolean };
+}
 /** Everything an attack does, worked out without doing it. */
 export interface Outcome extends Shove {
   dmg: number;
@@ -260,6 +276,8 @@ export interface Outcome extends Shove {
   lost: number;
   near: Unit[];
   blast: number;
+  /** Thrown back by the shot, around the target. */
+  flung: Flung[];
   /** What the attacker's spark does, and whether it is spent. */
   burn: boolean;
   root: boolean;
@@ -270,19 +288,21 @@ export interface Plan {
   u: Unit;
   dest: Step;
   target: Unit | null;
+  /** An empty hex to shoot at, instead of a target. */
+  aim?: Hex;
   /** A spell to cast before anything else: then the side plans again. */
   spell?: { bg: Tincture; forza: number; tgt: SpellTarget } | null;
   score: number;
 }
 
-export type FxKind = Exclude<Tincture, 'oro' | 'argento'> | 'cura' | 'scudo' | 'ko' | 'colpo' | 'ruggito';
+export type FxKind = Exclude<Tincture, 'oro' | 'argento'> | 'cura' | 'scudo' | 'ko' | 'colpo' | 'ruggito' | 'terremoto';
 export type FloatKind = 'heal' | 'dmg' | 'ward';
 /** What the page plugs into the rules: log, sounds and animations. */
 export interface Hooks {
   log(side: Side | 'sys', html: string, cls?: string): void;
-  float(u: Unit, text: string, kind: FloatKind): void;
+  float(u: Unit, text: string, kind: FloatKind, wait?: number): void;
   fx(at: Hex, kind: FxKind, wait?: number, quiet?: boolean): void;
-  clash(att: Unit, def: Unit, far: boolean): void;
+  clash(att: Unit, def: Unit | Hex, far: boolean): void;
   step(u: Unit): void;
   banner(text: string, bg: Tincture): void;
 }

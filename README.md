@@ -6,7 +6,7 @@
 
 The name means *battle of the blazons*, on the model of *gigantomachy*. The starting idea: sending the coats of arms of Wikimedia Commons, drawn in Sodacan style, onto the battlefield.
 
-You draw a **heraldic shield** and what you draw takes the field: every **figure** fields its units (two for each quarter of the shield it fills), its **colour** gives a spark, a small spell used once a game, for a quarter of the health, the **background** is the spell, and the **chief** (the optional band at the top) helps the whole army in exchange for 10 health per unit. You win by **bringing down the tower** of the other house or by eliminating its units.
+You draw a **heraldic shield** and what you draw takes the field: every **figure** fields its units (two for each quarter of the shield it fills), its **colour** gives a spark, a small spell that comes back next to your tower, for a quarter of the health, the **background** is the spell, and the **chief** (the optional band at the top) helps the whole army in exchange for 10 health per unit. You win by **bringing down the tower** of the other house or by eliminating its units.
 
 **Status**: in development; the versions are in [`CHANGELOG.md`](CHANGELOG.md). TypeScript and Vite, no libraries in the game.
 
@@ -81,7 +81,7 @@ assets/araldica/                 # temple, watchtower and fir of the maps, from 
 assets/menu/, assets/victory/    # title and mantle of the entrance, coat of arms of the winner
 assets/insegne/                  # badges of the chiefs, from coats of arms on Wikimedia Commons (tools/build-insegne.py)
 assets/sodacan/                  # Sodacan source SVGs + manifest (authors, licences)
-assets/tokens/                   # 126 PNG tokens (17 creatures + giantess × 6 tinctures + natural)
+assets/tokens/                   # 133 PNG tokens (18 creatures + giantess × 6 tinctures + natural)
 assets/tokens-hd/                # the same tokens at 512px, for the battle board
 assets/tokens-svg/               # the same figures as vectors, for the giant shield in the editor
 assets/kenney/                   # spell effects, rocks, terrain, frames and buttons (Kenney, CC0)

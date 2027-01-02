@@ -2,7 +2,7 @@
   "creatures": {
     "leone": {
       "name": "Leone",
-      "ability": "Assalto: +10 danni se prima fa almeno 2 passi. Ruggito: se si muove e non attacca, i nemici accanto non si muovono al loro turno."
+      "ability": "Ruggito: se si è mosso, i nemici accanto non si muovono al loro turno, anche dopo un colpo."
     },
     "cinghiale": {
       "name": "Cinghiale",
@@ -10,16 +10,16 @@
     },
     "cavallo": {
       "name": "Cavallo",
-      "ability": "Carica: spinge di 1 se prima fa almeno 2 passi."
+      "ability": "Carica: +10 danni e spinge di 1 se prima fa almeno 2 passi."
     },
     "gigante": {
       "name": "Gigante",
-      "ability": "Non attacca e non risponde: colpisce col terremoto, da solo, dove finisce la mossa. Scuote tutti i nemici accanto e abbatte gli alberi."
+      "ability": "Non attacca e non risponde: dove finisce la mossa, il terremoto colpisce tutti i nemici accanto, li spinge di 1 e abbatte gli alberi."
     },
     "aquila": {
       "name": "Aquila",
       "fem": true,
-      "ability": "Mordi e fuggi: il nemico colpito non risponde più per il round, e lei può scappare di 3 passi."
+      "ability": "Mordi e fuggi: il nemico colpito non risponde più per il round, e lei può scappare di 3 passi. Picchiata: +10 danni alle torri."
     },
     "grifone": {
       "name": "Grifone",
@@ -27,7 +27,7 @@
     },
     "angelo": {
       "name": "Angelo",
-      "ability": "Benedizione: a fine mossa ridà 10 di salute al vicino più ferito."
+      "ability": "Scudo: a fine mossa, ogni amico accanto subisce 10 danni in meno dal prossimo colpo."
     },
     "viverna": {
       "name": "Viverna",
@@ -45,6 +45,11 @@
     "fuciliere": {
       "name": "Fuciliere",
       "ability": "Tira, poi ricarica per un round. Da vicino fa 10 danni."
+    },
+    "bombarda": {
+      "name": "Bombarda",
+      "fem": true,
+      "ability": "Scoppio: tira a un esagono qualsiasi, da 3 a 5 di distanza. Ferisce il nemico che c'è e spinge via di 1 tutti quelli attorno, anche gli amici. Più vicino non tira e non risponde."
     },
     "torre": {
       "name": "Torre",
@@ -92,12 +97,12 @@
     "other": "{n} esagoni"
   },
   "sparks": {
-    "rosso": "una volta, incendia per {value} round l'esagono del nemico colpito, −{price}% salute",
-    "nero": "una volta, +{value} danni, −{price}% salute",
-    "azzurro": "una volta, spinge di {value} il nemico colpito, anche da lontano, −{price}% salute",
-    "verde": "una volta, +{value} danni e il nemico colpito non può muoversi, −{price}% salute",
-    "oro": "una volta, subisce {value} danni in meno e sopravvive all'Abisso, −{price}% salute",
-    "argento": "una volta ferita, recupera {value} di salute, −{price}% salute"
+    "rosso": "al primo colpo, incendia per {value} round l'esagono del nemico colpito, −{price}% salute. Si ricarica accanto alla tua torre",
+    "nero": "al primo colpo, +{value} danni, −{price}% salute. Si ricarica accanto alla tua torre",
+    "azzurro": "al primo colpo, spinge di {value} il nemico colpito, anche da lontano, −{price}% salute. Si ricarica accanto alla tua torre",
+    "verde": "al primo colpo, +{value} danni e il nemico colpito non può muoversi, −{price}% salute. Si ricarica accanto alla tua torre",
+    "oro": "al primo danno, subisce {value} danni in meno e sopravvive all'Abisso, −{price}% salute. Si ricarica accanto alla tua torre",
+    "argento": "quando è ferita, recupera {value} di salute, −{price}% salute. Si ricarica accanto alla tua torre"
   },
   "spells": {
     "oro": {
@@ -273,7 +278,13 @@
     "lastRoundEven": "Dopo {rounds} round le due casate sono pari.",
     "bothFell": "Le due casate sono cadute insieme.",
     "unitsGone": "Le pedine della squadra {team} sono state eliminate.",
-    "towerFell": "La torre della squadra {team} è caduta."
+    "towerFell": "La torre della squadra {team} è caduta.",
+    "shields": "{who} <b>protegge</b> gli amici accanto.",
+    "scatters": {
+      "one": "Lo scoppio spinge via {who}.",
+      "other": "Lo scoppio spinge via {n} pedine."
+    },
+    "rekindled": "La torre riaccende la scintilla di {who}."
   },
   "editor": {
     "title": "Blasonomachia: il tuo scudo",
@@ -302,7 +313,7 @@
       },
       {
         "title": "Il colore della figura",
-        "text": "Ogni figura colorata porta una scintilla: una piccola versione della magia del suo colore, che scatta da sola una volta a partita. In cambio ha un po' meno salute. Al naturale non cambia nulla."
+        "text": "Ogni figura colorata porta una scintilla: una piccola versione della magia del suo colore, che scatta da sola e poi torna a chi inizia il round accanto alla propria torre. In cambio ha un po' meno salute. Al naturale non cambia nulla."
       },
       {
         "title": "Lo sfondo è la magia",
@@ -439,7 +450,7 @@
     "attackOrMove": "Attacca un nemico rosso o muovi",
     "attack": "Attacca un nemico rosso",
     "move": "Muovi {unit}",
-    "moveGiant": "Muovilo accanto ai nemici: dove si ferma, il terremoto toglie {damage} a tutti",
+    "moveGiant": "Muovilo accanto ai nemici: dove si ferma, il terremoto toglie {damage} a tutti e li spinge via",
     "noMove": "Nessuna mossa: premi Fine mossa",
     "canUndo": " (Esc torna indietro)",
     "recruit": ", recluta",
@@ -451,7 +462,7 @@
     },
     "flies": "<b>Volo</b>: passa sopra rocce, acqua, lava e pedine.",
     "colour": "<b>Colore</b>: {text}.",
-    "sparkSpent": "La scintilla è già stata usata.",
+    "sparkSpent": "Scintilla spenta: torna a inizio round accanto alla tua torre.",
     "strength": "Forza",
     "why": {
       "over": "La partita è finita",
@@ -468,7 +479,22 @@
     "rooted": "Immobile: può solo attaccare",
     "maxHealth": "Salute massima {n}.",
     "strengthOf": "Forza di {spell}",
-    "manaCost": "{n} mana"
+    "manaCost": "{n} mana",
+    "shielded": "Protetto: {n} danni in meno dal prossimo colpo",
+    "roar": {
+      "one": "ruggito: {who} resta immobile",
+      "other": "ruggito: {n} nemici restano immobili"
+    },
+    "scatters": {
+      "one": "spinge via {who}",
+      "other": "spinge via {n} pedine"
+    },
+    "blastAt": {
+      "one": "Tira qui: spinge via {who}",
+      "other": "Tira qui: spinge via {n} pedine"
+    },
+    "moveOrAim": "Muovi {unit}, o tira a un esagono segnato",
+    "aimAnywhere": "Tira a un esagono segnato, o premi <b>Fine mossa</b>"
   },
   "page": {
     "menuTitle": "Blasonomachia: il tuo stemma è il tuo esercito",

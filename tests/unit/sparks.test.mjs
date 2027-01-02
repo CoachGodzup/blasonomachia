@@ -1,20 +1,12 @@
-/* The sparks of the colours: once a game, only when they can do something. */
+/* The sparks of the colours: they go off when they can do something, and come back next to the tower. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as g from '../../src/core/rules.ts';
+import { bareBoard, field } from './field.mjs';
 
-const field = cre => ({ bg: 'oro', animal: null, nat: true, cre });
 /** One unit each, away from the towers, on a board with no obstacles. */
 function duel(mine, foe, { at = [5, 4], foeAt = [6, 4], spark = null, foeSpark = null } = {}) {
-  g.COMP.A = g.company('a', 'semplice', [field(mine)]);
-  g.COMP.B = g.company('b', 'semplice', [field(foe)]);
-  const S = g.newGame('classico');
-  for (const c of S.map.cells.values()) {
-    delete c.wall;
-    delete c.site;
-    c.rock = 0;
-  }
-  g.startRound(1);
+  const S = bareBoard(mine, foe);
   const u = g.alive('A')[0],
     e = g.alive('B')[0];
   S.units = S.units.filter(x => x.tower || x === u || x === e);
@@ -87,7 +79,7 @@ test('under the dome a spark is not wasted', () => {
 
 test('the giant spends its spark with the earthquake', () => {
   const { u, e } = duel('gigante', 'leone', { spark: 'verde' });
-  g.endMove(u);
+  g.stomp(u);
   assert.equal(e.hp, 30, '20 of the quake and 10 of the spark');
   assert.equal(e.rooted, true);
   assert.equal(u.spark, null);
@@ -114,9 +106,10 @@ test('after a spell a move cannot be taken back: the board has changed', () => {
 });
 
 test('the preview of the earthquake knows whom the spark will strike', () => {
-  const { e } = duel('gigante', 'leone');
-  assert.equal(g.quakeSparkTarget([e], 20), e);
-  assert.equal(g.quakeSparkTarget([e], 60), undefined);
+  const { u, e } = duel('gigante', 'leone', { spark: 'nero' });
+  assert.deepEqual([g.quakeBlows(u)[0].o.lost, g.quakeBlows(u)[0].o.spark], [30, true]);
+  e.hp = 20;
+  assert.equal(g.quakeBlows(u)[0].o.spark, false, 'whoever falls to the earthquake does not get it');
 });
 
 test('a push always goes one hex away from the attacker, along the edges of the board too', () => {
@@ -171,4 +164,30 @@ test('a unit shut in by its own trees before moving is let go, and does not lose
   for (const [q, r] of shut) S.map.cells.get(g.key(q, r)).wall = 'roccia';
   assert.ok(g.cast('A', 'verde', { q: free[0], r: free[1] }, 1));
   assert.deepEqual([S.active, S.turn, u.done, g.canAct(mate)], [null, 'A', false, true]);
+});
+
+test('a spent spark comes back to whoever starts the round next to its own tower, and to nobody else', () => {
+  for (const [at, spark] of [
+    [[1, 4], 'nero'],
+    [[3, 4], null]
+  ]) {
+    const { u } = duel('centauro', 'leone', { at, foeAt: [6, 0] });
+    u.tid = 'nero';
+    g.startRound(2);
+    assert.equal(u.spark, spark, String(at));
+  }
+  const { u } = duel('centauro', 'leone', { at: [1, 4], foeAt: [6, 0] });
+  g.startRound(2);
+  assert.equal(u.spark, null, 'natural figures have none');
+});
+
+test('argent next to the tower heals every other round, not at each one', () => {
+  const { u } = duel('centauro', 'leone', { at: [1, 4], foeAt: [6, 0], spark: 'argento' });
+  Object.assign(u, { tid: 'argento', hp: 10, maxHp: 200 });
+  const gains = [2, 3, 4].map(round => {
+    const was = u.hp;
+    g.startRound(round);
+    return u.hp - was;
+  });
+  assert.deepEqual(gains, [30, 10, 30], 'the tower gives 10, the spark 20');
 });

@@ -95,7 +95,7 @@ async function move(page, side) {
       // le magie in linea vogliono anche l'esagono che dà la direzione
       toward: p.spell.tgt.dir === undefined ? null : G.lineCells(p.spell.tgt.q, p.spell.tgt.r, p.spell.tgt.dir, 2)[1]
     };
-    return { id: p.u.id, from: at(p.u), dest: p.dest.d ? at(p.dest) : null, target: at(p.target), spell };
+    return { id: p.u.id, from: at(p.u), dest: p.dest.d ? at(p.dest) : null, target: at(p.target || p.aim), spell };
   }, side);
   const what = `squadra ${side}: ${JSON.stringify(plan)}`;
   const mine = async () => (await page.active()) === plan.id;
@@ -117,6 +117,8 @@ async function move(page, side) {
   let did = 'attesa';
   if (plan.dest) {
     await page.cell(plan.dest);
+    // col dito il gigante fa prima vedere chi scuote
+    if (page.touch && /Tocca di nuovo/.test(await page.textOf('#hintbar'))) await page.cell(plan.dest);
     const moved = await page.eval(id => {
       const u = window.blasonomachia.rules.unitById(id);
       return { q: u.q, r: u.r };

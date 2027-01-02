@@ -15,7 +15,7 @@ test('a colour costs a quarter of the health, natural nothing', () => {
 });
 
 test('the text says what the spark does and what it costs', () => {
-  assert.equal(sparkText('nero'), 'once, +10 damage, −25% health');
+  assert.equal(sparkText('nero'), 'first blow: +10 damage, −25% health. It recharges next to your tower');
   for (const tint of TINTS) assert.doesNotMatch(sparkText(tint), /[{}]/);
 });
 

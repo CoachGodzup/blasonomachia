@@ -70,7 +70,7 @@ test('an English browser gets the battle in English, log included', async () => 
     const G = window.blasonomachia.rules;
     G.S.active = null;
     for (let n = 0; !G.S.over && n < 2000; n++) {
-      const { u, dest, target, spell } = G.plan(G.S.turn);
+      const { u, dest, target, aim, spell } = G.plan(G.S.turn);
       if (spell) {
         G.cast(G.S.turn, spell.bg, spell.tgt, spell.forza);
         continue;
@@ -78,6 +78,7 @@ test('an English browser gets the battle in English, log included', async () => 
       G.select(u);
       if (dest.d) G.move(u, dest.q, dest.r, dest.d);
       if (G.S.over) break;
+      if (aim) G.shootAt(u, aim);
       const foe = target && target.hp > 0 ? target : G.targetsOf(u)[0];
       if (foe) G.attack(u, foe);
       if (!G.S.over) G.endMove(u);

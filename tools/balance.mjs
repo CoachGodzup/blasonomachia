@@ -20,7 +20,7 @@ export function play(a, b, seed, stats) {
   g.startRound(1);
   for (let k = 0; !S.over; k++) {
     if (k > 2000) throw new Error('partita ferma, seed ' + seed);
-    const { u, dest, target, spell } = g.plan(S.turn);
+    const { u, dest, target, aim, spell } = g.plan(S.turn);
     if (spell) {
       const c = g.cast(S.turn, spell.bg, spell.tgt, spell.forza);
       if (!c) throw new Error('magia non valida ' + spell.bg);
@@ -33,6 +33,7 @@ export function play(a, b, seed, stats) {
     g.select(u);
     if (dest.d) g.move(u, dest.q, dest.r, dest.d);
     if (S.over) break;
+    if (aim) g.shootAt(u, aim);
     const tgt = target && target.hp > 0 ? target : g.targetsOf(u)[0];
     if (tgt) {
       const o = g.attack(u, tgt);
@@ -116,7 +117,7 @@ export function chiefs(n, names = Object.keys(g.CAPI), forms = Object.keys(g.FOR
     const c = squad(
       rnd,
       rnd.of(forms),
-      only || (k === 'arco' ? rnd.of(['arciere', 'centauro', 'fuciliere']) : undefined)
+      only || (k === 'arco' ? rnd.of(['arciere', 'centauro', 'fuciliere', 'bombarda']) : undefined)
     );
     c.capo = k;
     return c;

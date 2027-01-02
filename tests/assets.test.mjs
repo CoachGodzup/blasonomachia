@@ -20,13 +20,13 @@ const sources = () =>
       .map(f => 'src/' + f)
   ].map(read);
 
-test('126 token in entrambe le risoluzioni', () => {
+test('133 token in entrambe le risoluzioni', () => {
   const names = JSON.parse(read('assets/sodacan/manifest.json'))
     .creatures.flatMap(c =>
       ['nat', 'oro', 'argento', 'rosso', 'azzurro', 'nero', 'verde'].map(k => `${c.key}-${k}.png`)
     )
     .sort();
-  assert.equal(names.length, 126);
+  assert.equal(names.length, 133);
   for (const dir of ['tokens', 'tokens-hd'])
     assert.deepEqual(
       readdirSync(at('assets/' + dir))
@@ -117,6 +117,15 @@ test('schermata finale: ogni disegno è usato, pulito e citato nei crediti; un t
   );
 });
 
+test('ogni disegno degli effetti è usato e ha la sua voce nei crediti', () => {
+  const page = read('src/battle/effects.ts'),
+    credits = read('CREDITS.md');
+  for (const file of readdirSync(at('assets/effetti'))) {
+    assert.ok(page.includes(`effectUrl('${file.replace('.svg', '')}')`), file);
+    assert.ok(credits.includes(`assets/effetti/${file}`), file);
+  }
+});
+
 test('ogni pacchetto Kenney ha licenza e voce nei crediti', () => {
   const credits = read('CREDITS.md');
   for (const d of readdirSync(at('assets/kenney'), { withFileTypes: true }).filter(d => d.isDirectory())) {
@@ -134,6 +143,7 @@ test('ricoloro: il bordo e le sfumature originali non restano nelle creature con
       'angelo',
       'aquila',
       'arciere',
+      'bombarda',
       'cavaliere',
       'cavallo',
       'centauro',

@@ -18,11 +18,12 @@ import {
   unitStatus,
   type UnitStatus
 } from '../core/rules.ts';
-import type { Outcome, Side, Step, Unit } from '../core/types.ts';
+import type { Flung, Hex, Outcome, Shove, Side, Step, Unit } from '../core/types.ts';
 import { $, esc, paint } from '../shared/dom.ts';
 import { icon, type IconName } from '../shared/icons.ts';
 import { SKULL, backdrop, barSvg, label, portrait, tokenUse } from './board.ts';
 import { lookAway } from './camera.ts';
+import { hexVerts, pts } from './hexes.ts';
 import { details, infoButton, infoHtml, type Info } from './info.ts';
 import { spellAim, spellInfo, spellWhy } from './spells.ts';
 import { S, duo, mine, nameOf, seat, siteNote, teamOf, ui, type Aim } from './state.ts';
@@ -47,25 +48,39 @@ const lossSvg = (u: Unit, n: number): string => {
       : barSvg(u, u.hp, left, left > 0 ? u.hp : SKULL) + much
   );
 };
-function hitSvg(att: Unit, def: Unit, o: Outcome, list: Losses): string {
+/** The arrow of a push, from whoever gives it, with the pushed unit where it would land. */
+function pushSvg(from: Hex, def: Unit, o: Shove): string {
+  if (!o.land && !o.rock && !o.crash) return '';
   const d = hexCenter(def.q, def.r),
-    bump = (o.rock || o.crash) && !o.land;
-  let out = '';
-  if (o.land || o.rock || o.crash) {
-    let e = o.land ? hexCenter(o.land.q, o.land.r) : d;
-    if (bump) {
-      const a = hexCenter(att.q, att.r);
-      e = { x: d.x + (d.x - a.x) * 0.45, y: d.y + (d.y - a.y) * 0.45 };
-    }
-    if (o.land && !o.drown && !o.fall)
-      out += `<g transform="translate(${e.x.toFixed(1)} ${e.y.toFixed(1)})" opacity=".55">${tokenUse(def)}</g>`;
-    out += `<path d="M${d.x.toFixed(1)} ${d.y.toFixed(1)} L${e.x.toFixed(1)} ${e.y.toFixed(1)}" stroke="#2a2118" stroke-width="13" stroke-linecap="round"/><path d="M${d.x.toFixed(1)} ${d.y.toFixed(1)} L${e.x.toFixed(1)} ${e.y.toFixed(1)}" stroke="#ffd23e" stroke-width="7" marker-end="url(#punta)"/>`;
-    if (o.crash) lose(list, o.crash, G.softened(o.crash, G.URTO));
+    a = hexCenter(from.q, from.r),
+    e = o.land ? hexCenter(o.land.q, o.land.r) : { x: d.x + (d.x - a.x) * 0.45, y: d.y + (d.y - a.y) * 0.45 },
+    path = `M${d.x.toFixed(1)} ${d.y.toFixed(1)} L${e.x.toFixed(1)} ${e.y.toFixed(1)}`,
+    ghost =
+      o.land && !o.drown && !o.fall
+        ? `<g transform="translate(${e.x.toFixed(1)} ${e.y.toFixed(1)})" opacity=".55">${tokenUse(def)}</g>`
+        : '';
+  return `${ghost}<path d="${path}" stroke="#2a2118" stroke-width="13" stroke-linecap="round"/><path d="${path}" stroke="#ffd23e" stroke-width="7" marker-end="url(#punta)"/>`;
+}
+const flungSvg = (at: Hex, flung: Flung[]) => flung.map(f => pushSvg(at, f.foe, f.o)).join('');
+/** What the neighbours of a blow lose: the unit bumped into, the blast of the chief, whoever is thrown back. */
+function loseAround({ crash, near, blast, flung }: Pick<Outcome, 'crash' | 'near' | 'blast' | 'flung'>, list: Losses) {
+  // urto e scoppio possono cadere sulla stessa pedina: scudo e scintilla d'oro ne parano uno solo
+  const around: Losses = new Map(),
+    add = (u: Unit, n: number) => around.set(u, (around.get(u) || 0) + n);
+  if (crash) add(crash, G.URTO);
+  for (const e of near) add(e, blast);
+  for (const { foe, o: p } of flung) {
+    if (p.fall || p.drown) lose(list, foe, foe.hp);
+    else if (p.rock || p.crash) add(foe, p.bump);
+    if (p.crash) add(p.crash, G.URTO);
   }
-  for (const e of o.near) lose(list, e, G.softened(e, o.blast));
+  for (const [u, n] of around) lose(list, u, G.softened(u, n));
+}
+function hitSvg(att: Unit, def: Unit, o: Outcome, list: Losses): string {
+  loseAround(o, list);
   lose(list, def, o.kill ? def.hp : o.lost);
   if (o.ret) lose(list, att, o.ret);
-  return out;
+  return pushSvg(att, def, o) + flungSvg(def, o.flung);
 }
 /* Puntando un esagono libero: chi potresti colpire da lì, e con che effetto */
 function fromThere<T>(act: Unit, step: Step, fn: () => T): T {
@@ -77,15 +92,31 @@ function fromThere<T>(act: Unit, step: Step, fn: () => T): T {
     Object.assign(act, was);
   }
 }
+/** The earthquake the giant would make by ending its move on `step`. */
+export const quakeFrom = (act: Unit, step: Step): G.QuakeBlow[] => fromThere(act, step, () => G.quakeBlows(act));
+const ringSvg = (step: Hex): string =>
+  G.neighbors(step.q, step.r)
+    .filter(([q, r]) => G.inBoard(q, r))
+    .map(
+      ([q, r]) =>
+        `<polygon points="${pts(hexVerts(hexCenter(q, r)))}" fill="rgba(240,110,50,.3)" stroke="#ffd9bd" stroke-width="2" stroke-dasharray="5 3"/>`
+    )
+    .join('');
 function aim(): Aim {
   // che cosa c'è sotto il puntatore
   const act = activeUnit(),
     none: Aim = {};
-  if (!act || !mine() || !ui.hover) return none;
+  if (!act || !mine()) return none;
+  // il gigante accanto ai nemici li scuote anche restando dov'è
+  const still: Aim = G.quakeBlows(act).length ? { act, step: { q: act.q, r: act.r, d: 0 } } : none;
+  if (!ui.hover) return still;
   const foe = unitAt(...ui.hover);
   if (foe && targetsOf(act).includes(foe)) return { act, foe, o: outcome(act, foe) };
   const step = reachable(act).get(key(...ui.hover));
-  return step && step.d ? { act, step } : none;
+  if (step && step.d) return { act, step };
+  const [q, r] = ui.hover,
+    at = G.aimsOf(act).find(a => a.q === q && a.r === r);
+  return at ? { act, aim: at } : still;
 }
 function spellPreview(losses: Losses): string {
   const tgt = spellAim(),
@@ -140,27 +171,33 @@ function renderPreview(): Losses {
   const a = ui.show || aim();
   let html = '';
   let losses: Losses = new Map();
-  if (a.act && a.foe && a.o) html = hitSvg(a.act, a.foe, a.o, losses);
-  else if (a.act && a.step) {
+  if (a.act && a.foe && a.o)
+    html = (CREATURES[a.act.cre].sparpaglia ? ringSvg(a.foe) : '') + hitSvg(a.act, a.foe, a.o, losses);
+  else if (a.act && a.aim) {
+    const flung = G.scatter(a.act, a.aim);
+    loseAround({ crash: null, near: [], blast: 0, flung }, losses);
+    html = ringSvg(a.aim) + flungSvg(a.aim, flung);
+  } else if (a.act && a.step) {
     const { act, step } = a;
     html = fromThere(act, step, () =>
       targetsOf(act)
         .map(e => {
           // ogni bersaglio è una scelta a sé: di chi compare in più scelte si mostra la perdita più grande
           const one: Losses = new Map(),
-            svg = hitSvg(act, e, { ...outcome(act, e), ret: 0 }, one);
+            svg = hitSvg(act, e, { ...outcome(act, e), ret: 0, flung: [] }, one);
           for (const [u, n] of one) losses.set(u, Math.max(n, losses.get(u) || 0));
           return svg;
         })
         .join('')
     );
-    const n = G.quake(act);
-    if (n && step.d) {
-      const shaken = G.stompTargets(act, step.q, step.r).filter(e => !G.warded(e)),
-        struck = G.quakeSparkTarget(shaken, n);
-      for (const e of shaken) lose(losses, e, G.softened(e, n));
-      if (struck) lose(losses, struck, G.sparkOf(act).danno || 0);
-    }
+    if (G.quake(act))
+      html +=
+        ringSvg(step) +
+        fromThere(act, step, () =>
+          G.quakeBlows(act)
+            .map(({ foe, o }) => hitSvg(act, foe, o, losses))
+            .join('')
+        );
   }
   if (ui.spell) {
     losses = new Map();
@@ -177,7 +214,8 @@ function renderPreview(): Losses {
 function hintMatters(): boolean {
   if (ui.spell || ui.note || ui.confirm) return true;
   if (mine() && siteNote()) return true; // tempio o torre di guardia: che cosa danno
-  const { o } = ui.show || aim();
+  if (ui.show?.step || (ui.show || aim()).aim) return true; // il gigante del computer sta per scuotere la terra
+  const { act: striker, foe, o } = ui.show || aim();
   if (!o && !(mine() && activeUnit())) return false; // di chi è il turno lo dicono già i cerchi e lo stemma acceso
   if (duo || S.round === 1) return true;
   if (o)
@@ -187,21 +225,21 @@ function hintMatters(): boolean {
       o.rock ||
       o.crash ||
       o.near.length ||
+      o.flung.length ||
       o.stun ||
       o.mute ||
       o.heal ||
       o.burn ||
-      o.root
+      o.root ||
+      (striker && foe && G.roarAfter(striker, foe, o).length)
     );
   const act = activeUnit();
   if (!act || !mine()) return false;
-  const { step } = aim(),
-    at = step || act,
-    open = (list: Unit[]) => list.some(e => !G.warded(e));
+  const { step } = aim();
   if (G.quake(act) && !act.moved && !step) return true; // il gigante non attacca: va detto ogni volta
-  if (G.quake(act) && (step?.d || !act.stomped) && open(G.stompTargets(act, at.q, at.r))) return true;
+  if (step && quakeFrom(act, step).length) return true;
   if (step || targetsOf(act).length) return false;
-  return open(G.roarTargets(act)) || ![...reachable(act).values()].some(x => x.d); // ruggito, o nessuna mossa
+  return G.roarTargets(act).some(e => !G.warded(e)) || ![...reachable(act).values()].some(x => x.d); // ruggito, o nessuna mossa
 }
 /** The name of the unit, when there is only one. */
 const only = (list: Unit[]) => (list.length === 1 ? nameOf(list[0]) : '');
@@ -221,7 +259,7 @@ function hintText(): string {
   }
   const note = ui.note && magie(seat()).find(x => x.bg === ui.note);
   if (note) return `<b>${T.spells[note.bg].name}</b>: ${spellWhy()}`;
-  if (!duo && S.turn === 'B' && !a.foe) return T.battle.enemyTurn;
+  if (!duo && S.turn === 'B' && !ui.show) return T.battle.enemyTurn;
   if (a.act && a.foe && a.o) {
     const { o, foe } = a,
       bits = [
@@ -247,28 +285,38 @@ function hintText(): string {
       );
     else if (o.land && !o.drown && !o.fall) bits.push(T.battle.pushed);
     if (o.near.length) bits.push(plural(T.battle.blast, o.near.length, { damage: o.blast, who: only(o.near) }));
+    if (o.flung.length) bits.push(plural(T.battle.scatters, o.flung.length, { who: only(o.flung.map(f => f.foe)) }));
     if (o.burn) bits.push(T.battle.burns);
     if (o.root) bits.push(T.battle.roots);
     if (o.stun) bits.push(T.battle.petrifies);
     if (o.mute) bits.push(T.battle.silences);
+    const pinned = G.roarAfter(a.act, foe, o);
+    if (pinned.length) bits.push(plural(T.battle.roar, pinned.length, { who: only(pinned) }));
     if (o.ret) bits.push(fill(T.battle.answers, { damage: o.ret }));
     if (o.heal) bits.push(fill(T.battle.recovers, { amount: o.heal }));
     return `${ui.show ? `${fill(T.battle.attacker, { unit: nameOf(a.act) })} ` : ''}${nameOf(foe)}: ${bits.join(', ')}${ui.confirm ? T.battle.tapAgain : ''}`;
   }
-  if (!act) return siteNote().slice(3) || T.battle.chooseUnit;
-  if (a.step) {
-    const n = fromThere(act, a.step, () => targetsOf(act).length),
-      tr = G.quake(act),
-      shakes = tr && a.step.d ? G.stompTargets(act, a.step.q, a.step.r).filter(e => !G.warded(e)) : [];
-    const quake = shakes.length ? `. ${plural(T.battle.quake, shakes.length, { damage: tr, who: only(shakes) })}` : '';
-    return `${fill(T.battle.steps, { n: a.step.d })}${n ? plural(T.battle.fromThere, n) : ''}${quake}${siteNote()}`;
+  if (a.act && a.aim) {
+    const flung = G.scatter(a.act, a.aim),
+      text = plural(T.battle.blastAt, flung.length, { who: only(flung.map(f => f.foe)) });
+    return (ui.show ? `${nameOf(a.act)}: ` : '') + text + (ui.confirm ? T.battle.tapAgain : '');
   }
-  const shaken = G.quake(act) && !act.stomped ? G.stompTargets(act, act.q, act.r).filter(e => !G.warded(e)) : [];
-  if (shaken.length) return plural(T.battle.endQuake, shaken.length, { damage: G.quake(act), who: only(shaken) });
+  if (a.act && a.step) {
+    const blows = quakeFrom(a.act, a.step),
+      text = (words: typeof T.battle.quake) =>
+        plural(words, blows.length, { damage: G.quake(a.act!), who: only(blows.map(b => b.foe)) });
+    if (ui.show) return `${nameOf(a.act)}: ${text(T.battle.quake)}`;
+    const again = ui.confirm ? T.battle.tapAgain : '';
+    if (!a.step.d) return text(T.battle.endQuake) + again;
+    const n = fromThere(a.act, a.step, () => targetsOf(a.act!).length);
+    return `${fill(T.battle.steps, { n: a.step.d })}${n ? plural(T.battle.fromThere, n) : ''}${blows.length ? `. ${text(T.battle.quake)}` : ''}${again}${siteNote()}`;
+  }
+  if (!act) return siteNote().slice(3) || T.battle.chooseUnit;
   const cowed = G.roarTargets(act).filter(e => !G.warded(e));
   if (cowed.length && !targetsOf(act).length) return plural(T.battle.endRoar, cowed.length, { who: only(cowed) });
   const n = targetsOf(act).length,
     go = [...reachable(act).values()].some(x => x.d);
+  if (G.aimsOf(act).length) return go ? fill(T.battle.moveOrAim, { unit: nameOf(act) }) : T.battle.aimAnywhere;
   return (
     (n
       ? go
@@ -331,6 +379,7 @@ function unitInfo(u: Unit): Info {
     title: nameOf(u),
     lines: [
       state && `<b>${state}.</b>`,
+      u.aegis ? `<b>${fill(T.battle.shielded, { n: u.aegis })}.</b>` : '',
       fill(T.battle.maxHealth, { n: u.maxHp }),
       ...abilities(T.creatures[u.cre].ability),
       CREATURES[u.cre].fly ? T.battle.flies : '',

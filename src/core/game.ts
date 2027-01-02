@@ -20,8 +20,11 @@ import {
 import { SITE, makeMap, wallAt } from './map.ts';
 import { hashSeed } from './random.ts';
 import { FUOCO, MANA_MAX, SPELLS } from './spells.ts';
-import { fellTree, quake, stomp, stompTargets } from './quake.ts';
-import { kindle, softened, sparkOf, spend } from './sparks.ts';
+import { shieldFriends } from './aegis.ts';
+import { blankOutcome, fate } from './outcome.ts';
+import { fellTree, quakeBlows, stomp } from './quake.ts';
+import { aimsOf, fling, scatter } from './scatter.ts';
+import { kindle, rekindle, softened, sparkOf, spend } from './sparks.ts';
 import { healthOf, stepsOf } from './tinctures.ts';
 import type {
   Cube,
@@ -80,8 +83,8 @@ export const towerOf = (side: Side) => S.units.find(u => u.tower && u.side === s
 export const canAct = (u: Unit | null): boolean => {
   if (!u || u.tower || u.hp <= 0 || u.done) return false;
   if ([...reachable(u).values()].some(x => x.d > 0)) return true;
-  if (targetsOf(u).length) return true;
-  return !!quake(u) && !u.stomped && stompTargets(u, u.q, u.r).length > 0;
+  if (targetsOf(u).length || aimsOf(u).length) return true;
+  return quakeBlows(u).length > 0;
 };
 export const ready = (side: Side) => alive(side).filter(canAct);
 export const activeUnit = () => (S.active == null ? null : unitById(S.active));
@@ -200,6 +203,7 @@ export function startRound(n: number): void {
       hurt(u, FUOCO, 100);
     }
   if (checkOver()) return;
+  const spent = S.units.filter(u => u.tid && !u.spark); // l'argento che scatta adesso si riaccende solo al prossimo round
   for (const u of S.units) {
     const s = !u.tower && u.hp > 0 && siteAt(u.q, u.r);
     if (s && s.cura) heal(u, s.cura, T.log.healers.temple);
@@ -211,7 +215,11 @@ export function startRound(n: number): void {
   }
   for (const side of ['A', 'B'] as const) {
     const t = towerOf(side);
-    for (const u of alive(side)) if (hexDist(u.q, u.r, t.q, t.r) === 1) heal(u, CURA_TORRE, T.log.healers.tower);
+    for (const u of alive(side))
+      if (hexDist(u.q, u.r, t.q, t.r) === 1) {
+        heal(u, CURA_TORRE, T.log.healers.tower);
+        if (spent.includes(u)) rekindle(u);
+      }
     const { cura = 0, ogni = RECRUIT_EVERY } = capoOf(side);
     if (cura) for (const u of alive(side)) heal(u, cura, T.log.healers.hospitaller);
     if (n % ogni === 0) recruit(side, n / ogni - 1);
@@ -264,16 +272,19 @@ export function hurt(u: Unit, n: number, wait = 0): void {
     return;
   }
   const loss = Math.min(softened(u, n), u.hp);
-  if (n > 0 && sparkOf(u).para) spend(u);
+  if (n > 0) {
+    if (sparkOf(u).para) spend(u);
+    u.aegis = 0;
+  }
   u.hp -= loss;
-  on.float(u, `-${loss}`, 'dmg');
+  on.float(u, `-${loss}`, 'dmg', wait);
   on.fx(u, u.hp ? 'colpo' : 'ko', wait);
   then(u.side, fill(u.hp ? T.log.loses : T.log.dies, { who: label(u), loss, left: u.hp }));
 }
 
 /* ---------- Mosse ---------- */
 export function reachable(u: Unit): Map<string, Step> {
-  if (u.rooted) return new Map([[key(u.q, u.r), { q: u.q, r: u.r, d: 0 }]]);
+  if (u.rooted || u.stomped) return new Map([[key(u.q, u.r), { q: u.q, r: u.r, d: 0 }]]);
   const res = new Map([[key(u.q, u.r), { q: u.q, r: u.r, d: 0 }]]),
     seen = new Set(res.keys());
   let edge = [{ q: u.q, r: u.r }];
@@ -293,16 +304,15 @@ export function reachable(u: Unit): Map<string, Step> {
   }
   return res;
 }
+export const inReach = (u: Unit, d: number) => d >= (C(u).minima || 1) && d <= (C(u).range || 1);
+/** No rock between two hexes: `hexLine` goes on past the second one, and what is behind does not count. */
+export const inSight = (q: number, r: number, a: number, b: number) =>
+  !hexLine(q, r, a, b)
+    .slice(1, hexDist(q, r, a, b))
+    .some(([x, y]) => isRock(x, y));
 export function canHit(u: Unit, e: Unit, q = u.q, r = u.r): boolean {
   if (e.novice) return false; // al riparo fino al round dopo: le reclute, e le torri al primo round
-  const d = hexDist(q, r, e.q, e.r);
-  if (d <= 1) return d === 1;
-  return (
-    d <= (C(u).range || 1) &&
-    !hexLine(q, r, e.q, e.r)
-      .slice(1, d)
-      .some(([a, b]) => isRock(a, b))
-  );
+  return inReach(u, hexDist(q, r, e.q, e.r)) && inSight(q, r, e.q, e.r);
 }
 export const targetsOf = (u: Unit) =>
   u.attacked || C(u).terremoto ? [] : S.units.filter(e => e.side !== u.side && e.hp > 0 && canHit(u, e));
@@ -377,32 +387,12 @@ export function outcome(att: Unit, def: Unit): Outcome {
   const post = (far && siteAt(att.q, att.r)?.mira) || 0;
   const spark = sparkOf(att);
   const dmg =
-    (far ? att.danno + post : closeHit(att) + att.lama + (A.assalto && ran ? A.assalto : 0)) + (spark.danno || 0);
-  const o: Outcome = {
-    dmg,
-    far,
-    land: null,
-    crash: null,
-    rock: false,
-    edge: false,
-    fall: false,
-    drown: false,
-    pit: false,
-    bump: URTO,
-    kill: false,
-    answer: false,
-    ret: 0,
-    heal: 0,
-    stun: false,
-    mute: false,
-    ward: false,
-    lost: 0,
-    near: [],
-    blast: 0,
-    burn: false,
-    root: false,
-    spark: !!spark.danno
-  };
+    (far
+      ? att.danno + post
+      : closeHit(att) + att.lama + (A.assalto && ran ? A.assalto : 0) + ((def.tower && A.picchiata) || 0)) +
+    (spark.danno || 0);
+  const o = blankOutcome(dmg, far);
+  o.spark = !!spark.danno;
   if (warded(def)) {
     o.dmg = 0;
     o.ward = true;
@@ -421,17 +411,17 @@ export function outcome(att: Unit, def: Unit): Outcome {
       if (o.rock || o.crash) hp -= o.bump;
     }
   }
-  o.lost = o.drown || o.fall ? def.hp : Math.min(def.hp, def.hp - hp);
-  o.kill = o.drown || o.fall || hp <= 0;
+  Object.assign(o, fate(o, def, hp));
   const at = o.land || def,
     { scoppio = 0 } = Kc;
   o.near = scoppio ? alive(def.side).filter(e => e !== def && hexDist(e.q, e.r, def.q, def.r) === 1) : [];
   o.blast = scoppio;
+  o.flung = scatter(att, def, e => (o.near.includes(e) ? o.blast : 0) + (o.crash === e ? URTO : 0));
   o.burn = !!spark.brucia && !o.kill;
   o.root = !!spark.radica && !o.kill && !def.tower;
   o.spark ||= o.burn || o.root;
   o.stun = !!A.pietrifica && !o.kill && !def.tower && !def.awake && !isStone(def);
-  o.mute = !!A.distrae && !o.kill && !def.tower && !def.answered && !isStone(def);
+  o.mute = !!A.distrae && inReach(def, 1) && !o.kill && !def.tower && !def.answered && !isStone(def);
   o.answer =
     !o.kill &&
     !far &&
@@ -441,6 +431,7 @@ export function outcome(att: Unit, def: Unit): Outcome {
     !A.distrae &&
     !def.answered &&
     !C(def).terremoto &&
+    inReach(def, 1) &&
     hexDist(att.q, att.r, at.q, at.r) === 1;
   if (o.answer) o.ret = softened(att, closeHit(def));
   const left = att.hp - o.ret;
@@ -467,53 +458,60 @@ export function root(e: Unit): void {
   e.rootedRound = S.round + (e.done ? 1 : 0);
   then(e.side, fill(T.log.rooted, { who: label(e) }));
 }
-/* Chi viene intimorito dal ruggito, se la pedina chiude qui la mossa: deve essersi mossa e non aver colpito */
+/* Chi viene intimorito dal ruggito, se la pedina chiude qui la mossa: deve essersi mossa */
 export const roarTargets = (u: Unit) =>
-  C(u).ruggito && u.moved && !u.attacked
+  C(u).ruggito && u.moved
     ? S.units.filter(e => e.side !== u.side && e.hp > 0 && !e.tower && !e.novice && hexDist(u.q, u.r, e.q, e.r) === 1)
     : [];
+/** Whoever the roar will pin if the unit ends its move after the blow `o` on `def`. */
+export const roarAfter = (att: Unit, def: Unit, o: Outcome): Unit[] =>
+  o.ret >= att.hp ? [] : roarTargets(att).filter(e => !warded(e) && !(e === def && (o.kill || o.land)));
 /* Finché non ha colpito, una pedina può tornare da dov'era partita; dopo il terremoto no */
-export const canUndo = (u: Unit) => !u.attacked && !!u.moved && !u.stomped && !!u.from;
+export const canUndo = (u: Unit) => !u.attacked && !!u.moved && !!u.from;
 export function undo(u: Unit): boolean {
   if (!canUndo(u)) return false;
   Object.assign(u, u.from, { moved: 0 });
   return true;
 }
 
-/* Quel che succede a chi è stato spinto: sposta, annega, cade nel vuoto o urta */
-export function settle(def: Unit, o: Shove): void {
+/* Quel che succede a chi è stato spinto: sposta, annega, cade nel vuoto o urta. `wait`: quando parte la spinta, in ms */
+export function settle(def: Unit, o: Shove, wait = 230): void {
   if (o.land && !o.fall) {
     def.q = o.land.q;
     def.r = o.land.r;
-    def.slid = true;
+    def.slid = wait;
   }
   if (o.fall) {
     def.hp = 0;
-    on.fx(def, 'ko', 260);
+    on.fx(def, 'ko', wait + 30);
     then(def.side, fill(T.log.fallsOff, { who: label(def) }));
   } else if (o.drown) {
     def.hp = 0;
-    on.fx(def, o.pit ? 'nero' : o.lava ? 'rosso' : 'azzurro', 260);
+    on.fx(def, o.pit ? 'nero' : o.lava ? 'rosso' : 'azzurro', wait + 30);
     then(def.side, fill(T.log.sinks[o.pit ? 'chasm' : o.lava ? 'lava' : 'water'], { who: label(def) }));
   } else if (o.rock || o.crash) {
     then(def.side, fill(T.log.crash, { into: o.edge ? T.log.wall : o.rock ? T.log.rock : label(o.crash!) }));
-    hurt(def, o.bump, 320);
-    if (o.crash) hurt(o.crash, URTO, 320);
+    hurt(def, o.bump, wait + 90);
+    if (o.crash) hurt(o.crash, URTO, wait + 90);
   }
 }
 
+/** How long a shot is in the air, in ms: the bombard lobs its ball, the others shoot straight. */
+export const flightOf = (u: Unit) => (C(u).sparpaglia ? 560 : 260);
 export function attack(att: Unit, def: Unit): Outcome {
-  const o = outcome(att, def);
+  const o = outcome(att, def),
+    flight = flightOf(att);
   att.attacked = true;
   on.clash(att, def, o.far);
   on.log(att.side, fill(o.far ? T.log.shoots : T.log.attacks, { who: label(att), target: label(def) }));
-  hurt(def, o.dmg, o.far ? 260 : 120);
-  settle(def, o);
+  hurt(def, o.dmg, o.far ? flight : 120);
+  settle(def, o, flight - 30);
   const { fugge } = C(att);
   if (o.near.length) {
     then(att.side, T.log.burst);
-    for (const e of o.near) if (e.hp > 0) hurt(e, o.blast, 320);
+    for (const e of o.near) if (e.hp > 0) hurt(e, o.blast, flight + 60);
   }
+  fling(att, o.flung);
   if (o.mute) def.answered = true;
   if (fugge) att.moved = Math.min(att.moved, att.vel - fugge);
   if (o.answer) {
@@ -685,13 +683,7 @@ export function endMove(u: Unit): void {
     on.fx(u, 'ruggito');
     cowed.forEach(root);
   }
-  const { cura } = C(u);
-  if (cura && u.hp > 0) {
-    const a = alive(u.side)
-      .filter(o => o !== u && o.hp < o.maxHp && hexDist(o.q, o.r, u.q, u.r) === 1)
-      .sort((x, y) => y.maxHp - y.hp - (x.maxHp - x.hp) || x.id - y.id)[0];
-    if (a) heal(a, cura, label(u));
-  }
+  shieldFriends(u);
   if (u.hp > 0 && !u.tower && burning(u)) {
     on.log(u.side, fill(T.log.burns, { who: label(u) }));
     hurt(u, FUOCO, 100);

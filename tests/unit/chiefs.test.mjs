@@ -37,9 +37,9 @@ test('the eagle chief gives the same steps to every creature', () => {
 });
 
 test('the moon chief gives back half of the damage dealt, near and far, after the answer', () => {
-  const near = pair('leone', 'cinghiale', 'luna'); // 20 damage, answer 10
+  const near = pair('leone', 'cinghiale', 'luna'); // 30 damage, answer 20
   g.attack(near.a, near.b);
-  assert.equal(near.a.hp, near.a.maxHp, 'the answer is healed too');
+  assert.equal(near.a.hp, near.a.maxHp - 20 + 15, 'the answer is healed too');
   const far = pair('arciere', 'cinghiale', 'luna');
   far.b.q = 6;
   far.a.hp = 10;

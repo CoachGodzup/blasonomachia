@@ -28,6 +28,8 @@ export interface Aim {
   foe?: Unit;
   o?: Outcome;
   step?: Step;
+  /** An empty hex a bombard aims at. */
+  aim?: Hex;
 }
 export interface Interface {
   hover: Pair | null;
@@ -50,6 +52,8 @@ export interface BoardContext {
   primary: Set<string>;
   splash: Set<string>;
   pick: Set<string>;
+  /** Where a bombard reaches. */
+  cover: Set<string>;
   spellKind: 'difesa' | 'offensiva' | null;
 }
 

@@ -1,4 +1,5 @@
 /* The computer: tries every unit, hex and target, and keeps the most rewarding move. */
+import { shieldable } from './aegis.ts';
 import { DIFFICULTY, capoOf, magie } from './company.ts';
 import {
   C,
@@ -13,6 +14,7 @@ import {
   outcome,
   reachable,
   ready,
+  roarAfter,
   roarTargets,
   shove,
   sideOf,
@@ -25,10 +27,11 @@ import {
 } from './game.ts';
 import { DIRS, fromCube, hexDist, inBoard, key, neighbors, toCube } from './hex.ts';
 import { wallAt } from './map.ts';
-import { quake, stompTargets } from './quake.ts';
+import { quakeBlows } from './quake.ts';
 import { softened } from './sparks.ts';
 import { FUOCO, SPELLS } from './spells.ts';
-import type { Hex, KnownSpell, Outcome, Pair, Plan, Side, SpellTarget, Step, Unit } from './types.ts';
+import { aimsOf, scatter } from './scatter.ts';
+import type { Flung, Hex, KnownSpell, Outcome, Pair, Plan, Side, SpellTarget, Step, Unit } from './types.ts';
 
 /* I pesi in questo file sono nella scala di salute e danni: 10 punti = un colpo leggero. */
 interface SpellChoice {
@@ -55,13 +58,28 @@ function stepsTo(goals: Hex[], fly = false) {
 }
 function danger(u: Unit, q: number, r: number): number {
   const foes = alive(sideOf(u.side)).filter(e => !e.reload && !e.stunned),
-    hit = foes.filter(e => hexDist(q, r, e.q, e.r) <= e.vel + (C(e).range || 1)); // chi è in un tempio, per l'IA, rischia un po' meno
+    hit = foes.filter(e => {
+      const d = hexDist(q, r, e.q, e.r);
+      return d <= e.vel + (C(e).range || 1) && d + e.vel >= (C(e).minima || 1);
+    }); // chi è in un tempio, per l'IA, rischia un po' meno
   const wet =
     hit.some(e => capoOf(e.side).spinta || (C(e).spinge && !C(u).fermo)) &&
     neighbors(q, r).some(([a, b]) =>
       !inBoard(a, b) ? S.map.edge === 'vuoto' : !C(u).fly && wallAt(S.map, a, b) === 'acqua'
     );
   return hit.reduce((n, e) => n + e.danno * (e.done ? 0.5 : 1), 0) + (wet ? 30 : 0);
+}
+/** What a bombard gains by throwing these back: friends hurt by it count against. */
+function flingGain(u: Unit, flung: Flung[]): number {
+  const sign = (e: Unit) => (e.side === u.side ? -1.2 : 1);
+  return flung.reduce(
+    (n, { foe, o }) =>
+      n +
+      sign(foe) * (o.lost + (o.kill ? worth(foe) : 0)) +
+      (o.land && !o.kill && foe.side !== u.side ? 2 : 0) +
+      (o.crash ? sign(o.crash) * hitGain(o.crash, URTO, 1) : 0),
+    0
+  );
 }
 function rate(u: Unit, e: Unit, o: Outcome, w: number): number {
   let s =
@@ -70,11 +88,9 @@ function rate(u: Unit, e: Unit, o: Outcome, w: number): number {
     o.ret -
     (o.ret >= u.hp ? worth(u) : 0) +
     (o.stun ? e.danno * (e.done ? 0.8 : 1.2) : 0);
-  if (o.crash)
-    s +=
-      (o.crash.side === u.side ? -1.2 : 1) *
-      (URTO * (o.crash.tower ? 1.4 : 1) + (o.crash.hp <= URTO ? worth(o.crash) + (o.crash.tower ? 10000 : 0) : 0));
-  for (const v of o.near) s += Math.min(o.blast, v.hp) + (v.hp <= o.blast ? worth(v) : 0);
+  if (o.crash) s += (o.crash.side === u.side ? -1.2 : 1) * hitGain(o.crash, URTO, 1);
+  for (const v of o.near) s += hitGain(v, o.blast, 1);
+  s += flingGain(u, o.flung);
   if (o.mute) s += 5 * Math.min(2, alive(u.side).filter(a => !a.done).length - 1) * Math.min(1, closeHit(e) / 20);
   if (o.land && !o.kill) {
     const t = towerOf(u.side);
@@ -89,6 +105,12 @@ function rate(u: Unit, e: Unit, o: Outcome, w: number): number {
   if (o.burn) s += FUOCO * 0.7;
   return s;
 }
+/** What it is worth to pin these enemies with a roar. */
+const roarGain = (pinned: Unit[]) =>
+  pinned.filter(e => !warded(e) && !e.rooted).reduce((n, e) => n + e.danno * (e.done ? 0.2 : 0.6), 0);
+/** What the angel's shield is worth from where it stands: it pays on friends in danger. */
+const shieldGain = (u: Unit) =>
+  shieldable(u).reduce((n, a) => n + Math.min(C(u).protegge!, danger(a, a.q, a.r) * 0.3), 0);
 export const FOCUS: Record<Side, number> = { A: 1, B: 1 };
 const MANA_VALE = 14; // quanto vale per l'IA un punto di mana: lancia solo se la magia rende più di così
 const hitGain = (e: Unit, d: number, w: number) => {
@@ -249,22 +271,18 @@ export function plan(side: Side): Plan | null {
       Object.assign(u, was);
       const risk = danger(u, i.q, i.r) / u.hp;
       Object.assign(u, { q: i.q, r: i.r, moved: i.d });
-      const tremor = quake(u);
-      const stunned = tremor ? stompTargets(u, i.q, i.r).filter(e => !warded(e)) : [];
-      const stompGain = stunned.reduce((n, e) => n + hitGain(e, tremor, FOCUS[side]), 0);
-      const slain = new Set(stunned.filter(e => e.hp <= softened(e, tremor)));
-      const roar = roarTargets(u)
-        .filter(e => !warded(e) && !e.rooted)
-        .reduce((n, e) => n + e.danno * (e.done ? 0.2 : 0.6), 0);
+      const shaken = quakeBlows(u),
+        quakeGain = shaken.reduce((n, { foe, o }) => n + rate(u, foe, o, FOCUS[side]), 0);
+      const roar = roarGain(roarTargets(u)),
+        cover = shieldGain(u);
       for (const e of targetsOf(u)) {
-        if (slain.has(e)) continue;
-        const hp = e.hp,
-          shaken = tremor && stunned.includes(e);
-        if (shaken) e.hp -= softened(e, tremor);
-        const o = outcome(u, e);
-        e.hp = hp;
-        keep({ u, dest: i, target: e, score: rate(u, e, o, FOCUS[side]) + stompGain - risk * 5 });
+        const o = outcome(u, e),
+          pinned = roarGain(roarAfter(u, e, o).filter(f => !(f === e && o.root))), // le radici le conta già rate
+          covered = o.ret < u.hp ? cover : 0;
+        keep({ u, dest: i, target: e, score: rate(u, e, o, FOCUS[side]) + pinned + covered - risk * 5 });
       }
+      for (const aim of aimsOf(u))
+        keep({ u, dest: i, target: null, aim, score: flingGain(u, scatter(u, aim)) - risk * 5 });
       const st = siteAt(i.q, i.r),
         gain = st ? (st.cura ? Math.min(st.cura, u.maxHp - u.hp) * 0.6 : C(u).range ? 6 : 0) : 0;
       keep({
@@ -273,10 +291,11 @@ export function plan(side: Side): Plan | null {
         target: null,
         score:
           gain +
-          roar -
-          (stompGain || roar ? 0 : 20) +
+          roar +
+          cover -
+          (shaken.length || roar || cover ? 0 : 20) +
           (d0 - steps(i.q, i.r)) * 3.5 +
-          stompGain -
+          quakeGain -
           risk * bold -
           i.d * 0.1
       });
