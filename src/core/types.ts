@@ -157,7 +157,7 @@ export interface MapCell extends Hex {
   site?: SiteId;
   /** Health of a wall that can be knocked down. */
   hp?: number;
-  /** Whoever is struck here slides, and so does whoever is pushed here. */
+  /** Whoever is attacked here slides, and so does whoever is pushed here. */
   ice?: boolean;
   /** Cracked: it will turn to lava. */
   melts?: boolean;

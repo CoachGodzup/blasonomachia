@@ -56,17 +56,28 @@ test('on the ice any blow sends a ground unit sliding, even from those who never
   assert.equal(g.outcome(bird.u, bird.e).land, null, 'flyers do not slide');
   const giant = duelOn('crepacci', 'leone', [1, 3], 'gigante', [2, 3]);
   assert.equal(g.outcome(giant.u, giant.e).land, null, 'nor does the giant');
+  const archer = duelOn('crepacci', 'arciere', [0, 3], 'cavallo', [2, 3]);
+  assert.deepEqual(g.outcome(archer.u, archer.e).land, { q: 4, r: 3 }, 'shots count too');
   Object.assign(u, { q: 0, r: 2 });
   Object.assign(e, { q: 1, r: 2 });
   assert.equal(g.outcome(u, e).land, null, 'off the ice nothing changes');
 });
 
 test('walking on the ice is like walking on the ground', () => {
-  const { u } = duelOn('crepacci', 'leone', [1, 4], 'leone', [8, 8]);
+  const { u } = duelOn('crepacci', 'leone', [1, 3], 'leone', [8, 8]);
   assert.deepEqual(
-    [2, 3, 4, 5].map(q => g.reachable(u).get(`${q},4`)?.d),
-    [1, 2, 3, 4]
+    [2, 3, 4].map(q => g.reachable(u).get(`${q},3`)?.d),
+    [1, 2, 3]
   );
+});
+
+test('the computer fears the ice next to a crevasse, but not because of a giant, which never attacks', () => {
+  const fear = cre => {
+    const { u } = duelOn('crepacci', 'leone', [2, 4], cre, [4, 4]);
+    return g.danger(u, 2, 4) - g.danger(u, 1, 4);
+  };
+  assert.equal(fear('leone'), 30);
+  assert.equal(fear('gigante'), 0);
 });
 
 test('the cracks turn to lava at their round: who stands there is out, flyers are not', () => {

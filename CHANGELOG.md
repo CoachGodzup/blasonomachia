@@ -8,7 +8,7 @@ What went into each version, newest first. Up to 0.10.0 the game was in Italian 
 
 - **Seven new maps**, drawn by hand, each with something to push against or into: *Ruined Rampart*, *Forest Clearing*, *Lake Isthmus*, *Mill Brook*, *Mouth of the Volcano*, *Crevasse Pass* and *Grand Canal*.
 - **Walls can be knocked down**: every stretch has 30 health. Units strike it up close or from afar, an enemy pushed into it takes 10 away, and the giant's earthquake shakes those around it. Where a wall falls, the way is open. The computer does it too, when it makes its road shorter.
-- **Ice** on the Crevasse Pass: any blow sends a unit on the ground sliding until something stops it, or into a crevasse. Walking on it is safe, and flyers do not slide.
+- **Ice** on the Crevasse Pass: a ground unit attacked on it slides until something stops it, or into a crevasse, whoever the attacker is. Walking on it is safe, and flyers do not slide.
 - **Growing lava** on the Mouth of the Volcano: at round 4 the cracked hexes turn to lava, with whoever stands on them.
 - **Firs that fall**: on the new maps the Pyre and the giant's Earthquake bring them down.
 

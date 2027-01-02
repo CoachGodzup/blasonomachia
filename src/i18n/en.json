@@ -186,7 +186,7 @@
   "ground": {
     "ice": {
       "name": "Ice",
-      "text": "whoever is struck here slides until something stops it, flyers do not"
+      "text": "a ground unit attacked here slides until something stops it"
     },
     "cracks": {
       "name": "Cracks",

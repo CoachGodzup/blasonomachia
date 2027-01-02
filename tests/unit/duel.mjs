@@ -3,9 +3,8 @@ import { g, random, squad } from '../../tools/balance.mjs';
 
 /** A seed that draws a map of this type. */
 export function seedOf(type) {
-  let k = 0;
-  while (g.makeMap(type + k).type !== type) k++;
-  return type + k;
+  for (let k = 0; k < 1000; k++) if (g.makeMap(type + k).type === type) return type + k;
+  throw new Error(`no seed draws the map ${type}`);
 }
 /** One unit of each side taken to the given hexes, in natural colours and without a chief; the towers stay. */
 export function duelOn(type, mine, [q, r], other, [oq, or]) {

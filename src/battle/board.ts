@@ -101,11 +101,11 @@ function hexSvg(q: number, r: number, ctx: BoardContext): { ground: string; top:
     g = S.map.cells.get(k)!,
     low = g.tile === 'acqua' || g.tile === 'lava' ? 6 : 0,
     v = hexVerts({ x: c.x, y: c.y + low }),
-    top = pts(v),
+    outline = pts(v),
     col = TERRAIN[g.tile];
   const down = ([x, y]: Vertex): Vertex => [x, y + PR - low]; // l'acqua sta un po' più in basso: si vede la riva
   const face = (fill: string, stroke: string, w: number, dash = false) =>
-    `<polygon points="${top}" fill="${fill}" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round"${dash ? ' stroke-dasharray="5 3"' : ''}/>`;
+    `<polygon points="${outline}" fill="${fill}" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round"${dash ? ' stroke-dasharray="5 3"' : ''}/>`;
   const rch = ctx.reach.get(k),
     off = ctx.spellKind === 'offensiva';
   let ov = '';
@@ -121,7 +121,7 @@ function hexSvg(q: number, r: number, ctx: BoardContext): { ground: string; top:
   else if (ctx.splash.has(k))
     ov = off ? face('rgba(240,110,50,.24)', '#ffd9bd', 1.4, true) : face('rgba(60,190,150,.24)', '#c8f5e6', 1.4, true);
   const hex = (svg: string) => `<g class="hex" data-hex data-q="${q}" data-r="${r}">${svg}</g>`,
-    lights = `${ov}<polygon class="lit" points="${top}" fill="#fff"/>`;
+    lights = `${ov}<polygon class="lit" points="${outline}" fill="#fff"/>`;
   const ground = `
     <polygon points="${pts([v[2], v[3], down(v[3]), down(v[2])])}" fill="${shadeHex(col, 0.6)}"/><polygon points="${pts([v[3], v[4], down(v[4]), down(v[3])])}" fill="${shadeHex(col, 0.72)}"/>
     ${face(col, col, 1)}<use href="#tile-${g.tile}" transform="translate(${c.x.toFixed(1)} ${(c.y + low).toFixed(1)}) scale(${(q * 7 + r * 5) % 3 ? 1 : -1} ${(q * 3 + r * 11) % 4 > 1 ? 1 : -1})"/>${g.shade ? face(g.shade, 'none', 0) : ''}${face('none', 'rgba(255,255,255,.22)', 1)}${g.decor ? `<g transform="translate(${(c.x + g.x!).toFixed(1)} ${(c.y + g.y!).toFixed(1)})">${DECOR[g.decor](g.petal)}</g>` : ''}${site}`;

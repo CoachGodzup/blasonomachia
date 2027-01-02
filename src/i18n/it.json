@@ -189,7 +189,7 @@
   "ground": {
     "ice": {
       "name": "Ghiaccio",
-      "text": "chi viene colpito qui scivola finché qualcosa lo ferma, chi vola no"
+      "text": "un'unità di terra attaccata qui scivola finché qualcosa la ferma"
     },
     "cracks": {
       "name": "Crepe",
