@@ -193,7 +193,8 @@
     "laghi": "Laghi Gemelli",
     "lago": "Lago dell'Isola",
     "ossidiana": "Gola d'Ossidiana",
-    "neve": "Piana di Neve"
+    "neve": "Piana di Neve",
+    "vallo": "Vallo Diroccato"
   },
   "houses": {
     "player": "Casa del Grifone",
@@ -255,6 +256,9 @@
     "wall": "il muro",
     "rock": "una roccia",
     "crash": "<b>Urto</b> contro {into}.",
+    "batters": "{who} attacca il muro.",
+    "rampartHolds": "Il muro perde {loss}, gliene resta {left}.",
+    "rampartFalls": "<b>Il muro crolla</b>: ora si passa.",
     "attacks": "{who} attacca {target}.",
     "shoots": "{who} tira a {target}.",
     "burst": "<b>Scoppio</b>",
@@ -402,6 +406,8 @@
       "unit": "<b class=\"good\">fuori gioco</b>"
     },
     "loses": "perde <b>{amount} di salute</b>",
+    "rampart": "Muro",
+    "rampartFalls": "crolla",
     "wall": "il muro",
     "rock": "la roccia",
     "friend": "<b class=\"bad\">{unit}, della tua squadra</b>",
@@ -438,6 +444,7 @@
     },
     "attackOrMove": "Attacca un nemico rosso o muovi",
     "attack": "Attacca un nemico rosso",
+    "attackWall": "Attacca un muro rosso o premi Fine mossa",
     "move": "Muovi {unit}",
     "moveGiant": "Muovilo accanto ai nemici: dove si ferma, il terremoto toglie {damage} a tutti",
     "noMove": "Nessuna mossa: premi Fine mossa",

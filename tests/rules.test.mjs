@@ -448,7 +448,7 @@ test('mappe: giuste per le due squadre, tutte percorribili, uguali a parità di 
     );
     assert.ok(walk([0, 4], c => c.road).has('8,4'), where + ': il sentiero unisce le torri');
   }
-  assert.equal(types.size, 7, 'escono tutti i tipi di mappa');
+  assert.equal(types.size, 8, 'escono tutti i tipi di mappa');
   assert.deepEqual([...g.makeMap('drago').cells], [...g.makeMap('drago').cells]);
   const rocks = [...g.makeMap('classico').cells.values()].filter(c => c.wall).map(c => c.q + ',' + c.r);
   assert.deepEqual(rocks.sort(), ['2,3', '2,5', '2,7', '3,1', '4,7', '5,1', '5,3', '5,5']);
@@ -837,6 +837,7 @@ test('mappe: tempio e torre di guardia stanno sempre negli stessi posti', () => 
   for (let i = 0; i < 100; i++) {
     const m = g.makeMap('siti' + i),
       sites = [...m.cells.values()].filter(c => c.site).map(c => `${c.site} ${c.q},${c.r}`);
-    assert.deepEqual(sites.sort(), ['tempio 2,1', 'tempio 5,7', 'vedetta 4,2', 'vedetta 4,6'], m.name);
+    const towers = m.type === 'vallo' ? [] : ['vedetta 4,2', 'vedetta 4,6']; // nel vallo ci sono già i muri
+    assert.deepEqual(sites.sort(), ['tempio 2,1', 'tempio 5,7', ...towers], m.name);
   }
 });

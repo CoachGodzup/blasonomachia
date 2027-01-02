@@ -190,7 +190,8 @@
     "laghi": "Twin Lakes",
     "lago": "Island Lake",
     "ossidiana": "Obsidian Gorge",
-    "neve": "Snow Plain"
+    "neve": "Snow Plain",
+    "vallo": "Ruined Rampart"
   },
   "houses": {
     "player": "House of the Griffin",
@@ -252,6 +253,9 @@
     "wall": "the wall",
     "rock": "a rock",
     "crash": "<b>Crash</b> into {into}.",
+    "batters": "{who} strikes the wall.",
+    "rampartHolds": "The wall loses {loss}, {left} left.",
+    "rampartFalls": "<b>The wall falls</b>: the way is open.",
     "attacks": "{who} attacks {target}.",
     "shoots": "{who} shoots {target}.",
     "burst": "<b>Blast</b>",
@@ -399,6 +403,8 @@
       "unit": "<b class=\"good\">out of the game</b>"
     },
     "loses": "loses <b>{amount} health</b>",
+    "rampart": "Wall",
+    "rampartFalls": "falls",
     "wall": "the wall",
     "rock": "the rock",
     "friend": "<b class=\"bad\">{unit}, on your team</b>",
@@ -435,6 +441,7 @@
     },
     "attackOrMove": "Attack a red enemy or move",
     "attack": "Attack a red enemy",
+    "attackWall": "Attack a red wall or press End move",
     "move": "Move {unit}",
     "moveGiant": "Move next to the enemies: where it ends, the earthquake takes {damage} from all of them",
     "noMove": "No move left: press End move",

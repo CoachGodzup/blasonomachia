@@ -4,6 +4,11 @@ What went into each version, newest first. Up to 0.10.0 the game was in Italian 
 
 ## Unreleased
 
+### Added
+
+- **Ruined Rampart**, a new map: a wall with Guelph battlements crosses the board, with a gate in the middle and a narrow gap on each side.
+- **Walls can be knocked down**: every stretch has 30 health. Units strike it up close or from afar, an enemy pushed into it takes 10 away, and the giant's earthquake shakes those around it. Where a wall falls, the way is open. The computer does it too, when it makes its road shorter.
+
 ## 0.10.1 — 2026-12-31
 
 ### Added

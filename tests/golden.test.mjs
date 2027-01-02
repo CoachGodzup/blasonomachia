@@ -29,8 +29,8 @@ function record() {
     const S = g.newGame(seed);
     g.startRound(1);
     for (let n = 0; !S.over && n < 2000; n++) {
-      const { u, dest, target, spell } = g.plan(S.turn);
-      log.push([u.id, dest.q, dest.r, target?.id ?? null, spell]);
+      const { u, dest, target, spell, rampart } = g.plan(S.turn);
+      log.push([u.id, dest.q, dest.r, target?.id ?? null, spell, ...(rampart ? [rampart.q, rampart.r] : [])]);
       if (spell) {
         g.cast(S.turn, spell.bg, spell.tgt, spell.forza);
         continue;
@@ -38,6 +38,7 @@ function record() {
       g.select(u);
       if (dest.d) g.move(u, dest.q, dest.r, dest.d);
       if (S.over) break;
+      if (rampart) g.batter(u, rampart);
       const foe = target && target.hp > 0 ? target : g.targetsOf(u)[0];
       if (foe) {
         g.attack(u, foe);

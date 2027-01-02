@@ -116,9 +116,11 @@ Every seed has its map (`makeMap`). Half of the board is drawn and the other hal
 | Island Lake (*Lago dell'Isola*) | green | 4-6 | a lake in the middle, with an island of three hexes only flyers reach | you fall |
 | Obsidian Gorge (*Gola d'Ossidiana*) | black with stone | 8-12, on the stone | – | wall |
 | Snow Plain (*Piana di Neve*) | white | 6-8 | – | you fall |
+| Ruined Rampart (*Vallo Diroccato*) | green with a stone path | ten stretches of wall, always at the same places | – | wall |
 
 - **Consistency**: the path always joins the two towers and goes round the lake on both sides; rocks do not touch each other. Every free hex can be reached on foot, except the island of the lake.
-- **Special hexes**, a pair of each, at the same places on every map: the **temple**, behind each side, gives back 20 health to whoever is on it at the start of the round; from the **watchtower**, on the middle column, shooters deal +10 damage.
+- **Special hexes**, a pair of each, at the same places on every map but the Ruined Rampart, which has only the temples: the **temple**, behind each side, gives back 20 health to whoever is on it at the start of the round; from the **watchtower**, on the middle column, shooters deal +10 damage.
+- **Walls that fall**: on the Ruined Rampart a wall crosses the board, with a gate in the middle and a narrow gap on each side. Every stretch has 30 health and can be attacked like an enemy, from afar too; it does not answer and the spark is not spent. A collision takes 10 from it, the Earthquake shakes those next to the giant, spells do not touch it. Where it falls one can walk and shoot through. This map has no watchtowers: the wall is in their place.
 - The type of terrain is only for looks. The seed `classico` is always the Rocky Pass with the same rocks.
 
 ### Spells

@@ -18,7 +18,7 @@ import {
   unitStatus,
   type UnitStatus
 } from '../core/rules.ts';
-import type { Outcome, Side, Step, Unit } from '../core/types.ts';
+import type { Hex, MapCell, Outcome, Side, Step, Unit } from '../core/types.ts';
 import { $, esc, paint } from '../shared/dom.ts';
 import { icon, type IconName } from '../shared/icons.ts';
 import { SKULL, backdrop, barSvg, label, portrait, tokenUse } from './board.ts';
@@ -29,7 +29,7 @@ import { S, duo, mine, nameOf, seat, siteNote, teamOf, ui, type Aim } from './st
 
 const noteSvg = (x: number, y: number, text: string, col: string) =>
   `<text x="${x}" y="${y}" font-size="16" font-weight="700" fill="${col}" stroke="#160f08" stroke-width="3.5" paint-order="stroke">${text}</text>`;
-const onUnit = (u: Unit, svg: string) => {
+const onUnit = (u: Hex, svg: string) => {
   const c = hexCenter(u.q, u.r);
   return `<g transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})">${svg}</g>`;
 };
@@ -61,6 +61,7 @@ function hitSvg(att: Unit, def: Unit, o: Outcome, list: Losses): string {
       out += `<g transform="translate(${e.x.toFixed(1)} ${e.y.toFixed(1)})" opacity=".55">${tokenUse(def)}</g>`;
     out += `<path d="M${d.x.toFixed(1)} ${d.y.toFixed(1)} L${e.x.toFixed(1)} ${e.y.toFixed(1)}" stroke="#2a2118" stroke-width="13" stroke-linecap="round"/><path d="M${d.x.toFixed(1)} ${d.y.toFixed(1)} L${e.x.toFixed(1)} ${e.y.toFixed(1)}" stroke="#ffd23e" stroke-width="7" marker-end="url(#punta)"/>`;
     if (o.crash) lose(list, o.crash, G.softened(o.crash, G.URTO));
+    if (o.rampart) out += rampartLossSvg(o.rampart, G.URTO);
   }
   for (const e of o.near) lose(list, e, G.softened(e, o.blast));
   lose(list, def, o.kill ? def.hp : o.lost);
@@ -84,6 +85,8 @@ function aim(): Aim {
   if (!act || !mine() || !ui.hover) return none;
   const foe = unitAt(...ui.hover);
   if (foe && targetsOf(act).includes(foe)) return { act, foe, o: outcome(act, foe) };
+  const rampart = G.rampartAt(...ui.hover);
+  if (rampart && G.rampartsOf(act).includes(rampart)) return { act, rampart };
   const step = reachable(act).get(key(...ui.hover));
   return step && step.d ? { act, step } : none;
 }
@@ -135,6 +138,15 @@ function spellPreview(losses: Losses): string {
       : '';
   return '';
 }
+function rampartLossSvg(wall: MapCell, damage: number): string {
+  const hp = wall.hp!,
+    loss = Math.min(hp, damage),
+    left = hp - loss;
+  return onUnit(
+    wall,
+    barSvg({ hp, maxHp: G.RAMPART_HP }, hp, left, left || SKULL) + noteSvg(29, 30, `−${loss}`, '#ffd9cf')
+  );
+}
 /** Draws the preview layer and returns the health each unit is about to lose, for the cards. */
 function renderPreview(): Losses {
   const a = ui.show || aim();
@@ -162,6 +174,7 @@ function renderPreview(): Losses {
       if (struck) lose(losses, struck, G.sparkOf(act).danno || 0);
     }
   }
+  if (a.act && a.rampart) html = rampartLossSvg(a.rampart, G.blowTo(a.act, a.rampart));
   if (ui.spell) {
     losses = new Map();
     html = spellPreview(losses);
@@ -177,7 +190,8 @@ function renderPreview(): Losses {
 function hintMatters(): boolean {
   if (ui.spell || ui.note || ui.confirm) return true;
   if (mine() && siteNote()) return true; // tempio o torre di guardia: che cosa danno
-  const { o } = ui.show || aim();
+  const { o, rampart } = ui.show || aim();
+  if (rampart) return true;
   if (!o && !(mine() && activeUnit())) return false; // di chi è il turno lo dicono già i cerchi e lo stemma acceso
   if (duo || S.round === 1) return true;
   if (o)
@@ -200,7 +214,7 @@ function hintMatters(): boolean {
     open = (list: Unit[]) => list.some(e => !G.warded(e));
   if (G.quake(act) && !act.moved && !step) return true; // il gigante non attacca: va detto ogni volta
   if (G.quake(act) && (step?.d || !act.stomped) && open(G.stompTargets(act, at.q, at.r))) return true;
-  if (step || targetsOf(act).length) return false;
+  if (step || targetsOf(act).length || G.rampartsOf(act).length) return false;
   return open(G.roarTargets(act)) || ![...reachable(act).values()].some(x => x.d); // ruggito, o nessuna mossa
 }
 /** The name of the unit, when there is only one. */
@@ -221,7 +235,7 @@ function hintText(): string {
   }
   const note = ui.note && magie(seat()).find(x => x.bg === ui.note);
   if (note) return `<b>${T.spells[note.bg].name}</b>: ${spellWhy()}`;
-  if (!duo && S.turn === 'B' && !a.foe) return T.battle.enemyTurn;
+  if (!duo && S.turn === 'B' && !a.foe && !a.rampart) return T.battle.enemyTurn;
   if (a.act && a.foe && a.o) {
     const { o, foe } = a,
       bits = [
@@ -236,13 +250,14 @@ function hintText(): string {
     if (o.rock || o.crash)
       bits.push(
         fill(T.battle.hits, {
-          into: o.edge
-            ? T.battle.wall
-            : o.rock
-              ? T.battle.rock
-              : o.crash!.side === a.act.side && !ui.show
-                ? fill(T.battle.friend, { unit: nameOf(o.crash!) })
-                : nameOf(o.crash!)
+          into:
+            o.edge || o.rampart
+              ? T.battle.wall
+              : o.rock
+                ? T.battle.rock
+                : o.crash!.side === a.act.side && !ui.show
+                  ? fill(T.battle.friend, { unit: nameOf(o.crash!) })
+                  : nameOf(o.crash!)
         })
       );
     else if (o.land && !o.drown && !o.fall) bits.push(T.battle.pushed);
@@ -254,6 +269,10 @@ function hintText(): string {
     if (o.ret) bits.push(fill(T.battle.answers, { damage: o.ret }));
     if (o.heal) bits.push(fill(T.battle.recovers, { amount: o.heal }));
     return `${ui.show ? `${fill(T.battle.attacker, { unit: nameOf(a.act) })} ` : ''}${nameOf(foe)}: ${bits.join(', ')}${ui.confirm ? T.battle.tapAgain : ''}`;
+  }
+  if (a.act && a.rampart) {
+    const loss = G.blowTo(a.act, a.rampart);
+    return `${ui.show ? `${fill(T.battle.attacker, { unit: nameOf(a.act) })} ` : ''}${T.battle.rampart}: ${loss >= a.rampart.hp! ? T.battle.rampartFalls : fill(T.battle.loses, { amount: loss })}${ui.confirm ? T.battle.tapAgain : ''}`;
   }
   if (!act) return siteNote().slice(3) || T.battle.chooseUnit;
   if (a.step) {
@@ -278,7 +297,9 @@ function hintText(): string {
         ? G.quake(act)
           ? fill(T.battle.moveGiant, { damage: G.quake(act) })
           : fill(T.battle.move, { unit: nameOf(act) })
-        : T.battle.noMove) + (G.canUndo(act) ? T.battle.canUndo : '')
+        : G.rampartsOf(act).length
+          ? T.battle.attackWall
+          : T.battle.noMove) + (G.canUndo(act) ? T.battle.canUndo : '')
   );
 }
 function renderHint() {

@@ -667,6 +667,26 @@ test('prima di colpire: la barra di chi perde salute lampeggia, con il danno acc
   await done(p);
 });
 
+test('muri del vallo: puntandone uno si vede quanto perde, e un clic sulla sua cima lo colpisce', async () => {
+  const p = await battle({ seed: 'vallo12', stemma: shield(['leone']) });
+  const wall = '.rampart[data-q="3"][data-r="3"]';
+  const health = () => p.eval(() => window.blasonomachia.rules.rampartAt(3, 3)?.hp);
+  await p.put(1, 2, 3);
+  await p.tap(2, 3);
+  // finiti i passi e senza nemici a tiro, il muro resta una mossa possibile
+  await p.eval(() => Object.assign(window.blasonomachia.rules.unitById(1), { vel: 1, moved: 1 }));
+  await p.tap(2, 3);
+  await p.hover('.hex[data-q="0"][data-r="0"]');
+  assert.match(await p.text('#hintbar'), /^Attacca un muro rosso/);
+  await p.hover(wall);
+  assert.match(await p.text('#hintbar'), /^Muro: perde 20 di salute/);
+  assert.equal(await health(), 30);
+  await p.click(wall);
+  assert.equal(await health(), 10);
+  assert.match(await p.text('#logList'), /Leone \(squadra 1\) attacca il muro\./);
+  await done(p);
+});
+
 test('un cerchio per pedina: pulsa chi muove, gira chi si può scegliere, gli altri stanno fermi', async () => {
   const p = await battle({ stemma: shield(['leone']), stemma2: shield(['cavallo']) });
   const rings = () =>

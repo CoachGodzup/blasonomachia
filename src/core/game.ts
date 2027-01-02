@@ -1,5 +1,6 @@
 /* A game in progress: rounds, moves, attacks and spells. */
 import { T, fill, plural } from '../i18n/index.ts';
+import { blowTo, isFar, spendBlow } from './blow.ts';
 import { CAPO_COSTO } from './chiefs.ts';
 import { COMP, FORMS, PER_FIGURA, capoOf, magie } from './company.ts';
 import { CREATURES, MINIMO } from './creatures.ts';
@@ -21,6 +22,7 @@ import { SITE, makeMap, wallAt } from './map.ts';
 import { hashSeed } from './random.ts';
 import { FUOCO, MANA_MAX, SPELLS } from './spells.ts';
 import { fellTree, quake, stomp, stompTargets } from './quake.ts';
+import { damageRampart, rampartAt, rampartsOf } from './ramparts.ts';
 import { kindle, softened, sparkOf, spend } from './sparks.ts';
 import { healthOf, stepsOf } from './tinctures.ts';
 import type {
@@ -80,7 +82,7 @@ export const towerOf = (side: Side) => S.units.find(u => u.tower && u.side === s
 export const canAct = (u: Unit | null): boolean => {
   if (!u || u.tower || u.hp <= 0 || u.done) return false;
   if ([...reachable(u).values()].some(x => x.d > 0)) return true;
-  if (targetsOf(u).length) return true;
+  if (targetsOf(u).length || rampartsOf(u).length) return true;
   return !!quake(u) && !u.stomped && stompTargets(u, u.q, u.r).length > 0;
 };
 export const ready = (side: Side) => alive(side).filter(canAct);
@@ -293,7 +295,7 @@ export function reachable(u: Unit): Map<string, Step> {
   }
   return res;
 }
-export function canHit(u: Unit, e: Unit, q = u.q, r = u.r): boolean {
+export function canHit(u: Unit, e: Hex & { novice?: boolean }, q = u.q, r = u.r): boolean {
   if (e.novice) return false; // al riparo fino al round dopo: le reclute, e le torri al primo round
   const d = hexDist(q, r, e.q, e.r);
   if (d <= 1) return d === 1;
@@ -348,6 +350,7 @@ export function shove(def: Unit, dv: Cube, steps: number): Shove {
     } // chi vola si ferma sulla riva
     if (wall === 'roccia') {
       o.rock = true;
+      o.rampart = rampartAt(q, r) ?? undefined;
       break;
     }
     if (unitAt(q, r)) {
@@ -370,14 +373,11 @@ export const burning = (u: Unit) =>
   );
 export function outcome(att: Unit, def: Unit): Outcome {
   const A = C(att),
-    dist = hexDist(att.q, att.r, def.q, def.r),
-    far = dist > 1,
+    far = isFar(att, def),
     ran = att.moved >= 2;
   const Kc = capoOf(att.side);
-  const post = (far && siteAt(att.q, att.r)?.mira) || 0;
   const spark = sparkOf(att);
-  const dmg =
-    (far ? att.danno + post : closeHit(att) + att.lama + (A.assalto && ran ? A.assalto : 0)) + (spark.danno || 0);
+  const dmg = blowTo(att, def) + (spark.danno || 0);
   const o: Outcome = {
     dmg,
     far,
@@ -496,26 +496,28 @@ export function settle(def: Unit, o: Shove): void {
     on.fx(def, o.pit ? 'nero' : o.lava ? 'rosso' : 'azzurro', 260);
     then(def.side, fill(T.log.sinks[o.pit ? 'chasm' : o.lava ? 'lava' : 'water'], { who: label(def) }));
   } else if (o.rock || o.crash) {
-    then(def.side, fill(T.log.crash, { into: o.edge ? T.log.wall : o.rock ? T.log.rock : label(o.crash!) }));
+    then(
+      def.side,
+      fill(T.log.crash, { into: o.edge || o.rampart ? T.log.wall : o.rock ? T.log.rock : label(o.crash!) })
+    );
     hurt(def, o.bump, 320);
     if (o.crash) hurt(o.crash, URTO, 320);
+    if (o.rampart) damageRampart(o.rampart, URTO, def.side, 320);
   }
 }
 
 export function attack(att: Unit, def: Unit): Outcome {
   const o = outcome(att, def);
-  att.attacked = true;
+  spendBlow(att);
   on.clash(att, def, o.far);
   on.log(att.side, fill(o.far ? T.log.shoots : T.log.attacks, { who: label(att), target: label(def) }));
   hurt(def, o.dmg, o.far ? 260 : 120);
   settle(def, o);
-  const { fugge } = C(att);
   if (o.near.length) {
     then(att.side, T.log.burst);
     for (const e of o.near) if (e.hp > 0) hurt(e, o.blast, 320);
   }
   if (o.mute) def.answered = true;
-  if (fugge) att.moved = Math.min(att.moved, att.vel - fugge);
   if (o.answer) {
     def.answered = true;
     then(def.side, fill(T.log.answers, { who: label(def) }));
@@ -528,7 +530,6 @@ export function attack(att: Unit, def: Unit): Outcome {
     else Object.assign(def, { done: true, awake: true, idle: 'pietra' });
     then(def.side, fill(T.log.petrified, { who: label(def) }));
   }
-  if (C(att).ricarica) att.reload = true;
   kindle(att, def, o);
   checkOver();
   return o;

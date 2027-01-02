@@ -37,6 +37,8 @@ export const DECOR: Record<string, (petal?: string) => string> = {
     '<path d="M-7 4 Q-7 -3 -11 -7 M-3 4 Q-3 -6 -4 -11 M1 4 Q2 -4 6 -9 M4 4 Q6 0 11 -3" fill="none" stroke="#4f7449" stroke-width="2.4" stroke-linecap="round"/>',
   fiori: p =>
     `<path d="M-8 5 V-2 M3 7 V-1 M10 2 V-4" stroke="#4f7449" stroke-width="2" stroke-linecap="round"/><g fill="${p}" stroke="#5b4a2a" stroke-width=".8"><circle cx="-8" cy="-4" r="3.6"/><circle cx="3" cy="-3" r="4"/><circle cx="10" cy="-6" r="3.2"/></g>`,
+  macerie: () =>
+    '<g stroke="#585858" stroke-width="1.2" stroke-linejoin="round"><path d="M-30 4 l9 -5 l9 5 l-9 5 Z M14 -14 l8 -4 l8 4 l-8 4 Z M10 14 l9 -5 l9 5 l-9 5 Z M-14 -15 l6 -3 l6 3 l-6 3 Z" fill="#f2f2f2"/><path d="M-30 4 v6 l9 5 v-6 Z M14 -14 v5 l8 4 v-5 Z M10 14 v6 l9 5 v-6 Z M-14 -15 v4 l6 3 v-4 Z" fill="#9a9a9a"/><path d="M-12 4 v6 l-9 5 v-6 Z M30 -14 v5 l-8 4 v-5 Z M28 14 v6 l-9 5 v-6 Z M-2 -15 v4 l-6 3 v-4 Z" fill="#cfcfcf"/></g>',
   sassi: () =>
     '<g fill="#a9a79c" stroke="#77756b" stroke-width="1.2"><ellipse cx="-5" cy="2" rx="6" ry="3.8"/><ellipse cx="5" cy="4" rx="4" ry="2.6"/></g>'
 };

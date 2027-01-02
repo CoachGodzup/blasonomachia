@@ -19,7 +19,13 @@ interface MapSpec {
   liquid?: Terrain;
   /** A central lake with a strip of land in the middle, reached only by flying. */
   isle?: boolean;
+  /** Walls that can be knocked down, always at the same places: the hexes of the top half. They leave no room for the watchtower. */
+  ramparts?: Pair[];
+  /** What the path is made of: earth unless stated. */
+  path?: Terrain;
 }
+/** Health of a wall: two blows for most units. */
+export const RAMPART_HP = 30;
 export const TERRAIN: Record<Terrain, string> = {
   verde: '#6F9E5E',
   terra: '#B5986A',
@@ -44,7 +50,22 @@ const MAPS: Record<MapId, MapSpec> = {
   laghi: { base: 'verde', zone: null, rocks: [3, 4], lake: [4, 6], edge: 'vuoto' },
   lago: { base: 'verde', zone: null, rocks: [2, 3], isle: true, edge: 'vuoto' },
   ossidiana: { base: 'nero', zone: 'pietra', rocks: [4, 6], edge: 'muro' },
-  neve: { base: 'bianco', zone: null, rocks: [3, 4], edge: 'vuoto' }
+  neve: { base: 'bianco', zone: null, rocks: [3, 4], edge: 'vuoto' },
+  // a wall across the board, with a gate in the middle and a narrow gap on each side
+  vallo: {
+    base: 'verde',
+    zone: null,
+    rocks: [0, 0],
+    path: 'pietra',
+    ramparts: [
+      [4, 0],
+      [3, 1],
+      [5, 2],
+      [3, 3],
+      [4, 3]
+    ],
+    edge: 'muro'
+  }
 };
 /* L'isola del lago (riga centrale) e, per la sola metà alta, l'acqua che la circonda: l'altra metà è speculare */
 export const ISLE: Pair[] = [
@@ -102,7 +123,9 @@ export function makeMap(seed: string): GameMap {
 
     /* Caselle con un bonus, percorribili, sempre negli stessi posti (una per metà, la seconda speculare): il tempio nelle retrovie
        di ciascuno, la torre di guardia sulla colonna di mezzo, contesa. Si posano per prime: laghi e rocce le rispettano. */
-    for (const [k, q, r] of seed === 'classico' ? CLASSIC_SITES : SITES) put(q, r, { site: k });
+    for (const [k, q, r] of seed === 'classico' ? CLASSIC_SITES : SITES)
+      if (!(M.ramparts && k === 'vedetta')) put(q, r, { site: k });
+    for (const [q, r] of M.ramparts ?? []) put(q, r, { wall: 'roccia', hp: RAMPART_HP });
 
     if (M.isle) {
       for (const [q, r] of MOAT) put(q, r, { tile: 'acqua', wall: 'acqua' });
@@ -122,7 +145,7 @@ export function makeMap(seed: string): GameMap {
         const t = at(a, b),
           kk = key(a, b),
           d = cost.get(k)! + toll.get(kk)!;
-        if (t.tile === 'acqua' && !(a === cq && b === cr)) continue;
+        if (t.wall && !(a === cq && b === cr)) continue;
         if (d < (cost.get(kk) ?? Infinity)) {
           cost.set(kk, d);
           from.set(kk, k);
@@ -132,7 +155,7 @@ export function makeMap(seed: string): GameMap {
     // sull'isola il sentiero non arriva: va da torre a torre girando attorno, e la copia speculare passa dall'altra parte
     for (let k: string | undefined = M.isle ? key(8, 4) : key(cq, cr); k; k = from.get(k)) {
       const c = cells.get(k)!;
-      put(c.q, c.r, { road: true, tile: 'terra' });
+      put(c.q, c.r, { road: true, tile: M.path ?? 'terra' });
     }
 
     const clear = (c: MapCell) =>
@@ -210,7 +233,7 @@ export function makeMap(seed: string): GameMap {
       c.petal = of(['#fff3d6', '#f0c94a', '#d9604c']);
       c.rock = int(1, 4);
       c.prop =
-        c.wall !== 'roccia'
+        c.wall !== 'roccia' || c.hp
           ? ''
           : of(
               c.tile === 'pietra'

@@ -1,7 +1,19 @@
 /* Lo stato condiviso della pagina di battaglia: i moduli che la compongono lo leggono e lo cambiano da qui. */
 import { T, unitName } from '../i18n/index.ts';
 import { key } from '../core/rules.ts';
-import type { FloatKind, GameState, Hex, Outcome, Pair, Point, Side, Step, Tincture, Unit } from '../core/types.ts';
+import type {
+  FloatKind,
+  GameState,
+  Hex,
+  MapCell,
+  Outcome,
+  Pair,
+  Point,
+  Side,
+  Step,
+  Tincture,
+  Unit
+} from '../core/types.ts';
 import { drawingOf } from '../shared/heraldry.ts';
 import type { Effect, Shot } from './effects.ts';
 
@@ -26,6 +38,7 @@ export interface Trail {
 export interface Aim {
   act?: Unit;
   foe?: Unit;
+  rampart?: MapCell;
   o?: Outcome;
   step?: Step;
 }

@@ -2,6 +2,7 @@
 import { T, plural } from '../i18n/index.ts';
 import { C, S, checkOver, hurt, label, then, warded } from './game.ts';
 import { hexDist, inBoard, key, neighbors } from './hex.ts';
+import { damageRampart, rampartsNear } from './ramparts.ts';
 import { kindleQuake } from './sparks.ts';
 import type { MapCell, Unit } from './types.ts';
 
@@ -30,7 +31,8 @@ export function stomp(u: Unit): void {
     .filter(([a, b]) => inBoard(a, b))
     .map(([a, b]) => S.map.cells.get(key(a, b)))
     .filter(c => c?.tree);
-  if (!foes.length && !trees.length) return;
+  const walls = rampartsNear(u.q, u.r);
+  if (!foes.length && !trees.length && !walls.length) return;
   u.stomped = true;
   if (foes.length) then(u.side, plural(T.log.quake, foes.length, { who: label(foes[0]), damage: n }));
   if (trees.length) {
@@ -38,6 +40,7 @@ export function stomp(u: Unit): void {
     then(u.side, plural(T.log.uproots, trees.length));
   }
   for (const e of foes) if (e.hp > 0) hurt(e, n, 160);
+  for (const c of walls) damageRampart(c, n, u.side, 160);
   kindleQuake(u, foes);
   checkOver();
 }

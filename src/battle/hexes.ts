@@ -30,11 +30,15 @@ export const hexVerts = (c: Point): Vertex[] => [
   [c.x - HW, c.y + HH / 2],
   [c.x - HW, c.y - HH / 2]
 ];
+/** The neighbour beyond each side, in the order of the vertices: side i goes from vertex i to the next one. */
+export const beyondSides = (q: number, r: number): Pair[] =>
+  (r & 1 ? EDGE_NB_ODD : EDGE_NB_EVEN).map(([dq, dr]) => [q + dq, r + dr]);
 /* Lati dell'esagono (q, r) oltre i quali vale test(q, r): tracciato SVG. */
 export function edgePath(q: number, r: number, test: (q: number, r: number) => boolean): string {
-  const v = hexVerts(hexCenter(q, r)),
-    dirs = r & 1 ? EDGE_NB_ODD : EDGE_NB_EVEN;
-  return dirs.map(([dq, dr], i) => (test(q + dq, r + dr) ? `M${pts([v[i]])}L${pts([v[(i + 1) % 6]])}` : '')).join('');
+  const v = hexVerts(hexCenter(q, r));
+  return beyondSides(q, r)
+    .map(([a, b], i) => (test(a, b) ? `M${pts([v[i]])}L${pts([v[(i + 1) % 6]])}` : ''))
+    .join('');
 }
 /* Bordo spesso e tratteggiato attorno all'area di movimento (unione degli esagoni raggiungibili). */
 export function reachBorderSvg(reach: Map<string, Step>): string {

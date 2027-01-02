@@ -22,14 +22,15 @@ import {
   unitStatus,
   type UnitStatus
 } from '../core/rules.ts';
-import type { CreatureId, Point, Side, SpellSpec, Unit } from '../core/types.ts';
+import type { CreatureId, Hex, MapCell, Point, Side, SpellSpec, Unit } from '../core/types.ts';
 import { tokenHdUrl, tokenUrl, vfxUrl, type Drawing } from '../shared/assets.ts';
 import { $, paint } from '../shared/dom.ts';
 import { drawingOf } from '../shared/heraldry.ts';
 import { armsSvg } from './arms.ts';
 import { fitBoard } from './camera.ts';
 import { calm, fxSvg } from './effects.ts';
-import { edgePath, hexVerts, pts, reachBorderSvg, type Vertex } from './hexes.ts';
+import { beyondSides, edgePath, hexVerts, pts, reachBorderSvg, type Vertex } from './hexes.ts';
+import { rampartSvg, targetSvg } from './ramparts.ts';
 import { DECOR, SPRITES, TREES, propSvg, shadeHex } from './scenery.ts';
 import { spellAim } from './spells.ts';
 import { S, floats, mine, now, tokenId, trails, ui, type BoardContext } from './state.ts';
@@ -120,7 +121,7 @@ function hexSvg(q: number, r: number, ctx: BoardContext): string {
     <polygon points="${pts([v[2], v[3], down(v[3]), down(v[2])])}" fill="${shadeHex(col, 0.6)}"/><polygon points="${pts([v[3], v[4], down(v[4]), down(v[3])])}" fill="${shadeHex(col, 0.72)}"/>
     ${face(col, col, 1)}<use href="#tile-${g.tile}" transform="translate(${c.x.toFixed(1)} ${(c.y + low).toFixed(1)}) scale(${(q * 7 + r * 5) % 3 ? 1 : -1} ${(q * 3 + r * 11) % 4 > 1 ? 1 : -1})"/>${g.shade ? face(g.shade, 'none', 0) : ''}${face('none', 'rgba(255,255,255,.22)', 1)}${g.decor ? `<g transform="translate(${(c.x + g.x!).toFixed(1)} ${(c.y + g.y!).toFixed(1)})">${DECOR[g.decor](g.petal)}</g>` : ''}${site}${ov}<polygon class="lit" points="${top}" fill="#fff"/></g>`;
 }
-const at = (u: Unit) => {
+const at = (u: Hex) => {
   const c = hexCenter(u.q, u.r);
   return `transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})"`;
 };
@@ -154,7 +155,7 @@ export const SKULL = '☠';
 export const label = (text: string | number) =>
   `<text y="29" text-anchor="middle" font-size="${text === SKULL ? 17 : 14}" font-weight="700" fill="#fff" stroke="#160f08" stroke-width="2.5" paint-order="stroke">${text}</text>`;
 /* Barra della salute sotto la pedina: `from` e `to` sono la parte che lampeggia, quella che si sta per perdere o recuperare */
-export function barSvg(u: Unit, from = u.hp, to = u.hp, text: string | number = u.hp): string {
+export function barSvg(u: Pick<Unit, 'hp' | 'maxHp'>, from = u.hp, to = u.hp, text: string | number = u.hp): string {
   const w = (n: number) => ((46 * n) / u.maxHp).toFixed(1),
     low = Math.min(from, to),
     pct = low / u.maxHp,
@@ -211,7 +212,7 @@ function trackMove(u: Unit): void {
     380
   );
 }
-export function animateClash(att: Unit, def: Unit, far: boolean): void {
+export function animateClash(att: Unit, def: Unit | Hex, far: boolean): void {
   const a = hexCenter(att.q, att.r),
     d = hexCenter(def.q, def.r),
     dx = d.x - a.x,
@@ -228,6 +229,7 @@ export function animateClash(att: Unit, def: Unit, far: boolean): void {
     (far ? [0, -0.05, 0] : [0, -0.15, 0.5, 0]).map(k => ({ transform: shift(dx * k, dy * k) })),
     360
   );
+  if (!('id' in def)) return; // a wall does not flinch
   startAnim(
     def,
     [0, 0, 0.16, -0.08, 0].map(k => ({ transform: shift(dx * k, dy * k) })),
@@ -280,7 +282,7 @@ function boardCtx(): BoardContext {
   }
   if (!act) return ctx;
   ctx.reach = reachable(act);
-  for (const e of targetsOf(act)) ctx.atk.add(key(e.q, e.r));
+  for (const e of [...targetsOf(act), ...G.rampartsOf(act)]) ctx.atk.add(key(e.q, e.r));
   return ctx;
 }
 /* Cupole, fuochi e voragini che restano sulla plancia */
@@ -308,6 +310,18 @@ function zonesSvg(): string {
     }
   return out.length ? `<g pointer-events="none">${out.join('')}</g>` : '';
 }
+/* A wall is taller than its hex: it takes the pointer too, so that a click on its top does not land on the hex behind */
+function rampartCellSvg({ q, r }: MapCell, struck: boolean): string {
+  const c = hexCenter(q, r),
+    joined = beyondSides(q, r).map(([a, b]) => !!G.rampartAt(a, b));
+  return `<g class="rampart" data-hex data-q="${q}" data-r="${r}" transform="translate(${c.x} ${c.y})">${rampartSvg(joined)}${struck ? targetSvg : ''}</g>`;
+}
+/* A wall shows its health when it can be struck, or once it has lost some */
+const rampartBars = (ctx: BoardContext) =>
+  [...S.map.cells.values()]
+    .filter(c => c.hp && (c.hp < G.RAMPART_HP || ctx.atk.has(key(c.q, c.r))))
+    .map(c => `<g pointer-events="none" ${at(c)}>${barSvg({ hp: c.hp!, maxHp: G.RAMPART_HP })}</g>`)
+    .join('');
 export function renderBoard() {
   const svg = $<SVGSVGElement>('board'),
     layer = (c: string, html: string) => paint(svg.querySelector('.' + c)!, html),
@@ -333,7 +347,9 @@ export function renderBoard() {
   if (units.some(u => !document.getElementById(tokenId(u)))) throw new Error('a unit has no drawing');
   const rocks = [...S.map.cells.values()]
     .filter(c => c.wall === 'roccia')
-    .map(({ q, r, rock, prop = '' }) => {
+    .map(cell => {
+      const { q, r, rock, prop = '' } = cell;
+      if (cell.hp) return { r, svg: rampartCellSvg(cell, ctx.atk.has(key(q, r))) };
       const c = hexCenter(q, r);
       return {
         r,
@@ -349,7 +365,7 @@ export function renderBoard() {
       .map(x => x.svg)
       .join('')
   );
-  layer('barlayer', units.map(unitUiSvg).join(''));
+  layer('barlayer', rampartBars(ctx) + units.map(unitUiSvg).join(''));
   layer('fxlayer', S.fx.map(f => fxSvg(f, t)).join(''));
   layer(
     'floatlayer',
