@@ -147,15 +147,23 @@ export type Terrain = 'verde' | 'terra' | 'rosso' | 'pietra' | 'nero' | 'bianco'
 export type Wall = 'roccia' | 'acqua' | 'voragine';
 export type SiteId = 'tempio' | 'vedetta';
 export type Edge = 'vuoto' | 'muro';
-export type MapId = 'rocche' | 'cava' | 'lande' | 'laghi' | 'lago' | 'ossidiana' | 'neve';
+/** The maps drawn by hand, in themes.ts. */
+export type ThemeId = 'vallo' | 'radura' | 'istmo' | 'ruscello' | 'vulcano' | 'crepacci' | 'venezia';
+export type MapId = 'rocche' | 'cava' | 'lande' | 'laghi' | 'lago' | 'ossidiana' | 'neve' | ThemeId;
 export interface MapCell extends Hex {
   tile: Terrain;
   wall?: Wall | null;
   road: boolean;
   site?: SiteId;
-  /** Grown by Living Wood: fire and earthquakes fell it. */
+  /** Health of a wall that can be knocked down. */
+  hp?: number;
+  /** Whoever is attacked here slides, and so does whoever is pushed here. */
+  ice?: boolean;
+  /** Cracked: it will turn to lava. */
+  melts?: boolean;
+  /** Grown by Living Wood or drawn on the map: fire and earthquakes fell it. */
   tree?: boolean;
-  /** Last round of a chasm. */
+  /** Last round of a chasm; the crevasses of the map have none and stay. */
   until?: number;
   /* Decoration only */
   shade?: string;
@@ -241,6 +249,8 @@ export interface Shove {
   pit: boolean;
   lava?: boolean;
   crash: Unit | null;
+  /** The wall it crashes into, when it is one that can fall. */
+  rampart?: MapCell;
   /** Damage of the collision. */
   bump: number;
 }
@@ -270,6 +280,8 @@ export interface Plan {
   u: Unit;
   dest: Step;
   target: Unit | null;
+  /** A wall to strike, when there is no better target. */
+  rampart?: MapCell;
   /** A spell to cast before anything else: then the side plans again. */
   spell?: { bg: Tincture; forza: number; tgt: SpellTarget } | null;
   score: number;
@@ -280,9 +292,9 @@ export type FloatKind = 'heal' | 'dmg' | 'ward';
 /** What the page plugs into the rules: log, sounds and animations. */
 export interface Hooks {
   log(side: Side | 'sys', html: string, cls?: string): void;
-  float(u: Unit, text: string, kind: FloatKind): void;
+  float(at: Hex, text: string, kind: FloatKind): void;
   fx(at: Hex, kind: FxKind, wait?: number, quiet?: boolean): void;
-  clash(att: Unit, def: Unit, far: boolean): void;
+  clash(att: Unit, def: Hex, far: boolean): void;
   step(u: Unit): void;
   banner(text: string, bg: Tincture): void;
 }

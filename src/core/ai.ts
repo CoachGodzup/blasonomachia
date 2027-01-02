@@ -11,7 +11,6 @@ import {
   isWall,
   lineCells,
   outcome,
-  reachable,
   ready,
   roarTargets,
   shove,
@@ -24,11 +23,14 @@ import {
   warded
 } from './game.ts';
 import { DIRS, fromCube, hexDist, inBoard, key, neighbors, toCube } from './hex.ts';
-import { wallAt } from './map.ts';
+import { doomed, slides } from './ground.ts';
+import { blowTo } from './blow.ts';
 import { quake, stompTargets } from './quake.ts';
+import { rampartsOf } from './ramparts.ts';
 import { softened } from './sparks.ts';
 import { FUOCO, SPELLS } from './spells.ts';
-import type { Hex, KnownSpell, Outcome, Pair, Plan, Side, SpellTarget, Step, Unit } from './types.ts';
+import { reachable } from './walk.ts';
+import type { Cube, Hex, KnownSpell, MapCell, Outcome, Pair, Plan, Side, SpellTarget, Step, Unit } from './types.ts';
 
 /* I pesi in questo file sono nella scala di salute e danni: 10 punti = un colpo leggero. */
 interface SpellChoice {
@@ -38,14 +40,14 @@ interface SpellChoice {
 }
 
 const worth = (u: Unit) => (u.tower ? 0 : 20 + u.danno + (u.done ? 0 : 10)); // togliere di mezzo chi deve ancora muovere vale di più
-function stepsTo(goals: Hex[], fly = false) {
+function stepsTo(goals: Hex[], fly = false, open?: MapCell) {
   const dist = new Map(goals.map(g => [key(g.q, g.r), 0]));
   let edge = goals.map((g): Pair => [g.q, g.r]);
   for (let d = 1; edge.length; d++) {
     const next: Pair[] = [];
     for (const [q, r] of edge)
       for (const [a, b] of neighbors(q, r))
-        if (inBoard(a, b) && !dist.has(key(a, b)) && (fly || !isWall(a, b))) {
+        if (inBoard(a, b) && !dist.has(key(a, b)) && (fly || !isWall(a, b) || (open?.q === a && open.r === b))) {
           dist.set(key(a, b), d);
           next.push([a, b]);
         }
@@ -53,14 +55,23 @@ function stepsTo(goals: Hex[], fly = false) {
   }
   return (q: number, r: number) => dist.get(key(q, r)) ?? 30;
 }
-function danger(u: Unit, q: number, r: number): number {
+/* Staying where the lava is about to rise weighs more than any blow */
+const DOOM = 100;
+/* Whether a push of one step from (q, r) takes the unit out of the game. It is really moved there: a slide can cross the hex it left */
+function fatal(u: Unit, q: number, r: number, dir: Cube): boolean {
+  const was = { q: u.q, r: u.r };
+  Object.assign(u, { q, r });
+  const o = shove(u, dir, 1);
+  Object.assign(u, was);
+  return o.drown || o.fall;
+}
+/* Whether an attack of `e` moves the unit when it stands there. The giant never attacks */
+const canPush = (e: Unit, u: Unit, at: Hex): boolean =>
+  !C(e).terremoto && (!!capoOf(e.side).spinta || (!C(u).fermo && (!!C(e).spinge || slides(u, at))));
+export function danger(u: Unit, q: number, r: number): number {
   const foes = alive(sideOf(u.side)).filter(e => !e.reload && !e.stunned),
     hit = foes.filter(e => hexDist(q, r, e.q, e.r) <= e.vel + (C(e).range || 1)); // chi è in un tempio, per l'IA, rischia un po' meno
-  const wet =
-    hit.some(e => capoOf(e.side).spinta || (C(e).spinge && !C(u).fermo)) &&
-    neighbors(q, r).some(([a, b]) =>
-      !inBoard(a, b) ? S.map.edge === 'vuoto' : !C(u).fly && wallAt(S.map, a, b) === 'acqua'
-    );
+  const wet = hit.some(e => canPush(e, u, { q, r })) && DIRS.some(d => fatal(u, q, r, d));
   return hit.reduce((n, e) => n + e.danno * (e.done ? 0.5 : 1), 0) + (wet ? 30 : 0);
 }
 function rate(u: Unit, e: Unit, o: Outcome, w: number): number {
@@ -223,6 +234,23 @@ function randomPlan(side: Side): Plan | null {
   Object.assign(u, was);
   return { u, dest, target, spell: null, score: -Infinity };
 }
+/* A blow to a wall is worth the steps it saves, in proportion to how much of the wall it brings down; 12 is what it costs not to strike an enemy */
+const breachGain = (u: Unit, wall: MapCell, saved: number) => saved * 6 * Math.min(1, blowTo(u, wall) / wall.hp!) - 12;
+type Steps = ReturnType<typeof stepsTo>;
+interface Breach {
+  wall: MapCell;
+  /** Steps to the closest enemy if this wall were down. */
+  through: Steps;
+}
+/** The walls worth a blow from where the unit stands: those that shorten its way. Flyers need none. */
+function breachesFrom(u: Unit, steps: Steps, breaches: Breach[]): { wall: MapCell; gain: number }[] {
+  if (C(u).fly || !breaches.length) return [];
+  const inReach = rampartsOf(u);
+  return breaches.flatMap(({ wall, through }) => {
+    const saved = steps(u.q, u.r) - through(u.q, u.r);
+    return saved > 0 && inReach.includes(wall) ? { wall, gain: breachGain(u, wall, saved) } : [];
+  });
+}
 export function plan(side: Side): Plan | null {
   const d = DIFFICULTY[side] ?? 1;
   const foes = [...alive(sideOf(side)), towerOf(sideOf(side))],
@@ -241,13 +269,16 @@ export function plan(side: Side): Plan | null {
     p.score += noise();
     if (!best || p.score > best.score) best = p;
   };
+  const breaches = [...S.map.cells.values()]
+    .filter(c => c.hp)
+    .map(wall => ({ wall, through: stepsTo(foes, false, wall) }));
   for (const u of ready(side)) {
     const steps = stepsTo(foes, C(u).fly),
       d0 = steps(u.q, u.r),
       was = { q: u.q, r: u.r, moved: u.moved };
     for (const i of reachable(u).values()) {
       Object.assign(u, was);
-      const risk = danger(u, i.q, i.r) / u.hp;
+      const risk = danger(u, i.q, i.r) / u.hp + (doomed(u, i) ? DOOM : 0);
       Object.assign(u, { q: i.q, r: i.r, moved: i.d });
       const tremor = quake(u);
       const stunned = tremor ? stompTargets(u, i.q, i.r).filter(e => !warded(e)) : [];
@@ -265,20 +296,16 @@ export function plan(side: Side): Plan | null {
         e.hp = hp;
         keep({ u, dest: i, target: e, score: rate(u, e, o, FOCUS[side]) + stompGain - risk * 5 });
       }
+      const nearer = (d0 - steps(i.q, i.r)) * 3.5;
+      for (const { wall, gain } of breachesFrom(u, steps, breaches))
+        keep({ u, dest: i, target: null, rampart: wall, score: nearer + gain - risk * bold });
       const st = siteAt(i.q, i.r),
         gain = st ? (st.cura ? Math.min(st.cura, u.maxHp - u.hp) * 0.6 : C(u).range ? 6 : 0) : 0;
       keep({
         u,
         dest: i,
         target: null,
-        score:
-          gain +
-          roar -
-          (stompGain || roar ? 0 : 20) +
-          (d0 - steps(i.q, i.r)) * 3.5 +
-          stompGain -
-          risk * bold -
-          i.d * 0.1
+        score: gain + roar - (stompGain || roar ? 0 : 20) + nearer + stompGain - risk * bold - i.d * 0.1
       });
       Object.assign(u, was);
     }

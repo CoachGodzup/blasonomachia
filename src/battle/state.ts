@@ -1,7 +1,19 @@
 /* Lo stato condiviso della pagina di battaglia: i moduli che la compongono lo leggono e lo cambiano da qui. */
-import { T, unitName } from '../i18n/index.ts';
-import { key } from '../core/rules.ts';
-import type { FloatKind, GameState, Hex, Outcome, Pair, Point, Side, Step, Tincture, Unit } from '../core/types.ts';
+import { T, fill, unitName } from '../i18n/index.ts';
+import { ERUPTION, key } from '../core/rules.ts';
+import type {
+  FloatKind,
+  GameState,
+  Hex,
+  MapCell,
+  Outcome,
+  Pair,
+  Point,
+  Side,
+  Step,
+  Tincture,
+  Unit
+} from '../core/types.ts';
 import { drawingOf } from '../shared/heraldry.ts';
 import type { Effect, Shot } from './effects.ts';
 
@@ -26,6 +38,7 @@ export interface Trail {
 export interface Aim {
   act?: Unit;
   foe?: Unit;
+  rampart?: MapCell;
   o?: Outcome;
   step?: Step;
 }
@@ -76,6 +89,7 @@ export const nameOf = (u: Unit) => (u.tower ? T.creatures.torre.name : unitName(
 export const teamOf = (side: Side) => (side === 'A' ? 1 : 2);
 export const tokenId = (u: Unit) => `tk-${drawingOf(u.cre, u.donna)}-${u.tid || 'nat'}`;
 export const siteNote = (): string => {
-  const site = ui.hover && S.map.cells.get(key(...ui.hover))?.site;
-  return site ? ` · ${T.sites[site].name}: ${T.sites[site].text}` : '';
+  const cell = ui.hover && S.map.cells.get(key(...ui.hover));
+  const note = cell?.site ? T.sites[cell.site] : cell?.ice ? T.ground.ice : cell?.melts ? T.ground.cracks : null;
+  return note ? ` · ${note.name}: ${fill(note.text, { round: ERUPTION })}` : '';
 };

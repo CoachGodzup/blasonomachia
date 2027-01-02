@@ -186,6 +186,16 @@
       "text": "chi tira da qui fa +10 danni"
     }
   },
+  "ground": {
+    "ice": {
+      "name": "Ghiaccio",
+      "text": "un'unità di terra attaccata qui scivola finché qualcosa la ferma"
+    },
+    "cracks": {
+      "name": "Crepe",
+      "text": "al round {round} diventano lava"
+    }
+  },
   "maps": {
     "rocche": "Passo delle Rocche",
     "cava": "Cava di Pietra",
@@ -193,7 +203,14 @@
     "laghi": "Laghi Gemelli",
     "lago": "Lago dell'Isola",
     "ossidiana": "Gola d'Ossidiana",
-    "neve": "Piana di Neve"
+    "neve": "Piana di Neve",
+    "vallo": "Vallo Diroccato",
+    "radura": "Radura nel Bosco",
+    "istmo": "Istmo dei Laghi",
+    "ruscello": "Ruscello del Mulino",
+    "vulcano": "Bocca del Vulcano",
+    "crepacci": "Passo dei Crepacci",
+    "venezia": "Canal Grande"
   },
   "houses": {
     "player": "Casa del Grifone",
@@ -255,6 +272,11 @@
     "wall": "il muro",
     "rock": "una roccia",
     "crash": "<b>Urto</b> contro {into}.",
+    "cracksWarn": "<b>Il terreno si spacca</b>: al prossimo round le crepe diventano lava.",
+    "cracksMelt": "<b>Il vulcano erutta</b>: le crepe ora sono lava.",
+    "batters": "{who} attacca il muro.",
+    "rampartHolds": "Il muro perde {loss}, gliene resta {left}.",
+    "rampartFalls": "<b>Il muro crolla</b>: ora si passa.",
     "attacks": "{who} attacca {target}.",
     "shoots": "{who} tira a {target}.",
     "burst": "<b>Scoppio</b>",
@@ -394,6 +416,7 @@
     "enemyTurn": "Tocca al nemico",
     "fallsOff": "<b class=\"good\">cade nel vuoto, fuori gioco</b>",
     "sinks": {
+      "chasm": "<b class=\"good\">cade nella voragine, fuori gioco</b>",
       "lava": "<b class=\"good\">finisce nella lava, fuori gioco</b>",
       "water": "<b class=\"good\">finisce in acqua, fuori gioco</b>"
     },
@@ -402,6 +425,8 @@
       "unit": "<b class=\"good\">fuori gioco</b>"
     },
     "loses": "perde <b>{amount} di salute</b>",
+    "rampart": "Muro",
+    "rampartFalls": "crolla",
     "wall": "il muro",
     "rock": "la roccia",
     "friend": "<b class=\"bad\">{unit}, della tua squadra</b>",
@@ -438,6 +463,7 @@
     },
     "attackOrMove": "Attacca un nemico rosso o muovi",
     "attack": "Attacca un nemico rosso",
+    "attackWall": "Attacca un muro rosso o premi Fine mossa",
     "move": "Muovi {unit}",
     "moveGiant": "Muovilo accanto ai nemici: dove si ferma, il terremoto toglie {damage} a tutti",
     "noMove": "Nessuna mossa: premi Fine mossa",

@@ -20,7 +20,7 @@ export function play(a, b, seed, stats) {
   g.startRound(1);
   for (let k = 0; !S.over; k++) {
     if (k > 2000) throw new Error('partita ferma, seed ' + seed);
-    const { u, dest, target, spell } = g.plan(S.turn);
+    const { u, dest, target, spell, rampart } = g.plan(S.turn);
     if (spell) {
       const c = g.cast(S.turn, spell.bg, spell.tgt, spell.forza);
       if (!c) throw new Error('magia non valida ' + spell.bg);
@@ -33,6 +33,7 @@ export function play(a, b, seed, stats) {
     g.select(u);
     if (dest.d) g.move(u, dest.q, dest.r, dest.d);
     if (S.over) break;
+    if (rampart) g.batter(u, rampart);
     const tgt = target && target.hp > 0 ? target : g.targetsOf(u)[0];
     if (tgt) {
       const o = g.attack(u, tgt);

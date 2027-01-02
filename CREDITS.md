@@ -133,7 +133,7 @@ In `assets/araldica/`, from heraldic drawings. Metadata removed from all of them
 |---|---|---|---|---|
 | `tempio.svg` | the temple of [Blason ville fr Autrécourt-sur-Aire 55.svg](https://commons.wikimedia.org/wiki/File:Blason_ville_fr_Autr%C3%A9court-sur-Aire_55.svg) | Chatsam | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | temple alone, sodacanised: Argent shades, shadows, darker interior and thicker outline |
 | `torre.svg` | the tower of the Barbavara, from [COA Barbavara di Gravellona with ornaments.svg](https://commons.wikimedia.org/wiki/File:COA_Barbavara_di_Gravellona_with_ornaments.svg) | CoachGodzup | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | tower alone |
-| `abete.svg` | [Meuble héraldique sapin arraché.svg](https://commons.wikimedia.org/wiki/File:Meuble_h%C3%A9raldique_sapin_arrach%C3%A9.svg) | Jpgibert | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | none |
+| `abete.svg` | [Meuble héraldique sapin arraché.svg](https://commons.wikimedia.org/wiki/File:Meuble_h%C3%A9raldique_sapin_arrach%C3%A9.svg) | Jpgibert | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | recoloured in the Sodacan palette, with light and shade |
 
 ## Battle rocks and terrain — Kenney Hexagon Pack
 

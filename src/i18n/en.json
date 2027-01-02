@@ -183,6 +183,16 @@
       "text": "shooting from here does +10 damage"
     }
   },
+  "ground": {
+    "ice": {
+      "name": "Ice",
+      "text": "a ground unit attacked here slides until something stops it"
+    },
+    "cracks": {
+      "name": "Cracks",
+      "text": "at round {round} they turn to lava"
+    }
+  },
   "maps": {
     "rocche": "Rocky Pass",
     "cava": "Stone Quarry",
@@ -190,7 +200,14 @@
     "laghi": "Twin Lakes",
     "lago": "Island Lake",
     "ossidiana": "Obsidian Gorge",
-    "neve": "Snow Plain"
+    "neve": "Snow Plain",
+    "vallo": "Ruined Rampart",
+    "radura": "Forest Clearing",
+    "istmo": "Lake Isthmus",
+    "ruscello": "Mill Brook",
+    "vulcano": "Mouth of the Volcano",
+    "crepacci": "Crevasse Pass",
+    "venezia": "Grand Canal"
   },
   "houses": {
     "player": "House of the Griffin",
@@ -252,6 +269,11 @@
     "wall": "the wall",
     "rock": "a rock",
     "crash": "<b>Crash</b> into {into}.",
+    "cracksWarn": "<b>The ground is cracking</b>: next round the cracks turn to lava.",
+    "cracksMelt": "<b>The volcano erupts</b>: the cracks are lava now.",
+    "batters": "{who} strikes the wall.",
+    "rampartHolds": "The wall loses {loss}, {left} left.",
+    "rampartFalls": "<b>The wall falls</b>: the way is open.",
     "attacks": "{who} attacks {target}.",
     "shoots": "{who} shoots {target}.",
     "burst": "<b>Blast</b>",
@@ -391,6 +413,7 @@
     "enemyTurn": "Enemy turn",
     "fallsOff": "<b class=\"good\">falls into the void, out of the game</b>",
     "sinks": {
+      "chasm": "<b class=\"good\">falls into the chasm, out of the game</b>",
       "lava": "<b class=\"good\">ends up in the lava, out of the game</b>",
       "water": "<b class=\"good\">ends up in the water, out of the game</b>"
     },
@@ -399,6 +422,8 @@
       "unit": "<b class=\"good\">out of the game</b>"
     },
     "loses": "loses <b>{amount} health</b>",
+    "rampart": "Wall",
+    "rampartFalls": "falls",
     "wall": "the wall",
     "rock": "the rock",
     "friend": "<b class=\"bad\">{unit}, on your team</b>",
@@ -435,6 +460,7 @@
     },
     "attackOrMove": "Attack a red enemy or move",
     "attack": "Attack a red enemy",
+    "attackWall": "Attack a red wall or press End move",
     "move": "Move {unit}",
     "moveGiant": "Move next to the enemies: where it ends, the earthquake takes {damage} from all of them",
     "noMove": "No move left: press End move",

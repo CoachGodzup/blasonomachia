@@ -1,8 +1,9 @@
 /* Maps: every seed draws half a board, the other half is the same turned by 180°. */
-import { COLS, ROWS, hexDist, inBoard, key, neighbors } from './hex.ts';
+import { COLS, ROWS, hexDist, inBoard, key, neighbors, twin } from './hex.ts';
 import { hashSeed, mulberry32 } from './random.ts';
+import { THEMES, themedMap } from './themes.ts';
 import { T } from '../i18n/index.ts';
-import type { Edge, GameMap, MapCell, MapId, Pair, SiteId, Terrain, Wall } from './types.ts';
+import type { Edge, GameMap, MapCell, MapId, Pair, SiteId, Terrain, ThemeId, Wall } from './types.ts';
 
 /* ---------- Mappe ----------
    Ogni seed ha la sua mappa. Si disegna metà plancia e l'altra metà è la stessa girata di 180°, così nessuno è avvantaggiato.
@@ -30,7 +31,7 @@ export const TERRAIN: Record<Terrain, string> = {
   acqua: '#5B8FB5',
   lava: '#E2641E'
 };
-const MAPS: Record<MapId, MapSpec> = {
+const MAPS: Record<Exclude<MapId, ThemeId>, MapSpec> = {
   rocche: { base: 'verde', zone: null, rocks: [4, 6], edge: 'vuoto' },
   cava: { base: 'verde', zone: 'pietra', rocks: [4, 6], edge: 'muro' },
   lande: {
@@ -59,7 +60,6 @@ const MOAT: Pair[] = [
   [5, 3],
   [2, 4]
 ];
-const twin = (q: number, r: number): Pair => [COLS - 1 - (r & 1) - q, ROWS - 1 - r];
 /* Bonus delle caselle (SITE) e dove stanno nella mappa 'classico' */
 export const SITE: Record<SiteId, { cura?: number; mira?: number }> = {
   tempio: { cura: 20 },
@@ -80,12 +80,14 @@ const CLASSIC = [
   [5, 1]
 ]; // seed 'classico': sempre le stesse otto rocce
 export const wallAt = (map: GameMap, q: number, r: number): Wall | null => map.cells.get(key(q, r))?.wall ?? null;
+const isTheme = (type: MapId): type is ThemeId => type in THEMES;
 export function makeMap(seed: string): GameMap {
   const rnd = mulberry32(hashSeed('mappa:' + seed)),
     int = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1)),
     of = <T>(a: T[]): T => a[int(0, a.length - 1)];
-  const type = seed === 'classico' ? 'rocche' : of(Object.keys(MAPS) as MapId[]),
-    M = MAPS[type],
+  const type: MapId = seed === 'classico' ? 'rocche' : of(Object.keys({ ...MAPS, ...THEMES }) as MapId[]);
+  if (isTheme(type)) return themedMap(type, T.maps[type], rnd);
+  const M = MAPS[type],
     [cq, cr] = [4, 4];
   const open = (q: number, r: number) => inBoard(q, r) && q >= 2 && twin(q, r)[0] >= 2; // fuori dagli schieramenti
   for (let attempt = 0; ; attempt++) {

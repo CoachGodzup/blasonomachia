@@ -25,7 +25,7 @@ import {
   unitAt,
   unitById
 } from '../core/rules.ts';
-import type { Field, FxKind, Hex, Pair, Side, SpellSpec, Tincture, Unit } from '../core/types.ts';
+import type { Field, FxKind, Hex, MapCell, Pair, Side, SpellSpec, Tincture, Unit } from '../core/types.ts';
 import { vfxUrl } from '../shared/assets.ts';
 import * as audio from '../shared/audio.ts';
 import { play as sound } from '../shared/audio.ts';
@@ -313,6 +313,9 @@ function hit(act: Unit, def: Unit): void {
 /* ---------- Comandi ---------- */
 function strike(act: Unit, def: Unit): void {
   hit(act, def);
+  afterBlow(act);
+}
+function afterBlow(act: Unit): void {
   if (S.over) return render();
   if (CREATURES[act.cre].fugge && G.canAct(act)) return render(); // l'aquila può ancora allontanarsi
   endMove(act);
@@ -331,6 +334,11 @@ function lookAtBlow(act: Unit, tgt: Unit): void {
     [act, land].flatMap(at => (at ? [hexCenter(at.q, at.r)] : []))
   );
 }
+/** With a finger the first touch shows what the blow does, the second one strikes. */
+function askAgain(q: number, r: number): void {
+  ui.confirm = key(q, r);
+  ui.hover = [q, r];
+}
 function boardClick(q: number, r: number, touch = false): void {
   if (!mine() || cameraBusy()) return;
   const asked = ui.confirm;
@@ -344,13 +352,21 @@ function boardClick(q: number, r: number, touch = false): void {
     if (!targetsOf(act).includes(tgt)) return renderPanels();
     // col dito non si passa sopra: il primo tocco fa vedere che cosa succede, il secondo colpisce
     if (touch && asked !== key(q, r)) {
-      ui.confirm = key(q, r);
-      ui.hover = [q, r];
+      askAgain(q, r);
       lookAtBlow(act, tgt);
       return renderPanels();
     }
     lookAway(600);
     return strike(act, tgt);
+  }
+  const rampart = G.rampartAt(q, r);
+  if (rampart && G.rampartsOf(act).includes(rampart)) {
+    if (touch && asked !== key(q, r)) {
+      askAgain(q, r);
+      return renderPanels();
+    }
+    G.batter(act, rampart);
+    return afterBlow(act);
   }
   const step = reachable(act).get(key(q, r));
   if (step && step.d) {
@@ -380,6 +396,17 @@ function back(): void {
 }
 
 /* ---------- Computer ---------- */
+/** The computer strikes a wall: first it shows which one. */
+function aiBatter(u: Unit, rampart: MapCell, later: (f: () => void, ms: number) => void): void {
+  ui.show = { act: u, rampart };
+  renderPanels();
+  later(() => {
+    ui.show = null;
+    G.batter(u, rampart);
+    render();
+    later(() => endMove(u), 60);
+  }, 700);
+}
 function aiTurn() {
   const game = S,
     p = G.plan('B'),
@@ -404,6 +431,7 @@ function aiTurn() {
       if (S.over) return;
     }
     const target = p.target && p.target.hp > 0 ? p.target : p.target && targetsOf(p.u)[0];
+    if (p.rampart) return aiBatter(p.u, p.rampart, later);
     if (!target) return later(() => endMove(p.u), 150);
     ui.show = { act: p.u, foe: target, o: outcome(p.u, target) };
     renderPanels(); // fa vedere chi colpisce e dove lo manda
