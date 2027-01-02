@@ -116,7 +116,10 @@ The Maltese cross and the silver moon of the moon chief (`luna.png`) are drawn f
 
 ## Bombard's shot — Wikimedia Commons
 
-`assets/effetti/granata.svg` from [Meuble héraldique Grenade enflammée.svg](https://commons.wikimedia.org/wiki/File:Meuble_h%C3%A9raldique_Grenade_enflamm%C3%A9e.svg) by **Heralder** and **Jean-Paul Gibert** (Jpgibert), licence [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Changes: original outlines, recoloured in Sodacan style, with orange and red inside the flame, shadow and light on the ball. Modified version under the same licence.
+`assets/effetti/granata.svg`, licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), joins two works:
+
+- the ball of [Meuble héraldique Grenade enflammée.svg](https://commons.wikimedia.org/wiki/File:Meuble_h%C3%A9raldique_Grenade_enflamm%C3%A9e.svg) by **Heralder** and **Jean-Paul Gibert** (Jpgibert), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): original outline, new shadow and light;
+- the flame of [Heraldic Flame.svg](https://commons.wikimedia.org/wiki/File:Heraldic_Flame.svg) by **PapaRappa97**, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): original outline, repeated smaller in orange and gold inside the red one.
 
 ## Frames, buttons and icons — Kenney
 
