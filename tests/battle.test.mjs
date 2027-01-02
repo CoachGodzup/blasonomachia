@@ -668,7 +668,7 @@ test('prima di colpire: la barra di chi perde salute lampeggia, con il danno acc
 });
 
 test('muri del vallo: puntandone uno si vede quanto perde, e un clic sulla sua cima lo colpisce', async () => {
-  const p = await battle({ seed: 'vallo12', stemma: shield(['leone']) });
+  const p = await battle({ seed: 'vallo5', stemma: shield(['leone']) });
   const wall = '.rampart[data-q="3"][data-r="3"]';
   const health = () => p.eval(() => window.blasonomachia.rules.rampartAt(3, 3)?.hp);
   await p.put(1, 2, 3);
@@ -684,6 +684,19 @@ test('muri del vallo: puntandone uno si vede quanto perde, e un clic sulla sua c
   await p.click(wall);
   assert.equal(await health(), 10);
   assert.match(await p.text('#logList'), /Leone \(squadra 1\) attacca il muro\./);
+  await done(p);
+});
+
+test('ghiaccio: puntando una casella si vede la freccia, e il clic porta in fondo alla scivolata', async () => {
+  const p = await battle({ seed: 'crepacci16', stemma: shield(['leone']) });
+  await p.put(1, 1, 4);
+  await p.tap(1, 4);
+  await p.hover(hex(3, 4));
+  assert.match(await p.text('#hintbar'), /^Muovi di 1.*Ghiaccio: /);
+  assert.equal(await p.eval(() => document.querySelectorAll('.prevlayer [marker-end]').length), 1);
+  await p.click(hex(3, 4));
+  const { q, r, moved } = await p.unit(1);
+  assert.deepEqual([q, r, moved], [7, 4, 1]);
   await done(p);
 });
 

@@ -22,7 +22,16 @@ export type Prop = [name: string, x: number, y: number, scale: number];
 /** Trees and the like: bigger than the rocks. */
 export const TREES: Record<string, number> = { abete: 1.9, cactus: 1.9, cristallo: 1.7 };
 
+const CRACKS = 'M-34 -6 L-18 -2 L-8 -12 L6 -4 L20 -10 L34 -2 M-18 -2 L-14 12 L2 20 M6 -4 L10 10 L24 14 M-8 -12 L-4 -24';
+const BRIDGE =
+  '<path d="M-38 -11 L38 -11 L38 13 L-38 13 Z" fill="#8a5a34" stroke="#4a2c16" stroke-width="2"/><path d="M-28 -11V13M-18 -11V13M-8 -11V13M2 -11V13M12 -11V13M22 -11V13M31 -11V13" stroke="#5f3b1f" stroke-width="2"/><path d="M-38 -13H38M-38 14H38" stroke="#c08a55" stroke-width="5" stroke-linecap="round"/>';
 export const DECOR: Record<string, (petal?: string) => string> = {
+  ponte: () => BRIDGE,
+  ponteObliquo: () => `<g transform="rotate(-48)">${BRIDGE}</g>`,
+  guado: () =>
+    '<g fill="#a9a79c" stroke="#77756b" stroke-width="1.2"><ellipse cx="-24" cy="-4" rx="10" ry="6"/><ellipse cx="-2" cy="6" rx="11" ry="6.5"/><ellipse cx="22" cy="-3" rx="10" ry="6"/><ellipse cx="2" cy="-14" rx="7" ry="4.5"/></g>',
+  crepe: () =>
+    `<g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${CRACKS}" stroke="#8c2a0c" stroke-width="8"/><path d="${CRACKS}" stroke="#ffb02e" stroke-width="3"/></g>`,
   onde: () =>
     '<path d="M-14 0 q4 -4 8 0 t8 0 M0 7 q4 -4 8 0 t8 0" fill="none" stroke="#d6ecf7" stroke-width="2" stroke-linecap="round" opacity=".75"/>',
   bolle: () =>

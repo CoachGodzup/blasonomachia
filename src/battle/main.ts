@@ -20,12 +20,11 @@ import {
   opponentFromSeed,
   outcome,
   randomSeed,
-  reachable,
   targetsOf,
   unitAt,
   unitById
 } from '../core/rules.ts';
-import type { Field, FxKind, Hex, MapCell, Pair, Side, SpellSpec, Tincture, Unit } from '../core/types.ts';
+import type { Field, FxKind, Hex, MapCell, Pair, Side, SpellSpec, Step, Tincture, Unit } from '../core/types.ts';
 import { vfxUrl } from '../shared/assets.ts';
 import * as audio from '../shared/audio.ts';
 import { play as sound } from '../shared/audio.ts';
@@ -46,7 +45,7 @@ import {
   type SavedShield
 } from '../shared/storage.ts';
 import { achievementSvg, armsSvg, defeatSvg, drawSvg } from './arms.ts';
-import { animateClash, backdrop, buildBoard, portrait, renderBoard, resetMotion } from './board.ts';
+import { animateClash, backdrop, buildBoard, portrait, renderBoard, resetMotion, slideFrom } from './board.ts';
 import { cameraBusy, fitBoard, initZoom, lookAt, lookAway, zoomBy } from './camera.ts';
 import { FX_MS, VFX, calm, type Effect } from './effects.ts';
 import { renderPanels } from './preview.ts';
@@ -334,6 +333,10 @@ function lookAtBlow(act: Unit, tgt: Unit): void {
     [act, land].flatMap(at => (at ? [hexCenter(at.q, at.r)] : []))
   );
 }
+function walk(u: Unit, { q, r, d, over }: Step): void {
+  if (over) slideFrom(u, over[0]);
+  G.move(u, q, r, d);
+}
 /** With a finger the first touch shows what the blow does, the second one strikes. */
 function askAgain(q: number, r: number): void {
   ui.confirm = key(q, r);
@@ -368,9 +371,9 @@ function boardClick(q: number, r: number, touch = false): void {
     G.batter(act, rampart);
     return afterBlow(act);
   }
-  const step = reachable(act).get(key(q, r));
+  const step = G.stepTo(act, q, r);
   if (step && step.d) {
-    G.move(act, q, r, step.d);
+    walk(act, step);
     if (S.over) return render();
     if (isSpent(act)) return endMove(act); // senza altre azioni la mossa si chiude subito
     render();
@@ -426,7 +429,7 @@ function aiTurn() {
   render();
   later(() => {
     if (p.dest.d) {
-      G.move(p.u, p.dest.q, p.dest.r, p.dest.d);
+      walk(p.u, p.dest);
       render();
       if (S.over) return;
     }
@@ -440,7 +443,7 @@ function aiTurn() {
       render();
       const to = G.retreat(p.u);
       if (to) {
-        G.move(p.u, to.q, to.r, to.d);
+        walk(p.u, to);
         render();
       }
       later(() => endMove(p.u), to ? 300 : 60);

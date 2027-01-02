@@ -36,6 +36,8 @@ export interface Point {
 export interface Step extends Hex {
   /** Steps walked to get here. */
   d: number;
+  /** The ice crossed by the last step, from where it sets foot on it. */
+  over?: Pair[];
 }
 
 export interface CreatureSpec {
@@ -147,7 +149,9 @@ export type Terrain = 'verde' | 'terra' | 'rosso' | 'pietra' | 'nero' | 'bianco'
 export type Wall = 'roccia' | 'acqua' | 'voragine';
 export type SiteId = 'tempio' | 'vedetta';
 export type Edge = 'vuoto' | 'muro';
-export type MapId = 'rocche' | 'cava' | 'lande' | 'laghi' | 'lago' | 'ossidiana' | 'neve' | 'vallo';
+/** The maps drawn by hand, in themes.ts. */
+export type ThemeId = 'vallo' | 'radura' | 'istmo' | 'ruscello' | 'vulcano' | 'crepacci' | 'venezia';
+export type MapId = 'rocche' | 'cava' | 'lande' | 'laghi' | 'lago' | 'ossidiana' | 'neve' | ThemeId;
 export interface MapCell extends Hex {
   tile: Terrain;
   wall?: Wall | null;
@@ -155,9 +159,13 @@ export interface MapCell extends Hex {
   site?: SiteId;
   /** Health of a wall that can be knocked down. */
   hp?: number;
-  /** Grown by Living Wood: fire and earthquakes fell it. */
+  /** Whoever sets foot here slides on. */
+  ice?: boolean;
+  /** Cracked: it will turn to lava. */
+  melts?: boolean;
+  /** Grown by Living Wood or drawn on the map: fire and earthquakes fell it. */
   tree?: boolean;
-  /** Last round of a chasm. */
+  /** Last round of a chasm; the crevasses of the map have none and stay. */
   until?: number;
   /* Decoration only */
   shade?: string;

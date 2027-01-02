@@ -1,8 +1,9 @@
 /* Maps: every seed draws half a board, the other half is the same turned by 180°. */
-import { COLS, ROWS, hexDist, inBoard, key, neighbors } from './hex.ts';
+import { COLS, ROWS, hexDist, inBoard, key, neighbors, twin } from './hex.ts';
 import { hashSeed, mulberry32 } from './random.ts';
+import { THEMES, themedMap } from './themes.ts';
 import { T } from '../i18n/index.ts';
-import type { Edge, GameMap, MapCell, MapId, Pair, SiteId, Terrain, Wall } from './types.ts';
+import type { Edge, GameMap, MapCell, MapId, Pair, SiteId, Terrain, ThemeId, Wall } from './types.ts';
 
 /* ---------- Mappe ----------
    Ogni seed ha la sua mappa. Si disegna metà plancia e l'altra metà è la stessa girata di 180°, così nessuno è avvantaggiato.
@@ -19,13 +20,7 @@ interface MapSpec {
   liquid?: Terrain;
   /** A central lake with a strip of land in the middle, reached only by flying. */
   isle?: boolean;
-  /** Walls that can be knocked down, always at the same places: the hexes of the top half. They leave no room for the watchtower. */
-  ramparts?: Pair[];
-  /** What the path is made of: earth unless stated. */
-  path?: Terrain;
 }
-/** Health of a wall: two blows for most units. */
-export const RAMPART_HP = 30;
 export const TERRAIN: Record<Terrain, string> = {
   verde: '#6F9E5E',
   terra: '#B5986A',
@@ -36,7 +31,7 @@ export const TERRAIN: Record<Terrain, string> = {
   acqua: '#5B8FB5',
   lava: '#E2641E'
 };
-const MAPS: Record<MapId, MapSpec> = {
+const MAPS: Record<Exclude<MapId, ThemeId>, MapSpec> = {
   rocche: { base: 'verde', zone: null, rocks: [4, 6], edge: 'vuoto' },
   cava: { base: 'verde', zone: 'pietra', rocks: [4, 6], edge: 'muro' },
   lande: {
@@ -50,22 +45,7 @@ const MAPS: Record<MapId, MapSpec> = {
   laghi: { base: 'verde', zone: null, rocks: [3, 4], lake: [4, 6], edge: 'vuoto' },
   lago: { base: 'verde', zone: null, rocks: [2, 3], isle: true, edge: 'vuoto' },
   ossidiana: { base: 'nero', zone: 'pietra', rocks: [4, 6], edge: 'muro' },
-  neve: { base: 'bianco', zone: null, rocks: [3, 4], edge: 'vuoto' },
-  // a wall across the board, with a gate in the middle and a narrow gap on each side
-  vallo: {
-    base: 'verde',
-    zone: null,
-    rocks: [0, 0],
-    path: 'pietra',
-    ramparts: [
-      [4, 0],
-      [3, 1],
-      [5, 2],
-      [3, 3],
-      [4, 3]
-    ],
-    edge: 'muro'
-  }
+  neve: { base: 'bianco', zone: null, rocks: [3, 4], edge: 'vuoto' }
 };
 /* L'isola del lago (riga centrale) e, per la sola metà alta, l'acqua che la circonda: l'altra metà è speculare */
 export const ISLE: Pair[] = [
@@ -80,7 +60,6 @@ const MOAT: Pair[] = [
   [5, 3],
   [2, 4]
 ];
-const twin = (q: number, r: number): Pair => [COLS - 1 - (r & 1) - q, ROWS - 1 - r];
 /* Bonus delle caselle (SITE) e dove stanno nella mappa 'classico' */
 export const SITE: Record<SiteId, { cura?: number; mira?: number }> = {
   tempio: { cura: 20 },
@@ -101,12 +80,14 @@ const CLASSIC = [
   [5, 1]
 ]; // seed 'classico': sempre le stesse otto rocce
 export const wallAt = (map: GameMap, q: number, r: number): Wall | null => map.cells.get(key(q, r))?.wall ?? null;
+const isTheme = (type: MapId): type is ThemeId => type in THEMES;
 export function makeMap(seed: string): GameMap {
   const rnd = mulberry32(hashSeed('mappa:' + seed)),
     int = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1)),
     of = <T>(a: T[]): T => a[int(0, a.length - 1)];
-  const type = seed === 'classico' ? 'rocche' : of(Object.keys(MAPS) as MapId[]),
-    M = MAPS[type],
+  const type: MapId = seed === 'classico' ? 'rocche' : of(Object.keys({ ...MAPS, ...THEMES }) as MapId[]);
+  if (isTheme(type)) return themedMap(type, T.maps[type], rnd);
+  const M = MAPS[type],
     [cq, cr] = [4, 4];
   const open = (q: number, r: number) => inBoard(q, r) && q >= 2 && twin(q, r)[0] >= 2; // fuori dagli schieramenti
   for (let attempt = 0; ; attempt++) {
@@ -123,9 +104,7 @@ export function makeMap(seed: string): GameMap {
 
     /* Caselle con un bonus, percorribili, sempre negli stessi posti (una per metà, la seconda speculare): il tempio nelle retrovie
        di ciascuno, la torre di guardia sulla colonna di mezzo, contesa. Si posano per prime: laghi e rocce le rispettano. */
-    for (const [k, q, r] of seed === 'classico' ? CLASSIC_SITES : SITES)
-      if (!(M.ramparts && k === 'vedetta')) put(q, r, { site: k });
-    for (const [q, r] of M.ramparts ?? []) put(q, r, { wall: 'roccia', hp: RAMPART_HP });
+    for (const [k, q, r] of seed === 'classico' ? CLASSIC_SITES : SITES) put(q, r, { site: k });
 
     if (M.isle) {
       for (const [q, r] of MOAT) put(q, r, { tile: 'acqua', wall: 'acqua' });
@@ -145,7 +124,7 @@ export function makeMap(seed: string): GameMap {
         const t = at(a, b),
           kk = key(a, b),
           d = cost.get(k)! + toll.get(kk)!;
-        if (t.wall && !(a === cq && b === cr)) continue;
+        if (t.tile === 'acqua' && !(a === cq && b === cr)) continue;
         if (d < (cost.get(kk) ?? Infinity)) {
           cost.set(kk, d);
           from.set(kk, k);
@@ -155,7 +134,7 @@ export function makeMap(seed: string): GameMap {
     // sull'isola il sentiero non arriva: va da torre a torre girando attorno, e la copia speculare passa dall'altra parte
     for (let k: string | undefined = M.isle ? key(8, 4) : key(cq, cr); k; k = from.get(k)) {
       const c = cells.get(k)!;
-      put(c.q, c.r, { road: true, tile: M.path ?? 'terra' });
+      put(c.q, c.r, { road: true, tile: 'terra' });
     }
 
     const clear = (c: MapCell) =>
@@ -233,7 +212,7 @@ export function makeMap(seed: string): GameMap {
       c.petal = of(['#fff3d6', '#f0c94a', '#d9604c']);
       c.rock = int(1, 4);
       c.prop =
-        c.wall !== 'roccia' || c.hp
+        c.wall !== 'roccia'
           ? ''
           : of(
               c.tile === 'pietra'

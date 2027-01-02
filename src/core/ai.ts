@@ -11,7 +11,6 @@ import {
   isWall,
   lineCells,
   outcome,
-  reachable,
   ready,
   roarTargets,
   shove,
@@ -24,13 +23,14 @@ import {
   warded
 } from './game.ts';
 import { DIRS, fromCube, hexDist, inBoard, key, neighbors, toCube } from './hex.ts';
-import { wallAt } from './map.ts';
+import { doomed } from './ground.ts';
 import { blowTo } from './blow.ts';
 import { quake, stompTargets } from './quake.ts';
 import { rampartsOf } from './ramparts.ts';
 import { softened } from './sparks.ts';
 import { FUOCO, SPELLS } from './spells.ts';
-import type { Hex, KnownSpell, MapCell, Outcome, Pair, Plan, Side, SpellTarget, Step, Unit } from './types.ts';
+import { reachable } from './walk.ts';
+import type { Cube, Hex, KnownSpell, MapCell, Outcome, Pair, Plan, Side, SpellTarget, Step, Unit } from './types.ts';
 
 /* I pesi in questo file sono nella scala di salute e danni: 10 punti = un colpo leggero. */
 interface SpellChoice {
@@ -55,14 +55,20 @@ function stepsTo(goals: Hex[], fly = false, open?: MapCell) {
   }
   return (q: number, r: number) => dist.get(key(q, r)) ?? 30;
 }
+/* Staying where the lava is about to rise weighs more than any blow */
+const DOOM = 100;
+/* Whether a push of one step from (q, r) takes the unit out of the game. It is really moved there: a slide can cross the hex it left */
+function fatal(u: Unit, q: number, r: number, dir: Cube): boolean {
+  const was = { q: u.q, r: u.r };
+  Object.assign(u, { q, r });
+  const o = shove(u, dir, 1);
+  Object.assign(u, was);
+  return o.drown || o.fall;
+}
 function danger(u: Unit, q: number, r: number): number {
   const foes = alive(sideOf(u.side)).filter(e => !e.reload && !e.stunned),
     hit = foes.filter(e => hexDist(q, r, e.q, e.r) <= e.vel + (C(e).range || 1)); // chi è in un tempio, per l'IA, rischia un po' meno
-  const wet =
-    hit.some(e => capoOf(e.side).spinta || (C(e).spinge && !C(u).fermo)) &&
-    neighbors(q, r).some(([a, b]) =>
-      !inBoard(a, b) ? S.map.edge === 'vuoto' : !C(u).fly && wallAt(S.map, a, b) === 'acqua'
-    );
+  const wet = hit.some(e => capoOf(e.side).spinta || (C(e).spinge && !C(u).fermo)) && DIRS.some(d => fatal(u, q, r, d));
   return hit.reduce((n, e) => n + e.danno * (e.done ? 0.5 : 1), 0) + (wet ? 30 : 0);
 }
 function rate(u: Unit, e: Unit, o: Outcome, w: number): number {
@@ -269,7 +275,7 @@ export function plan(side: Side): Plan | null {
       was = { q: u.q, r: u.r, moved: u.moved };
     for (const i of reachable(u).values()) {
       Object.assign(u, was);
-      const risk = danger(u, i.q, i.r) / u.hp;
+      const risk = danger(u, i.q, i.r) / u.hp + (doomed(u, i) ? DOOM : 0);
       Object.assign(u, { q: i.q, r: i.r, moved: i.d });
       const tremor = quake(u);
       const stunned = tremor ? stompTargets(u, i.q, i.r).filter(e => !warded(e)) : [];

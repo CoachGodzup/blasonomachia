@@ -183,6 +183,16 @@
       "text": "shooting from here does +10 damage"
     }
   },
+  "ground": {
+    "ice": {
+      "name": "Ice",
+      "text": "whoever walks on it slides straight on until something stops it, flyers do not"
+    },
+    "cracks": {
+      "name": "Cracks",
+      "text": "at round {round} they turn to lava"
+    }
+  },
   "maps": {
     "rocche": "Rocky Pass",
     "cava": "Stone Quarry",
@@ -191,7 +201,13 @@
     "lago": "Island Lake",
     "ossidiana": "Obsidian Gorge",
     "neve": "Snow Plain",
-    "vallo": "Ruined Rampart"
+    "vallo": "Ruined Rampart",
+    "radura": "Forest Clearing",
+    "istmo": "Lake Isthmus",
+    "ruscello": "Mill Brook",
+    "vulcano": "Mouth of the Volcano",
+    "crepacci": "Crevasse Pass",
+    "venezia": "Grand Canal"
   },
   "houses": {
     "player": "House of the Griffin",
@@ -253,6 +269,8 @@
     "wall": "the wall",
     "rock": "a rock",
     "crash": "<b>Crash</b> into {into}.",
+    "cracksWarn": "<b>The ground is cracking</b>: next round the cracks turn to lava.",
+    "cracksMelt": "<b>The volcano erupts</b>: the cracks are lava now.",
     "batters": "{who} strikes the wall.",
     "rampartHolds": "The wall loses {loss}, {left} left.",
     "rampartFalls": "<b>The wall falls</b>: the way is open.",
@@ -395,6 +413,7 @@
     "enemyTurn": "Enemy turn",
     "fallsOff": "<b class=\"good\">falls into the void, out of the game</b>",
     "sinks": {
+      "chasm": "<b class=\"good\">falls into the chasm, out of the game</b>",
       "lava": "<b class=\"good\">ends up in the lava, out of the game</b>",
       "water": "<b class=\"good\">ends up in the water, out of the game</b>"
     },

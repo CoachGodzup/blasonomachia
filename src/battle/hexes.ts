@@ -48,3 +48,8 @@ export function reachBorderSvg(reach: Map<string, Step>): string {
   if (!d) return '';
   return `<g pointer-events="none" fill="none" stroke-linecap="round"><path d="${d}" stroke="rgba(8,14,22,.6)" stroke-width="7.5"/><path d="${d}" stroke="#d3eaff" stroke-width="4.2" stroke-dasharray="11 7"/></g>`;
 }
+/** The yellow arrow that shows where a unit is taken, by a push or by the ice. */
+export function arrowSvg(a: Point, b: Point): string {
+  const d = `M${a.x.toFixed(1)} ${a.y.toFixed(1)} L${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+  return `<path d="${d}" stroke="#2a2118" stroke-width="13" stroke-linecap="round"/><path d="${d}" stroke="#ffd23e" stroke-width="7" marker-end="url(#punta)"/>`;
+}

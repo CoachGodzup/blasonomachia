@@ -2,30 +2,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { g, newStats, play, random, squad } from '../../tools/balance.mjs';
+import { duelOn, seedOf } from './duel.mjs';
 
-let seed = 0;
-while (g.makeMap('vallo' + seed).type !== 'vallo') seed++;
-const SEED = 'vallo' + seed;
-
-/** A battle on the map with the walls, with one unit of each side taken to the given hexes. */
-function battle(mine, [q, r], other = 'leone', [oq, or] = [7, 8]) {
-  const rnd = random(1),
-    company = cre => {
-      const c = squad(rnd, 'semplice', cre);
-      c.fields.forEach(f => Object.assign(f, { nat: true, animal: null }));
-      return c;
-    };
-  g.COMP.A = company(mine);
-  g.COMP.B = company(other);
-  const S = g.newGame(SEED);
-  g.startRound(1);
-  const u = S.units.find(x => x.side === 'A' && !x.tower),
-    e = S.units.find(x => x.side === 'B' && !x.tower);
-  S.units = S.units.filter(x => x.tower || x === u || x === e);
-  Object.assign(u, { q, r });
-  Object.assign(e, { q: oq, r: or });
-  return { S, u, e, wall: S.map.cells.get('3,3') };
-}
+const SEED = seedOf('vallo');
+const battle = (mine, at, other = 'leone', to = [7, 8]) => {
+  const d = duelOn('vallo', mine, at, other, to);
+  return { ...d, wall: d.at(3, 3) };
+};
 
 test('the map has five walls on each side, all with their full health, and no watchtower', () => {
   const cells = [...g.makeMap(SEED).cells.values()],
@@ -90,12 +73,7 @@ test('the computer knocks the walls down when they are in the way, and the games
     forms = Object.keys(g.FORMS);
   let struck = 0;
   g.on.clash = (_, target) => (struck += target.hp !== undefined && !('side' in target) ? 1 : 0);
-  let games = 0;
-  for (let k = seed; games < 20; k++) {
-    if (g.makeMap('vallo' + k).type !== 'vallo') continue;
-    play(squad(rnd, rnd.of(forms)), squad(rnd, rnd.of(forms)), 'vallo' + k, stats);
-    games++;
-  }
+  for (let k = 0; k < 20; k++) play(squad(rnd, rnd.of(forms)), squad(rnd, rnd.of(forms)), SEED, stats);
   g.on.clash = () => {};
   assert.ok(struck > 0, 'no wall was ever struck');
   assert.ok(stats.tempo <= 2, `${stats.tempo} out of 20 ran out of time`);

@@ -22,14 +22,16 @@ import {
   unitStatus,
   type UnitStatus
 } from '../core/rules.ts';
-import type { CreatureId, Hex, MapCell, Point, Side, SpellSpec, Unit } from '../core/types.ts';
+import type { CreatureId, Hex, MapCell, Pair, Point, Side, SpellSpec, Unit } from '../core/types.ts';
 import { tokenHdUrl, tokenUrl, vfxUrl, type Drawing } from '../shared/assets.ts';
 import { $, paint } from '../shared/dom.ts';
 import { drawingOf } from '../shared/heraldry.ts';
 import { armsSvg } from './arms.ts';
 import { fitBoard } from './camera.ts';
 import { calm, fxSvg } from './effects.ts';
-import { beyondSides, edgePath, hexVerts, pts, reachBorderSvg, type Vertex } from './hexes.ts';
+import { arrowSvg, beyondSides, edgePath, hexVerts, pts, reachBorderSvg, type Vertex } from './hexes.ts';
+import { houseSvg } from './houses.ts';
+import { iceSvg } from './ice.ts';
 import { rampartSvg, targetSvg } from './ramparts.ts';
 import { DECOR, SPRITES, TREES, propSvg, shadeHex } from './scenery.ts';
 import { spellAim } from './spells.ts';
@@ -92,7 +94,8 @@ export function buildBoard() {
       .join('');
 }
 
-function hexSvg(q: number, r: number, ctx: BoardContext): string {
+/* `ground` is the hex itself; `top` is what lights up on an icy hex, drawn after the sheet that covers the ground */
+function hexSvg(q: number, r: number, ctx: BoardContext): { ground: string; top: string } {
   const c = hexCenter(q, r),
     k = key(q, r),
     g = S.map.cells.get(k)!,
@@ -117,9 +120,14 @@ function hexSvg(q: number, r: number, ctx: BoardContext): string {
     ov = off ? face('rgba(240,110,50,.6)', '#ffe0c4', 3) : face('rgba(60,190,150,.6)', '#c8f5e6', 3);
   else if (ctx.splash.has(k))
     ov = off ? face('rgba(240,110,50,.24)', '#ffd9bd', 1.4, true) : face('rgba(60,190,150,.24)', '#c8f5e6', 1.4, true);
-  return `<g class="hex" data-hex data-q="${q}" data-r="${r}">
+  const hex = (svg: string) => `<g class="hex" data-hex data-q="${q}" data-r="${r}">${svg}</g>`,
+    lights = `${ov}<polygon class="lit" points="${top}" fill="#fff"/>`;
+  const ground = `
     <polygon points="${pts([v[2], v[3], down(v[3]), down(v[2])])}" fill="${shadeHex(col, 0.6)}"/><polygon points="${pts([v[3], v[4], down(v[4]), down(v[3])])}" fill="${shadeHex(col, 0.72)}"/>
-    ${face(col, col, 1)}<use href="#tile-${g.tile}" transform="translate(${c.x.toFixed(1)} ${(c.y + low).toFixed(1)}) scale(${(q * 7 + r * 5) % 3 ? 1 : -1} ${(q * 3 + r * 11) % 4 > 1 ? 1 : -1})"/>${g.shade ? face(g.shade, 'none', 0) : ''}${face('none', 'rgba(255,255,255,.22)', 1)}${g.decor ? `<g transform="translate(${(c.x + g.x!).toFixed(1)} ${(c.y + g.y!).toFixed(1)})">${DECOR[g.decor](g.petal)}</g>` : ''}${site}${ov}<polygon class="lit" points="${top}" fill="#fff"/></g>`;
+    ${face(col, col, 1)}<use href="#tile-${g.tile}" transform="translate(${c.x.toFixed(1)} ${(c.y + low).toFixed(1)}) scale(${(q * 7 + r * 5) % 3 ? 1 : -1} ${(q * 3 + r * 11) % 4 > 1 ? 1 : -1})"/>${g.shade ? face(g.shade, 'none', 0) : ''}${face('none', 'rgba(255,255,255,.22)', 1)}${g.decor ? `<g transform="translate(${(c.x + g.x!).toFixed(1)} ${(c.y + g.y!).toFixed(1)})">${DECOR[g.decor](g.petal)}</g>` : ''}${site}`;
+  return g.ice
+    ? { ground, top: hex(face('transparent', 'none', 0) + lights) }
+    : { ground: hex(ground + lights), top: '' };
 }
 const at = (u: Hex) => {
   const c = hexCenter(u.q, u.r);
@@ -193,10 +201,15 @@ const shift = (x: number, y: number) => `translate(${x.toFixed(1)}px,${y.toFixed
 function startAnim(u: Unit, frames: Keyframe[], dur: number): void {
   if (!calm.matches) anims.set(u.id, { frames, dur, t0: now() });
 }
+/* Where each unit has just set foot on the ice, until its slide is drawn */
+const slideStarts = new Map<number, Hex>();
+export const slideFrom = (u: Unit, [q, r]: Pair) => slideStarts.set(u.id, { q, r });
 function trackMove(u: Unit): void {
   const c = hexCenter(u.q, u.r),
     p = lastPos.get(u.id);
   lastPos.set(u.id, c);
+  const start = slideStarts.get(u.id);
+  slideStarts.delete(u.id);
   if (!p || (p.x === c.x && p.y === c.y)) return;
   const dx = p.x - c.x,
     dy = p.y - c.y,
@@ -206,6 +219,21 @@ function trackMove(u: Unit): void {
     const from = { transform: shift(dx, dy) };
     return startAnim(u, [from, { ...from, offset: 0.35 }, { transform: 'none' }], 650);
   } // prima il colpo, poi la scivolata
+  if (start) {
+    // a hop onto the ice, then flat and ever slower to the end of the slide
+    const ice = hexCenter(start.q, start.r),
+      on = { x: ice.x - c.x, y: ice.y - c.y };
+    return startAnim(
+      u,
+      [
+        { transform: shift(dx, dy) },
+        { transform: shift((dx + on.x) / 2, (dy + on.y) / 2 - hop), offset: 0.15 },
+        { transform: shift(on.x, on.y), offset: 0.3, easing: 'cubic-bezier(.1,.7,.3,1)' },
+        { transform: 'none' }
+      ],
+      1100
+    );
+  }
   startAnim(
     u,
     [0, 0.25, 0.5, 0.75, 1].map(t => ({ transform: shift(dx * (1 - t), dy * (1 - t) - hop * 4 * t * (1 - t)) })),
@@ -303,9 +331,10 @@ function zonesSvg(): string {
     }
   for (const g of S.map.cells.values())
     if (g.wall === 'voragine') {
-      const c = hexCenter(g.q, g.r);
+      const c = hexCenter(g.q, g.r),
+        [fill, stroke] = g.until ? ['rgba(12,4,24,.88)', '#6a4fa0'] : ['#123650', '#a9d3e8']; // quella della magia, o un crepaccio della mappa
       out.push(
-        `<polygon points="${pts(hexVerts(c))}" fill="rgba(12,4,24,.88)" stroke="#6a4fa0" stroke-width="3" stroke-linejoin="round"/><ellipse cx="${c.x.toFixed(1)}" cy="${(c.y + 2).toFixed(1)}" rx="26" ry="12" fill="#000" stroke="#3b2566" stroke-width="3"/><ellipse cx="${c.x.toFixed(1)}" cy="${(c.y + 4).toFixed(1)}" rx="15" ry="6" fill="#1a0b30"/>`
+        `<polygon points="${pts(hexVerts(c))}" fill="${fill}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/><ellipse cx="${c.x.toFixed(1)}" cy="${(c.y + 2).toFixed(1)}" rx="26" ry="12" fill="#000" stroke="#3b2566" stroke-width="3"/><ellipse cx="${c.x.toFixed(1)}" cy="${(c.y + 4).toFixed(1)}" rx="15" ry="6" fill="#1a0b30"/>`
       );
     }
   return out.length ? `<g pointer-events="none">${out.join('')}</g>` : '';
@@ -327,15 +356,17 @@ export function renderBoard() {
     layer = (c: string, html: string) => paint(svg.querySelector('.' + c)!, html),
     ctx = boardCtx(),
     t = now();
-  let hexes = '';
-  for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) if (inBoard(q, r)) hexes += hexSvg(q, r, ctx);
+  const hexes: ReturnType<typeof hexSvg>[] = [];
+  for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) if (inBoard(q, r)) hexes.push(hexSvg(q, r, ctx));
   const rim =
     S.map.edge === 'muro'
       ? [...S.map.cells.values()].map(c => edgePath(c.q, c.r, (a, b) => !inBoard(a, b))).join('')
       : '';
   layer(
     'hexlayer',
-    hexes +
+    hexes.map(h => h.ground).join('') +
+      iceSvg(S.map.cells.values()) +
+      hexes.map(h => h.top).join('') +
       zonesSvg() +
       (rim
         ? `<g pointer-events="none" fill="none" stroke-linecap="round"><path d="${rim}" stroke="#3b2a1c" stroke-width="11"/><path d="${rim}" stroke="#a98a63" stroke-width="6" stroke-dasharray="14 3"/></g>`
@@ -351,6 +382,8 @@ export function renderBoard() {
       const { q, r, rock, prop = '' } = cell;
       if (cell.hp) return { r, svg: rampartCellSvg(cell, ctx.atk.has(key(q, r))) };
       const c = hexCenter(q, r);
+      if (prop === 'casa')
+        return { r, svg: `<g pointer-events="none" transform="translate(${c.x} ${c.y})">${houseSvg(q * 2 + r)}</g>` };
       return {
         r,
         svg: TREES[prop]
@@ -371,8 +404,7 @@ export function renderBoard() {
     'floatlayer',
     trails
       .map(({ from: a, to: b, t0 }) => {
-        const d = `M${a.x.toFixed(1)} ${a.y.toFixed(1)} L${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
-        return `<g class="scia" fill="none" style="animation-delay:${((t0 - t) / 1000).toFixed(2)}s"><path d="${d}" stroke="#2a2118" stroke-width="13" stroke-linecap="round"/><path d="${d}" stroke="#ffd23e" stroke-width="7" marker-end="url(#punta)"/></g>`;
+        return `<g class="scia" fill="none" style="animation-delay:${((t0 - t) / 1000).toFixed(2)}s">${arrowSvg(a, b)}</g>`;
       })
       .join('') +
       floats

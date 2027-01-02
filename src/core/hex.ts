@@ -21,6 +21,8 @@ export const hexCenter = (q: number, r: number): Point => ({
   y: PADT + HH + ROWP * r
 });
 export const key = (q: number, r: number): string => q + ',' + r;
+/** The hex on the other side of the board, turned by 180°. */
+export const twin = (q: number, r: number): Pair => [COLS - 1 - (r & 1) - q, ROWS - 1 - r];
 export const inBoard = (q: number, r: number): boolean => r >= 0 && r < ROWS && q >= 0 && q < COLS - (r & 1); // righe dispari più corte: le due metà sono speculari
 const NB_EVEN = [
   [1, 0],

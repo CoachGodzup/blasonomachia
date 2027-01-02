@@ -6,7 +6,6 @@ import {
   SPELLS,
   activeUnit,
   hexCenter,
-  key,
   magie,
   outcome,
   reachable,
@@ -25,6 +24,7 @@ import { SKULL, backdrop, barSvg, label, portrait, tokenUse } from './board.ts';
 import { lookAway } from './camera.ts';
 import { details, infoButton, infoHtml, type Info } from './info.ts';
 import { spellAim, spellInfo, spellWhy } from './spells.ts';
+import { arrowSvg } from './hexes.ts';
 import { S, duo, mine, nameOf, seat, siteNote, teamOf, ui, type Aim } from './state.ts';
 
 const noteSvg = (x: number, y: number, text: string, col: string) =>
@@ -59,7 +59,7 @@ function hitSvg(att: Unit, def: Unit, o: Outcome, list: Losses): string {
     }
     if (o.land && !o.drown && !o.fall)
       out += `<g transform="translate(${e.x.toFixed(1)} ${e.y.toFixed(1)})" opacity=".55">${tokenUse(def)}</g>`;
-    out += `<path d="M${d.x.toFixed(1)} ${d.y.toFixed(1)} L${e.x.toFixed(1)} ${e.y.toFixed(1)}" stroke="#2a2118" stroke-width="13" stroke-linecap="round"/><path d="M${d.x.toFixed(1)} ${d.y.toFixed(1)} L${e.x.toFixed(1)} ${e.y.toFixed(1)}" stroke="#ffd23e" stroke-width="7" marker-end="url(#punta)"/>`;
+    out += arrowSvg(d, e);
     if (o.crash) lose(list, o.crash, G.softened(o.crash, G.URTO));
     if (o.rampart) out += rampartLossSvg(o.rampart, G.URTO);
   }
@@ -87,7 +87,7 @@ function aim(): Aim {
   if (foe && targetsOf(act).includes(foe)) return { act, foe, o: outcome(act, foe) };
   const rampart = G.rampartAt(...ui.hover);
   if (rampart && G.rampartsOf(act).includes(rampart)) return { act, rampart };
-  const step = reachable(act).get(key(...ui.hover));
+  const step = G.stepTo(act, ...ui.hover);
   return step && step.d ? { act, step } : none;
 }
 function spellPreview(losses: Losses): string {
@@ -138,6 +138,8 @@ function spellPreview(losses: Losses): string {
       : '';
   return '';
 }
+/** Arrow on the ice: from where one sets foot on it to where the slide ends. */
+const slideSvg = ({ q, r, over }: Step) => arrowSvg(hexCenter(...over![0]), hexCenter(q, r));
 function rampartLossSvg(wall: MapCell, damage: number): string {
   const hp = wall.hp!,
     loss = Math.min(hp, damage),
@@ -174,6 +176,7 @@ function renderPreview(): Losses {
       if (struck) lose(losses, struck, G.sparkOf(act).danno || 0);
     }
   }
+  if (a.step?.over) html = slideSvg(a.step) + html;
   if (a.act && a.rampart) html = rampartLossSvg(a.rampart, G.blowTo(a.act, a.rampart));
   if (ui.spell) {
     losses = new Map();
@@ -242,7 +245,7 @@ function hintText(): string {
         o.fall
           ? T.battle.fallsOff
           : o.drown
-            ? T.battle.sinks[o.lava ? 'lava' : 'water']
+            ? T.battle.sinks[o.pit ? 'chasm' : o.lava ? 'lava' : 'water']
             : o.kill
               ? T.battle.kills[foe.tower ? 'tower' : 'unit']
               : fill(T.battle.loses, { amount: o.lost })
@@ -299,7 +302,9 @@ function hintText(): string {
           : fill(T.battle.move, { unit: nameOf(act) })
         : G.rampartsOf(act).length
           ? T.battle.attackWall
-          : T.battle.noMove) + (G.canUndo(act) ? T.battle.canUndo : '')
+          : T.battle.noMove) +
+    (G.canUndo(act) ? T.battle.canUndo : '') +
+    siteNote()
   );
 }
 function renderHint() {

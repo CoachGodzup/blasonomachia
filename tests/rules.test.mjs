@@ -428,7 +428,8 @@ test('mappe: giuste per le due squadre, tutte percorribili, uguali a parità di 
       assert.deepEqual([t.tile, t.wall, t.road], [c.tile, c.wall, c.road], where);
       if (c.q < 2 || twin(c.q, c.r)[0] < 2) assert.equal(c.wall, null, where + ': schieramento occupato');
       if (c.road) assert.equal(c.wall, null, where + ': sentiero interrotto');
-      if (c.tile === 'acqua') assert.equal(c.wall, 'acqua', where);
+      const crossing = ['ponte', 'ponteObliquo', 'guado'].includes(c.decor); // sull'acqua, ma ci si cammina
+      if (c.tile === 'acqua') assert.equal(c.wall, crossing ? null : 'acqua', where);
     }
     const walk = (start, ok) => {
       const seen = new Set([start.join()]),
@@ -448,7 +449,7 @@ test('mappe: giuste per le due squadre, tutte percorribili, uguali a parità di 
     );
     assert.ok(walk([0, 4], c => c.road).has('8,4'), where + ': il sentiero unisce le torri');
   }
-  assert.equal(types.size, 8, 'escono tutti i tipi di mappa');
+  assert.equal(types.size, 14, 'escono tutti i tipi di mappa');
   assert.deepEqual([...g.makeMap('drago').cells], [...g.makeMap('drago').cells]);
   const rocks = [...g.makeMap('classico').cells.values()].filter(c => c.wall).map(c => c.q + ',' + c.r);
   assert.deepEqual(rocks.sort(), ['2,3', '2,5', '2,7', '3,1', '4,7', '5,1', '5,3', '5,5']);

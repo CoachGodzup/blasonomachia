@@ -116,12 +116,26 @@ Every seed has its map (`makeMap`). Half of the board is drawn and the other hal
 | Island Lake (*Lago dell'Isola*) | green | 4-6 | a lake in the middle, with an island of three hexes only flyers reach | you fall |
 | Obsidian Gorge (*Gola d'Ossidiana*) | black with stone | 8-12, on the stone | – | wall |
 | Snow Plain (*Piana di Neve*) | white | 6-8 | – | you fall |
-| Ruined Rampart (*Vallo Diroccato*) | green with a stone path | ten stretches of wall, always at the same places | – | wall |
+
+Seven more maps are **drawn by hand** (`src/core/themes.ts`): the obstacles are always at the same places, chance only picks the details and, where there are two kinds, whether an obstacle is a rock or a tree. Each has something to push against or into.
+
+| Map | Drawing | Its trick | Edges |
+|---|---|---|---|
+| Ruined Rampart (*Vallo Diroccato*) | a wall across the board, with a gate in the middle and a narrow gap on each side | the walls fall | wall |
+| Forest Clearing (*Radura nel Bosco*) | firs around the path | the firs fall too | you fall |
+| Lake Isthmus (*Istmo dei Laghi*) | two lakes, with the watchtowers on the shore | one shoots better there, and a push ends in the water | you fall |
+| Mill Brook (*Ruscello del Mulino*) | a brook with a bridge and two fords | few places to cross | you fall |
+| Mouth of the Volcano (*Bocca del Vulcano*) | a lake of lava in the middle, with cracked hexes around it | the lava grows | wall |
+| Crevasse Pass (*Passo dei Crepacci*) | a sheet of ice between two rows of crevasses | the ice slides | you fall |
+| Grand Canal (*Canal Grande*) | water everywhere, houses and five bridges | the bridges are the only way across | you fall |
 
 - **Consistency**: the path always joins the two towers and goes round the lake on both sides; rocks do not touch each other. Every free hex can be reached on foot, except the island of the lake.
 - **Special hexes**, a pair of each, at the same places on every map but the Ruined Rampart, which has only the temples: the **temple**, behind each side, gives back 20 health to whoever is on it at the start of the round; from the **watchtower**, on the middle column, shooters deal +10 damage.
-- **Walls that fall**: on the Ruined Rampart a wall crosses the board, with a gate in the middle and a narrow gap on each side. Every stretch has 30 health and can be attacked like an enemy, from afar too; it does not answer and the spark is not spent. A collision takes 10 from it, the Earthquake shakes those next to the giant, spells do not touch it. Where it falls one can walk and shoot through. This map has no watchtowers: the wall is in their place.
-- The type of terrain is only for looks. The seed `classico` is always the Rocky Pass with the same rocks.
+- **Walls that fall**: every stretch has 30 health and can be attacked like an enemy, from afar too; it does not answer and the spark is not spent. A collision takes 10 from it, the Earthquake shakes those next to the giant, spells do not touch it. Where it falls one can walk and shoot through. The Ruined Rampart has no watchtowers: the wall is in their place.
+- **Ice**: whoever sets foot on it, walking or pushed, slides on in the same direction to the first hex that is not ice, unless something is in the way. For whoever walks the whole slide is one step, and it stops on the brink of a crevasse; whoever is pushed falls in. Flyers do not slide. A crevasse is a chasm that never closes.
+- **Cracks**: at the start of round 4 they turn to lava, and whoever walks and stands there is out of the game. The log says so the round before.
+- **Firs of the drawn maps**: the Pyre and the Earthquake bring them down, like the trees of Living Wood. Those of the other maps stay up.
+- The type of terrain is only for looks, but for ice and cracks. The seed `classico` is always the Rocky Pass with the same rocks.
 
 ### Spells
 

@@ -18,6 +18,7 @@ import {
   toCube,
   lastStep
 } from './hex.ts';
+import { erupt, slides } from './ground.ts';
 import { SITE, makeMap, wallAt } from './map.ts';
 import { hashSeed } from './random.ts';
 import { FUOCO, MANA_MAX, SPELLS } from './spells.ts';
@@ -25,6 +26,7 @@ import { fellTree, quake, stomp, stompTargets } from './quake.ts';
 import { damageRampart, rampartAt, rampartsOf } from './ramparts.ts';
 import { kindle, softened, sparkOf, spend } from './sparks.ts';
 import { healthOf, stepsOf } from './tinctures.ts';
+import { reachable } from './walk.ts';
 import type {
   Cube,
   Field,
@@ -37,7 +39,6 @@ import type {
   Shove,
   Side,
   SpellTarget,
-  Step,
   Tincture,
   Unit
 } from './types.ts';
@@ -174,6 +175,7 @@ export function startRound(n: number): void {
       delete c.wall;
       delete c.until;
     }
+  erupt(n);
   for (const side of ['A', 'B'] as const)
     S.mana[side] = Math.min(MANA_MAX, S.mana[side] + 1 + (capoOf(side).mana || 0));
   for (const u of S.units) {
@@ -274,27 +276,6 @@ export function hurt(u: Unit, n: number, wait = 0): void {
 }
 
 /* ---------- Mosse ---------- */
-export function reachable(u: Unit): Map<string, Step> {
-  if (u.rooted) return new Map([[key(u.q, u.r), { q: u.q, r: u.r, d: 0 }]]);
-  const res = new Map([[key(u.q, u.r), { q: u.q, r: u.r, d: 0 }]]),
-    seen = new Set(res.keys());
-  let edge = [{ q: u.q, r: u.r }];
-  for (let d = 1; d <= u.vel - u.moved && edge.length; d++) {
-    const next: Hex[] = [];
-    for (const c of edge)
-      for (const [q, r] of neighbors(c.q, c.r)) {
-        const k = key(q, r);
-        if (!inBoard(q, r) || seen.has(k)) continue;
-        const stop = isWall(q, r) || !!unitAt(q, r);
-        if (stop && !C(u).fly) continue;
-        seen.add(k);
-        next.push({ q, r });
-        if (!stop) res.set(k, { q, r, d });
-      }
-    edge = next;
-  }
-  return res;
-}
 export function canHit(u: Unit, e: Hex & { novice?: boolean }, q = u.q, r = u.r): boolean {
   if (e.novice) return false; // al riparo fino al round dopo: le reclute, e le torri al primo round
   const d = hexDist(q, r, e.q, e.r);
@@ -325,7 +306,7 @@ export function shove(def: Unit, dv: Cube, steps: number): Shove {
       bump: URTO
     },
     d = toCube(def.q, def.r);
-  for (let k = 1; k <= steps; k++) {
+  for (let k = 1; k <= steps || slides(def, o.land); k++) {
     const [q, r] = fromCube(d.x + dv.x * k, d.y + dv.y * k, d.z + dv.z * k),
       wall = inBoard(q, r) ? wallAt(S.map, q, r) : 'bordo';
     if (wall === 'bordo') {
